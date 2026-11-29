@@ -753,7 +753,7 @@ class HrLeave(models.Model):
             return
 
         # rule-managed leaves carry exact rule-assigned dates; don't recompute from request fields
-        for leave in self.filtered('source_leave_id'):
+        for leave in self.filtered(lambda l: l.source_leave_id or l.time_rule_id):
             leave.date_from = leave._origin.date_from
             leave.date_to = leave._origin.date_to
 
@@ -770,7 +770,7 @@ class HrLeave(models.Model):
                 leave.date_to = leave._origin.date_to or leave.date_to
             # inside an engine write: dates are already in cache from the write; leave them
 
-        for holiday in self.filtered(lambda l: not l.source_leave_id and l not in trimmed_sources):
+        for holiday in self.filtered(lambda l: not l.source_leave_id and not l.time_rule_id and l not in trimmed_sources):
             is_calendar_leave = holiday.work_entry_type_id.count_days_as == 'calendar'
             if not holiday.request_date_from or not holiday.request_date_to:
                 holiday.date_from = False
@@ -1301,8 +1301,8 @@ class HrLeave(models.Model):
         """Move the end of the requests to give them the ``number_of_hours`` set.
 
         Only for requests to approve: the end is planned on the version's schedule from
-        ``date_from`` (or on the clock, see :meth:`_plans_hours_on_the_clock`) and written on
-        ``request_date_to``/``request_hour_to``.
+        ``date_from`` (or on the clock, see :meth:`_plans_hours_on_the_clock`, and for a single
+        day on a flexible schedule) and written on ``request_date_to``/``request_hour_to``.
 
         :raise ValidationError: if the hours do not fit in the working time of the request days
         """
@@ -1320,7 +1320,10 @@ class HrLeave(models.Model):
             days_start = leave._to_utc(leave.request_date_from, 0, leave.employee_id).replace(tzinfo=UTC)
             days_end = leave._to_utc(leave.request_date_to + timedelta(days=1), 0, leave.employee_id).replace(tzinfo=UTC)
             worked_hours = calendar.get_work_hours_count(days_start, days_end, compute_leaves=compute_leaves)
-            if leave._plans_hours_on_the_clock(worked_hours):
+            # a flexible schedule plans no hours of its own on a day: a single day request lasts
+            # the hours asked, as _get_durations counts it, not its average day
+            if leave._plans_hours_on_the_clock(worked_hours) or (
+                    calendar._is_flexible() and leave.request_date_from == leave.request_date_to):
                 request_date_hour_to = leave.date_from + relativedelta(hours=leave.number_of_hours)
             else:
                 request_date_hour_to = calendar.plan_hours(
@@ -2896,7 +2899,9 @@ class HrLeave(models.Model):
                 calendar = employee.sudo()._get_version(request_date_from).resource_calendar_id
                 day_start = self._to_utc(request_date_from, 0, employee).replace(tzinfo=UTC)
                 day_end = self._to_utc(request_date_from + timedelta(days=1), 0, employee).replace(tzinfo=UTC)
-                planned_hours = calendar.get_work_hours_count(day_start, day_end, compute_leaves=False)
+                # a flexible schedule plans no hours of its own: the day lasts its average day
+                planned_hours = calendar.calendar_type != 'undefined' \
+                    and calendar.get_work_hours_count(day_start, day_end, compute_leaves=False)
                 hour_to = min(hour_from + (planned_hours or calendar.hours_per_day or HOURS_PER_DAY), 24)
 
         return (hour_from, hour_to)

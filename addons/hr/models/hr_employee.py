@@ -3160,7 +3160,8 @@ class HrEmployee(models.Model):
         (calendar, timezone))`` periods. The result maps each employee to a
         list of ``(timezone, Intervals)`` pairs, before display conversion.
         Duration-based attendances cover whole local days; flexible schedules
-        cover their periods except for absences.
+        cover nothing. The leaves counted as working time (e.g. a training) are
+        available too.
 
         :param list leave_domain: domain on ``resource.calendar.leaves`` of the leaves that make the
             employee unavailable (``None``: all the absences, see ``_leave_intervals_batch``)
@@ -3172,9 +3173,15 @@ class HrEmployee(models.Model):
 
         work_intervals_per_calendar = {}
         leave_intervals_per_calendar = {}
+        working_time_per_calendar = {}
         for (calendar, tz), resources in resources_per_calendar.items():
             resources_per_tz = {ZoneInfo(tz): resources}
-            if not calendar._is_flexible() and not any(calendar.attendance_ids.mapped('duration_based')):
+            working_time_per_calendar[calendar, tz] = calendar._leave_intervals_batch(
+                start_dt, stop_dt, resources_per_tz=resources_per_tz, domain=[('count_as', '=', 'working_time')],
+            )
+            if calendar._is_flexible():
+                continue
+            if not any(calendar.attendance_ids.mapped('duration_based')):
                 work_intervals_per_calendar[calendar, tz] = calendar._work_intervals_batch(
                     start_dt, stop_dt, resources_per_tz=resources_per_tz, domain=leave_domain,
                 )
@@ -3184,8 +3191,6 @@ class HrEmployee(models.Model):
             leave_intervals_per_calendar[calendar, tz] = calendar._leave_intervals_batch(
                 start_dt, stop_dt, resources_per_tz=resources_per_tz, domain=leave_domain,
             )
-            if calendar._is_flexible():
-                continue
             attendance_intervals = calendar._attendance_intervals_batch(
                 start_dt, stop_dt, resources_per_tz=resources_per_tz,
             )
@@ -3209,11 +3214,12 @@ class HrEmployee(models.Model):
                     calendar,
                 )])
                 if calendar._is_flexible():
-                    intervals = period_interval - leave_intervals_per_calendar[calendar, tz][resource_id]
+                    intervals = Intervals()
                 else:
                     intervals = period_interval & work_intervals_per_calendar[calendar, tz][resource_id]
                     if (calendar, tz) in leave_intervals_per_calendar:
                         intervals -= employee._adjust_leaves(leave_intervals_per_calendar[calendar, tz][resource_id])
+                intervals |= period_interval & working_time_per_calendar[calendar, tz][resource_id]
                 result[employee].append((tz, intervals))
         return result
 
@@ -3222,8 +3228,8 @@ class HrEmployee(models.Model):
 
         The available time is computed per version in contract (calendar and
         timezone of each version): work intervals for regular calendars, whole
-        attendance days for duration-based calendars, everything but leaves for
-        flexible calendars. Unavailability is the complement within
+        attendance days for duration-based calendars, nothing for flexible
+        calendars, plus the leaves counted as working time. Unavailability is the complement within
         ``[start, stop]``; an employee without contract in the period is
         unavailable the whole period.
 
@@ -3364,10 +3370,7 @@ class HrEmployee(models.Model):
     def _get_expected_attendances(self, date_from, date_to):
         """Return the work intervals the employee is expected to attend between two datetimes.
 
-        Computed per version in contract during the period, each with its own
-        calendar and timezone, minus the leaves counted as absence. Without any
-        version in contract, the current calendar is used for the whole period.
-        Single employee only.
+        Single employee only, see :meth:`_get_expected_attendances_batch`.
 
         :param datetime.datetime date_from: timezone-aware start
         :param datetime.datetime date_to: timezone-aware end
@@ -3376,35 +3379,65 @@ class HrEmployee(models.Model):
         :rtype: Intervals
         """
         self.ensure_one()
-        valid_versions = self.sudo()._get_versions_with_contract_overlap_with_period(date_from.date(), date_to.date())
-        employee_tz = ZoneInfo(self.tz) if self.tz else None
-        if not valid_versions:
-            calendar = self.resource_calendar_id
-            resources_per_tz = self._get_resources_per_tz(date_from)
-            calendar_intervals = calendar._work_intervals_batch(
-                date_from,
-                date_to,
-                resources_per_tz=resources_per_tz,
-                compute_leaves=True,
-                domain=[('company_id', 'in', [False, self.company_id.id]), ('count_as', '=', 'absence')])[self.resource_id.id]
-            return calendar_intervals
-        duration_data = Intervals()
-        version_prev = datetime.combine(valid_versions[0].date_start, time.min, employee_tz)
-        for version in valid_versions:
-            version_start = datetime.combine(version.date_start, time.min, employee_tz)
-            contract_start = datetime.combine(version.contract_date_start, time.min, employee_tz)
-            version_end = datetime.combine(version.date_end or date.max, time.max, employee_tz)
-            calendar = version.resource_calendar_id
-            start_date = version_start if version_prev < version_start else contract_start
-            resources_per_tz = version._get_resources_per_tz()
-            version_intervals = calendar._work_intervals_batch(
-                                    max(date_from, start_date),
-                                    min(date_to, version_end),
-                                    resources_per_tz=resources_per_tz,
-                                    compute_leaves=True,
-                                    domain=[('company_id', 'in', [False, self.company_id.id]), ('count_as', '=', 'absence')])[self.resource_id.id]
-            duration_data = duration_data | version_intervals
-        return duration_data
+        return self._get_expected_attendances_batch(date_from, date_to)[self.id]
+
+    def _get_expected_attendances_batch(self, date_from, date_to):
+        """Return the work intervals each employee is expected to attend between two datetimes.
+
+        Computed per version in contract during the period, each with its own
+        calendar and timezone, minus the leaves, absence or working time (a resource
+        only gets the public holidays of its company). The first version starts
+        at the start of the contract. Without any version in contract, the
+        current calendar is used for the whole period. The employees sharing a
+        calendar and a timezone are computed together, over the union of their
+        periods, then cut on each period. A fully flexible calendar expects
+        nothing: the employee works whenever they want. A flexible calendar
+        with hours targets expects its average day on the first days of each
+        week (from Monday) until the hours per week are reached.
+
+        :param datetime.datetime date_from: timezone-aware start
+        :param datetime.datetime date_to: timezone-aware end
+        :return: ``{employee_id: Intervals}``, intervals of
+            ``(start, stop, resource.calendar.attendance)`` with aware datetimes
+        :rtype: dict
+        """
+        versions_per_employee = self.sudo()._get_versions_with_contract_overlap_with_period(
+            date_from.date(), date_to.date()).grouped('employee_id')
+        periods_per_key = defaultdict(list)  # {(calendar, tz): [(employee, start, stop)]}
+        for employee in self:
+            versions = versions_per_employee.get(employee)
+            if not versions:
+                key = (employee.resource_calendar_id, ZoneInfo(employee._get_tz(date_from)))
+                periods_per_key[key].append((employee, date_from, date_to))
+                continue
+            for version in versions:
+                tz = ZoneInfo(version._get_tz())
+                start = datetime.combine(version.contract_date_start if version == versions[0] else version.date_start, time.min, tz)
+                stop = datetime.combine(version.date_end or date.max, time.max, tz)
+                start, stop = max(date_from, start), min(date_to, stop)
+                if start < stop:
+                    periods_per_key[version.resource_calendar_id, tz].append((employee, start, stop))
+
+        result = defaultdict(Intervals)
+        dummy = self.env['resource.calendar.attendance']
+        for (calendar, tz), periods in periods_per_key.items():
+            if calendar._is_fully_flexible():
+                continue
+            start = min(start for _employee, start, _stop in periods)
+            if calendar._is_flexible():
+                # the average days of a flexible schedule fill each 7 days from the start: start on a
+                # Monday, so that they are the first days of the week, whatever the period asked
+                local_start = start.astimezone(tz)
+                start = datetime.combine(local_start.date() - timedelta(days=local_start.weekday()), time.min, tz)
+            intervals_per_resource = calendar._work_intervals_batch(
+                start,
+                max(stop for _employee, _start, stop in periods),
+                resources_per_tz={tz: self.env['resource.resource'].union(employee.resource_id for employee, *_ in periods)},
+                domain=[],
+            )
+            for employee, start, stop in periods:
+                result[employee.id] |= intervals_per_resource[employee.resource_id.id] & Intervals([(start, stop, dummy)])
+        return {employee.id: result[employee.id] for employee in self}
 
     def _get_calendar_attendances(self, date_from, date_to):
         """Return the working time (days and hours) between two datetimes, per the calendars in contract.
