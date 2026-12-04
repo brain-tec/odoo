@@ -10,7 +10,7 @@ import { MessageSearchPlugin } from "@mail/core/common/message_search_plugin";
 import { SearchMessageInput } from "@mail/core/common/search_message_input";
 import { SearchMessageResult } from "@mail/core/common/search_message_result";
 import { Activity } from "@mail/core/web/activity";
-import { FollowerList } from "@mail/core/web/follower_list";
+import { FollowerList, useFollowerListNavigation } from "@mail/core/web/follower_list";
 import { groupAttachments } from "@mail/utils/common/attachments";
 import { mergeProps } from "@mail/utils/common/hooks";
 import { assignGetter, isDragSourceExternalFile } from "@mail/utils/common/misc";
@@ -32,11 +32,11 @@ import { useCustomDropzone } from "@web/core/dropzone/dropzone_hook";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
 import { KeepLast } from "@web/core/utils/concurrency";
-import { useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
 import { Record } from "@web/model/relational_model/record";
 import { FileUploader } from "@web/views/fields/file_handler";
 import { isMobileOS } from "@web/core/browser/feature_detection";
+import { DialogPlugin } from "@web/core/dialog/dialog_plugin";
 
 const CHATTER_PANEL = Object.freeze({
     ATTACHMENT: "ATTACHMENT",
@@ -111,11 +111,12 @@ const chatterPatch = {
             showAttachmentLoading: false,
             showScheduledMessages: true,
         });
-        this.dialog = useService("dialog");
+        this.dialog = usePlugin(DialogPlugin);
         providePlugins([MessageSearchPlugin], { thread: this.thread });
         this.messageSearch = usePlugin(MessageSearchPlugin);
         this.attachmentUploader = useAttachmentUploader(this.thread);
         this.followerListDropdown = useDropdownState();
+        this.followerListNavigation = useFollowerListNavigation(this.followerListDropdown);
         /** @type {number|null} */
         this.loadingAttachmentTimeout = null;
         /** @type {Map<string, Function>} */
@@ -449,7 +450,6 @@ const chatterPatch = {
 
     /** @param {import("models").Thread} thread */
     onFollowerChanged(thread) {
-        document.body.click(); // hack to close dropdown
         if (thread?.eq(this.state.thread)) {
             this.reloadParentView();
         }

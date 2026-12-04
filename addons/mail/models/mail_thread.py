@@ -29,6 +29,7 @@ from werkzeug import urls
 
 from odoo import _, api, Command, exceptions, fields, models, modules, tools
 from odoo.addons.mail.models.mail_message import SHARE_DOMAIN
+from odoo.addons.mail.models.mail_poll import PollValues
 from odoo.addons.mail.tools.discuss import Store
 from odoo.exceptions import MissingError, AccessError
 from odoo.fields import Domain
@@ -1349,6 +1350,12 @@ class MailThread(models.AbstractModel):
                 ModelCtx = ModelCtx.sudo()
             if thread_id and hasattr(ModelCtx, 'message_update'):
                 thread = ModelCtx.browse(thread_id)
+                for domain, operation in thread._mail_get_operation_for_mail_message_operation('create'):
+                    if thread.sudo().filtered_domain(domain):
+                        thread.check_access(operation)
+                        break
+                else:
+                    raise AccessError(_("You cannot post on this record."))
                 thread.message_update(message_dict)
             else:
                 # if a new thread is created, parent is irrelevant
@@ -2399,7 +2406,7 @@ class MailThread(models.AbstractModel):
         """ Hook to add custom behavior after having posted the message. Both
         message and computed value are given, to try to lessen query count by
         using already-computed values instead of having to rebrowse things. """
-        if poll_values := self.env.context.get("mail_create_poll_values"):
+        if isinstance(poll_values := self.env.context.get("mail_create_poll_values"), PollValues):
             # sudo: mail.poll - can create a poll on an accessible thread.
             self.env["mail.poll"].sudo().create({**poll_values, "start_message_id": message.id})
         elif poll := self.env.context.get("mail_end_poll"):
@@ -4898,22 +4905,11 @@ class MailThread(models.AbstractModel):
 
         return True
 
-    @api.readonly
-    def message_get_followers(self, after=None, limit=100, filter_recipients=False):
-        return Store().add(
-            self,
-            "_store_message_followers_fields",
-            fields_params={"after": after, "limit": limit, "filter_recipients": filter_recipients},
-            as_thread=True,
-        )
-
     def _store_message_followers_fields(
         self,
         res: Store.FieldList,
-        after=None,
         limit=100,
         filter_recipients=False,
-        reset=False,
     ):
         def followers_by_thread(thread):
             # Not batched by simplicity as it is always called on a single thread.
@@ -4924,15 +4920,13 @@ class MailThread(models.AbstractModel):
                 mt_comment_id = thread.env["ir.model.data"]._xmlid_to_res_id("mail.mt_comment")
                 domain &= Domain("subtype_ids", "=", mt_comment_id)
                 domain &= Domain("partner_id.active", "=", True)
-            if after:
-                domain &= Domain("id", ">", after)
             return thread.env["mail.followers"].search_fetch(domain, limit=limit, order="id ASC")
 
         res.many(
             "recipients" if filter_recipients else "followers",
             "_store_follower_fields",
             value=followers_by_thread,
-            mode="REPLACE" if reset else "ADD",
+            mode="REPLACE",
             version=False,
         )
 
@@ -5180,7 +5174,7 @@ class MailThread(models.AbstractModel):
                 version=False,
             )
             # follower list with limit
-            self._store_message_followers_fields(res, reset=True)
+            self._store_message_followers_fields(res)
             # recipient count
             mt_comment_id = self.env["ir.model.data"]._xmlid_to_res_id("mail.mt_comment")
             recipient_count = self.env["mail.followers"]._read_group(
@@ -5193,7 +5187,7 @@ class MailThread(models.AbstractModel):
             recipient_count_by_tid = defaultdict(int, recipient_count)
             res.attr("recipientsCount", lambda t: recipient_count_by_tid[t.id], version=False)
             # recipient list with limit
-            self._store_message_followers_fields(res, filter_recipients=True, reset=True)
+            self._store_message_followers_fields(res, filter_recipients=True)
         pinned_domain = (
             Domain("res_id", "in", self.ids)
             & Domain("model", "=", self._name)
