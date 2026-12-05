@@ -2029,7 +2029,7 @@ class MrpProduction(models.Model):
 
         if self._has_workorders():
             self.workorder_ids.action_cancel()
-        finish_moves = self.move_finished_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
+        finish_moves = self.all_move_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
         raw_moves = self.move_raw_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
         (finish_moves | raw_moves).with_context(skip_mo_check=True)._action_cancel()
         picking_ids = self.picking_ids.filtered(lambda x: x.state not in ('done', 'cancel') and not (x.move_ids.move_dest_ids or any(mo.state == 'done' for mo in x.production_ids)))
@@ -2170,6 +2170,8 @@ class MrpProduction(models.Model):
         def _default_amounts(production):
             return [production.qty_producing, production._get_quantity_to_backorder()]
 
+        is_manual_split = bool(amounts)
+
         if not amounts:
             amounts = {}
         has_backorder_to_ignore = defaultdict(lambda: False)
@@ -2188,9 +2190,11 @@ class MrpProduction(models.Model):
 
         backorder_vals_list = []
         initial_qty_by_production = {}
+        original_mo_names = {}
 
         # Create the backorders.
         for production in self.sudo():
+            original_mo_names[production.id] = production.name
             initial_qty_by_production[production] = production.product_qty
             if production.backorder_sequence == 0:  # Activate backorder naming
                 production.backorder_sequence = 1
@@ -2208,7 +2212,8 @@ class MrpProduction(models.Model):
                     backorder_vals,
                     product_qty=qty_to_backorder,
                     name=production._get_name_backorder(production.name, next_seq),
-                    backorder_sequence=next_seq
+                    backorder_sequence=next_seq,
+                    note=production.note,
                 ))
 
         backorders = self.env['mrp.production'].with_context(skip_confirm=True).sudo().create(backorder_vals_list)
@@ -2384,6 +2389,14 @@ class MrpProduction(models.Model):
             if production.is_planned:
                 backorders.button_plan(ignore_schedule=True)
 
+        if is_manual_split:
+            for production in self:
+                original_name = original_mo_names.get(production.id)
+                msg_body = self.env._("Split from %s", original_name)
+                production.message_post(body=msg_body)
+                for backorder in production_to_backorders.get(production, []):
+                    backorder.message_post(body=msg_body)
+
         return self.env['mrp.production'].browse(production_ids)
 
     def _action_confirm_mo_backorders(self):
@@ -2453,6 +2466,7 @@ class MrpProduction(models.Model):
                 'state': 'done',
             })
 
+        self._validate_finished_scraps()
         # It is prudent to reserve any quantity that has become available to the backorder
         # production's move_raw_ids after the production which spawned them has been marked done.
         backorders_to_assign = backorders.filtered(
@@ -2528,6 +2542,15 @@ class MrpProduction(models.Model):
             }
         return another_action
 
+    def _validate_finished_scraps(self):
+        scraps = self.all_move_ids.filtered(
+            lambda m: m.is_scrap and m.state not in ('done', 'cancel') and m.product_id in m.production_id.move_finished_ids.product_id
+        )
+        qty_to_scrap = {scrap: scrap.quantity for scrap in scraps}
+        for scrap, qty in qty_to_scrap.items():
+            scrap._set_quantity_done(qty)
+            scrap._action_scrap()
+
     def pre_button_mark_done(self):
         self._button_mark_done_sanity_checks()
         production_auto_ids = set()
@@ -2584,6 +2607,8 @@ class MrpProduction(models.Model):
 
     def action_scrap(self):
         self.ensure_one()
+        if self.state == 'cancel':
+            return False
         return {
             'name': _('Scrap Products'),
             'view_mode': 'form',
@@ -2592,7 +2617,11 @@ class MrpProduction(models.Model):
             'type': 'ir.actions.act_window',
             'context': {
                 'from_order': True,
-                'product_ids': (self.move_raw_ids.filtered(lambda x: x.state not in ('done', 'cancel')) | self.move_finished_ids.filtered(lambda x: x.state == 'done')).mapped('product_id').ids,
+                'from_production': True,
+                'product_ids': (
+                    (self.move_raw_ids | self.move_finished_ids) if self.state not in ('done', 'cancel')
+                    else self.move_finished_ids
+                ).mapped('product_id').ids,
                 'default_is_scrap': True,
                 'default_production_id': self.id,
                 'default_company_id': self.company_id.id,
