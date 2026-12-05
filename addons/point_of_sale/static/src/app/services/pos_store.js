@@ -870,6 +870,9 @@ export class PosStore extends WithLazyGetterTrap {
                 await actionPosOrderCancelCall([
                     ...new Set(serverIds.filter((id) => typeof id === "number")),
                 ]);
+                for (const id of serverIds) {
+                    this.pendingOrder.delete.delete(id);
+                }
             }
         } finally {
             // Remove orders locally at the end to avoid reactivity during the async process
@@ -1773,7 +1776,13 @@ export class PosStore extends WithLazyGetterTrap {
 
         // Delete orders first
         if (orderIdsToDelete.length > 0) {
-            await this.deleteOrders([], orderIdsToDelete);
+            try {
+                await this.deleteOrders([], orderIdsToDelete);
+            } catch (error) {
+                if (options.throw || !(error instanceof ConnectionLostError)) {
+                    throw error;
+                }
+            }
         }
 
         // Allow us to force the sync of the orders In the case of
@@ -1831,6 +1840,7 @@ export class PosStore extends WithLazyGetterTrap {
                 }
 
                 if (error instanceof ConnectionLostError) {
+                    this.addPendingOrder([order.id]);
                     logPosMessage(
                         "Store",
                         "syncAllOrders",
@@ -2722,24 +2732,14 @@ export class PosStore extends WithLazyGetterTrap {
         const results = [];
         const searchWord = this.searchProductWord.trim();
         const byCateg = this.models["product.template"].toRaw().getAllBy("pos_categ_ids");
-        const selectedCategoryIds = !this.selectedCategory
-            ? this.models["pos.category"].map((c) => c.id)
-            : this.selectedCategory.getAllChildren().map((c) => c.id);
-
-        // Sorting in place the categories according to their sequence in the database
-        selectedCategoryIds.sort((a, b) => {
-            const categA = this.models["pos.category"].get(a);
-            const categB = this.models["pos.category"].get(b);
-
-            // All category with a parent will be at the end
-            if (categA.parent_id && !categB.parent_id) {
-                return 1;
-            } else if (!categA.parent_id && categB.parent_id) {
-                return -1;
-            }
-
-            return categA.sequence - categB.sequence;
-        });
+        const rootCategories = this.selectedCategory
+            ? [this.selectedCategory]
+            : this.models["pos.category"]
+                  .filter((c) => !c.parent_id)
+                  .sort((a, b) => a.sequence - b.sequence);
+        const selectedCategoryIds = rootCategories.flatMap((c) =>
+            c.getAllChildren().map((child) => child.id)
+        );
 
         if (!this.selectedCategory) {
             // In case of no category selected, we want to display products without category in

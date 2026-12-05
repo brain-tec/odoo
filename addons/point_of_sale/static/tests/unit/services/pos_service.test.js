@@ -1,7 +1,8 @@
 import { test, expect, describe } from "@odoo/hoot";
+import { advanceTime } from "@odoo/hoot-mock";
 import { getFilledOrder, setupPosEnv, createPaymentLine } from "../utils";
 import { definePosModels } from "../data/generate_model_definitions";
-import { ConnectionLostError } from "@web/core/network/rpc";
+import { ConnectionLostError, rpcBus } from "@web/core/network/rpc";
 import {
     getStrNotes,
     filterChangeByCategories,
@@ -318,6 +319,124 @@ describe("pos_store.js", () => {
             expect(syncCallCount).toBe(2);
             expect(secondPayload.lines.length).toBeGreaterThan(0);
             expect(secondPayload.lines[0][0]).toBe(1);
+        });
+
+        test("order is synced again once a lost sync request is followed by a successful heartbeat", async () => {
+            const store = await setupPosEnv();
+            const order = await getFilledOrder(store);
+
+            let syncCallCount = 0;
+            const originalCall = store.data.call.bind(store.data);
+            store.data.call = async (model, method, args, kwargs) => {
+                if (model === "pos.order" && method === "sync_from_ui") {
+                    syncCallCount += 1;
+                    if (syncCallCount === 1) {
+                        const error = new ConnectionLostError("/web/dataset/call_kw");
+                        rpcBus.trigger("RPC:RESPONSE", {
+                            data: { params: { model, method } },
+                            settings: {},
+                            error,
+                        });
+                        throw error;
+                    }
+                }
+                return originalCall(model, method, args, kwargs);
+            };
+
+            await store.syncAllOrders({ orders: [order] });
+            expect(store.data.network.offline).toBe(false);
+            expect(order.isSynced).toBe(false);
+
+            await advanceTime(1000);
+            expect(syncCallCount).toBe(1);
+
+            await advanceTime(10000);
+            await advanceTime(1000);
+
+            expect(syncCallCount).toBe(2);
+            expect(order.isSynced).toBe(true);
+            expect(store.getPendingOrder().orderToCreate).toHaveLength(0);
+        });
+
+        test("an updated order is synced again once a lost sync request is followed by a successful heartbeat", async () => {
+            const store = await setupPosEnv();
+            const order = await getFilledOrder(store);
+            await store.syncAllOrders({ orders: [order] });
+            expect(order.isSynced).toBe(true);
+            await store.addLineToOrder(
+                { product_tmpl_id: store.models["product.template"].get(5), qty: 1 },
+                order
+            );
+            expect(order.isDirty()).toBe(true);
+
+            let syncCallCount = 0;
+            const originalCall = store.data.call.bind(store.data);
+            store.data.call = async (model, method, args, kwargs) => {
+                if (model === "pos.order" && method === "sync_from_ui") {
+                    syncCallCount += 1;
+                    if (syncCallCount === 1) {
+                        const error = new ConnectionLostError("/web/dataset/call_kw");
+                        rpcBus.trigger("RPC:RESPONSE", {
+                            data: { params: { model, method } },
+                            settings: {},
+                            error,
+                        });
+                        throw error;
+                    }
+                }
+                return originalCall(model, method, args, kwargs);
+            };
+
+            await store.syncAllOrders({ orders: [order] });
+            expect(order.isDirty()).toBe(true);
+
+            await advanceTime(10000);
+            await advanceTime(1000);
+
+            expect(syncCallCount).toBe(2);
+            expect(order.isDirty()).toBe(false);
+        });
+
+        test("a pending order deletion is sent only once", async () => {
+            const store = await setupPosEnv();
+            const order = await getFilledOrder(store);
+            await store.syncAllOrders({ orders: [order] });
+            expect(order.isSynced).toBe(true);
+            const orderId = order.id;
+
+            const cancelCalls = [];
+            const originalCall = store.data.call.bind(store.data);
+            store.data.call = async (model, method, args, kwargs) => {
+                if (model === "pos.order" && method === "cancel_order_from_pos") {
+                    cancelCalls.push(args[0]);
+                }
+                return originalCall(model, method, args, kwargs);
+            };
+
+            store.removeOrder(order);
+            await advanceTime(200);
+            await store.syncAllOrders();
+
+            expect(cancelCalls).toEqual([[orderId]]);
+            expect(store.getOrderIdsToDelete()).toEqual([]);
+        });
+
+        test("a lost pending order deletion does not prevent orders from being synced", async () => {
+            const store = await setupPosEnv();
+            const order = await getFilledOrder(store);
+            store.addPendingOrder([999], true);
+
+            const originalCall = store.data.call.bind(store.data);
+            store.data.call = async (model, method, args, kwargs) => {
+                if (model === "pos.order" && method === "cancel_order_from_pos") {
+                    throw new ConnectionLostError("/web/dataset/call_kw");
+                }
+                return originalCall(model, method, args, kwargs);
+            };
+
+            await store.syncAllOrders({ orders: [order] });
+            expect(order.isSynced).toBe(true);
+            expect(store.getOrderIdsToDelete()).toEqual([999]);
         });
 
         test("insync order should not be re-synced", async () => {
@@ -751,6 +870,40 @@ describe("pos_store.js", () => {
         grouped = store.productToDisplayByCateg;
         expect(grouped).toHaveLength(1);
         expect(grouped[0][1].map((p) => p.id)).not.toInclude(specialProduct.id);
+    });
+
+    test("productToDisplayByCateg follows the category sequence tree", async () => {
+        const store = await setupPosEnv();
+        store.config.iface_group_by_categ = true;
+        const categories = store.models["pos.category"];
+        const products = store.models["product.template"];
+        const createCateg = (name, sequence, parent) =>
+            categories.create({ name, sequence, parent_id: parent?.id });
+        const rootA = createCateg("seq_root_a", -30);
+        const rootB = createCateg("seq_root_b", -20);
+        const childA2 = createCateg("seq_child_a2", 2, rootA);
+        const childA1 = createCateg("seq_child_a1", 1, rootA);
+        const childB1 = createCateg("seq_child_b1", 1, rootB);
+        for (const categ of [rootA, rootB, childA2, childA1, childB1]) {
+            products.create({
+                name: `${categ.name}_product`,
+                pos_categ_ids: [categ.id],
+                active: true,
+                available_in_pos: true,
+            });
+        }
+        const expectedIds = [rootA, childA1, childA2, rootB, childB1].map((c) => c.id);
+        const groupedIds = (grouped) =>
+            grouped.map(([id]) => id).filter((id) => expectedIds.includes(id));
+
+        expect(groupedIds(store.productToDisplayByCateg)).toEqual(expectedIds);
+
+        store.selectedCategory = rootA;
+        expect(groupedIds(store.productToDisplayByCateg)).toEqual([
+            rootA.id,
+            childA1.id,
+            childA2.id,
+        ]);
     });
 
     test("productToDisplayByCateg count", async () => {
