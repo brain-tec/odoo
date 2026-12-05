@@ -1,4 +1,5 @@
 from datetime import UTC, date, datetime, time, timedelta
+from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 from odoo import Command, fields
@@ -472,6 +473,84 @@ class TestHrAttendance(HttpCase, TransactionCase):
             self.assertEqual(att.worked_hours, 8)
             self.assertEqual(att.check_out, datetime(2025, 3, 12, 16, 0))
 
+    @freeze_time("2024-02-02 23:00:00")
+    def test_auto_check_out_with_later_attendance(self):
+        """ An open attendance followed by a later closed attendance must be checked out before the later one
+        starts, instead of overlapping it."""
+        self.company.write({
+            'auto_check_out': True,
+            'auto_check_out_tolerance': 1
+        })
+        open_attendance, later_attendance, open_night_attendance, later_night_attendance = self.env['hr.attendance'].create([
+            # Same day: the open attendance expects no hours, the later one expects the day
+            {
+                'employee_id': self.employee.id,
+                'check_in': datetime(2024, 2, 1, 7, 0),
+            },
+            {
+                'employee_id': self.employee.id,
+                'check_in': datetime(2024, 2, 1, 13, 0),
+                'check_out': datetime(2024, 2, 1, 15, 0),
+            },
+            # Over midnight: the open attendance expects the hours of its day, which end after the later one starts
+            {
+                'employee_id': self.other_employee.id,
+                'check_in': datetime(2024, 2, 1, 20, 0),
+            },
+            {
+                'employee_id': self.other_employee.id,
+                'check_in': datetime(2024, 2, 2, 2, 0),
+                'check_out': datetime(2024, 2, 2, 3, 0),
+            },
+        ])
+
+        self.env['hr.attendance']._cron_auto_check_out()
+
+        self.assertLessEqual(open_attendance.check_out, later_attendance.check_in)
+        self.assertEqual(open_attendance.out_mode, 'auto_check_out')
+        self.assertEqual(open_night_attendance.check_out, later_night_attendance.check_in)
+        self.assertEqual(open_night_attendance.out_mode, 'auto_check_out')
+        self.assertEqual(later_attendance.check_out, datetime(2024, 2, 1, 15, 0))
+        self.assertEqual(later_night_attendance.check_out, datetime(2024, 2, 2, 3, 0))
+
+    @freeze_time("2024-02-01 23:00:00")
+    def test_auto_check_out_skip_faulty_attendance(self):
+        """ An error on one attendance must not prevent the others from being checked out."""
+        self.company.write({
+            'auto_check_out': True,
+            'auto_check_out_tolerance': 1
+        })
+        faulty_attendance, other_attendance = self.env['hr.attendance'].create([
+            {
+                'employee_id': self.employee.id,
+                'check_in': datetime(2024, 2, 1, 8, 0),
+            },
+            {
+                'employee_id': self.other_employee.id,
+                'check_in': datetime(2024, 2, 1, 7, 0),
+            },
+        ])
+
+        AttendanceModel = self.registry['hr.attendance']
+        message_post = AttendanceModel.message_post
+
+        def _message_post(attendance, *args, **kwargs):
+            if attendance == faulty_attendance:
+                raise ValidationError("Faulty attendance")
+            return message_post(attendance, *args, **kwargs)
+
+        with (
+            patch.object(AttendanceModel, 'message_post', _message_post),
+            self.assertLogs('odoo.addons.hr_attendance.models.hr_attendance', level='WARNING') as logs,
+        ):
+            self.env['hr.attendance']._cron_auto_check_out()
+
+        self.assertEqual(len(logs.records), 1)
+        self.assertIn(f"Automatic check-out skipped for attendance {faulty_attendance.id}", logs.output[0])
+        self.assertFalse(faulty_attendance.check_out)
+        self.assertTrue(other_attendance.check_out)
+        self.assertEqual(other_attendance.out_mode, 'auto_check_out')
+
     def test_check_in_out_tolerance(self):
         """ Within the tolerance, a check-in or a check-out is recorded at the planned time, the time of the
         check-in stays the creation date of the attendance. Default tolerance: 15 minutes for an early arrival or
@@ -748,6 +827,39 @@ class TestAbsenceDetectionCron(TransactionCase):
             before.ids, after.ids,
             "Cron must not create technical attendances for employees who already checked in",
         )
+
+    @freeze_time('2024-01-02 06:00:00')  # yesterday = 2024-01-01 (Monday)
+    def test_absence_after_attendance_ongoing_at_first_shift(self):
+        """An attendance of the previous day still ongoing when the first shift starts belongs to
+        that day: the employee is absent, from the check-out of that attendance. Not absent when
+        that attendance covers the rest of the day."""
+        night_employee = self.env['hr.employee'].create({
+            'name': 'Night Employee',
+            'tz': 'UTC',
+            'date_version': '2020-01-01',
+            'contract_date_start': '2020-01-01',
+            'wage': 3000,
+            'work_entry_source': 'attendance',
+        })
+        self.env['hr.attendance'].create([{
+            'employee_id': self.absent_employee.id,
+            'check_in': datetime(2023, 12, 31, 22, 0),
+            'check_out': datetime(2024, 1, 1, 9, 0),
+        }, {
+            'employee_id': night_employee.id,
+            'check_in': datetime(2023, 12, 31, 22, 0),
+            'check_out': datetime(2024, 1, 2, 1, 0),
+        }])
+
+        self.env['hr.attendance']._cron_absence_detection()
+
+        self.assertRecordValues(self.absent_employee.attendance_ids.filtered(lambda a: a.in_mode == 'technical'), [{
+            'check_in': datetime(2024, 1, 1, 9, 0),
+            'check_out': datetime(2024, 1, 1, 9, 0),
+            'date': date(2024, 1, 1),
+            'overtime_hours': -8.0,
+        }])
+        self.assertEqual(night_employee.attendance_ids.mapped('in_mode'), ['manual'])
 
 
 @tagged('attendance_process')
