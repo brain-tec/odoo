@@ -103,8 +103,6 @@ export class Store extends BaseStore {
     /** @type {boolean} */
     hasMessageTranslationFeature;
     hasLinkPreviewFeature = true;
-    // messaging menu
-    menu = { counter: 0 };
     chatHub = this.computed(() => this.ChatHub.insert({}));
     failures = fields.Many("Failure");
     sortedFailures = this.computedShallowEqual(() =>
@@ -204,6 +202,8 @@ export class Store extends BaseStore {
     dialog;
     /** @type {BusPlugin} */
     bus;
+    /** @type {import("@web/webclient/actions/action_plugin").ActionPlugin | undefined} */
+    action;
     /** @type {NotificationPlugin} */
     notification;
     /** @type {ORM} */
