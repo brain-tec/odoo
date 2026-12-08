@@ -35,9 +35,6 @@ export class DiscussApp extends Record {
     );
     isActive = false;
     isMemberPanelOpenByDefault = this.localStorage(true);
-    isSidebarCollapsed = this.computed(
-        () => this.isSidebarCollapseEnabled && this.canCollapseSidebar()
-    );
     isSidebarCollapseEnabled = this.localStorage(false);
     lastActiveId = this.localStorage(undefined);
     /** Width shared by the panels on the side of the conversation. */
@@ -61,7 +58,7 @@ export class DiscussApp extends Record {
      */
     setActiveURL(activeId) {
         router.pushState({ active_id: activeId });
-        const action = this.store.env.services.action;
+        const action = this.store.action;
         if (
             this.store.action_discuss_id &&
             action?.currentController?.action.id === this.store.action_discuss_id

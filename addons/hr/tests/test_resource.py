@@ -198,12 +198,14 @@ class TestResource(TestHrCommon):
 
         self.employee.create_version(self.contract_cdi_values)
 
+        # 21 working days of October + 21 working days of November (last day not included)
         attendances = self.employee._get_calendar_attendances(date_from, date_to)
         self.assertEqual(21 * 7 + 21 * 8, attendances['hours'],
             "Attendances should add up multiple contracts with varying work weeks.")
 
     def test_calendar_attendances_working_time_leave(self):
         """ Only leaves counted as absence are deducted from the calendar attendances. """
+        # From Monday to Friday
         date_from = datetime(2021, 10, 4, tzinfo=UTC)
         date_to = datetime(2021, 10, 9, tzinfo=UTC)
         self.env['resource.calendar.leaves'].create({
@@ -379,3 +381,16 @@ class TestResource(TestHrCommon):
 
         default_levels = skill_type.skill_level_ids.filtered(lambda level: level.default_level)
         self.assertEqual(len(default_levels), 1)
+
+    def test_employees_count_hidden_without_hr_access(self):
+        """ Every internal user can read a working schedule, but the count behind
+            `employees_count` needs the rights on the versions, so the field must
+            not reach a user without them. """
+        user = self.env['res.users'].create({
+            'name': "Plain user",
+            'login': "plain_user",
+            'group_ids': [(6, 0, [self.env.ref('base.group_user').id])],
+        })
+        arch = self.env['resource.calendar'].with_user(user).get_view(
+            self.env.ref('resource.resource_calendar_form').id)['arch']
+        self.assertNotIn('employees_count', arch)
