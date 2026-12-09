@@ -608,7 +608,7 @@ class SEOPreview extends Component {
         }
         const urlObj = new URL(this.props.url);
         const hostname = urlObj.hostname;
-        const path = urlObj.pathname;
+        const path = decodeURI(urlObj.pathname);
 
         const segments = path.split("/").filter((segment) => segment);
         // Remove non-readable elements (numeric parts)
@@ -735,7 +735,7 @@ export class TitleDescription extends Component {
     }
 
     get pathname() {
-        return new URL(this.props.url).pathname;
+        return decodeURI(new URL(this.props.url).pathname);
     }
 
     get url() {
@@ -926,9 +926,7 @@ export class SeoChecks extends Component {
                 !this.props.isDefaultLang && (await fetchDelayedTranslations(path));
         });
         onMounted(() => {
-            if (this.props.isDefaultLang) {
-                this.getBrokenLinks();
-            }
+            this.getBrokenLinks();
         });
         useEffect(() => {
             this.seoContext.hasNoImageWarning = !this.seoContext.altAttributes.some(
@@ -1059,6 +1057,7 @@ export class SeoChecks extends Component {
                 }
                 return {
                     link: path.pathname + path.search,
+                    rawHref: el.getAttribute("href").split("#")[0],
                     res_model: recordEl.dataset.resModel || recordEl.dataset.oeModel,
                     res_id: parseInt(recordEl.dataset.resId || recordEl.dataset.oeId, 10),
                     field: recordEl.dataset.oeField || null,
@@ -1097,8 +1096,8 @@ export class SeoChecks extends Component {
         // Keep links order in the DOM.
         brokenLinks.sort((a, b) => a.position - b.position);
         this.seoContext.brokenLinks = brokenLinks.map((link) => ({
-            oldLink: link.link,
-            newLink: link.link,
+            oldLink: link.rawHref,
+            newLink: link.rawHref,
             broken: true,
             remove: false,
             res_model: link.res_model,
@@ -1157,12 +1156,15 @@ export class OptimizeSEODialog extends Component {
             this.canEditSeo = this.data.can_edit_seo;
             this.canEditDescription = this.canEditSeo && "website_meta_description" in this.data;
             this.canEditTitle = this.canEditSeo && "website_meta_title" in this.data;
+            // split URL to only decode the path (not the query string)
+            const { origin, pathname, search, hash } = new URL(path);
+            const decodedPathname = decodeURI(pathname);
             // The URL must not be customizable if it does not contain an editable slug.
             const editableSlugPattern = new RegExp(
                 `.*/(${this.data.seo_name || ""}|${this.data.seo_name_default || ""})-\\d+.*`
             );
             this.canEditUrl =
-                this.canEditSeo && Boolean(new URL(path).pathname.match(editableSlugPattern));
+                this.canEditSeo && Boolean(decodedPathname.match(editableSlugPattern));
 
             // If website.page, hide the google preview & tell user his page is currently unindexed
             this.isIndexed = "website_indexed" in this.data ? this.data.website_indexed : true;
@@ -1189,7 +1191,7 @@ export class OptimizeSEODialog extends Component {
             seoContext.title = this.canEditTitle
                 ? this.data.website_meta_title || this.defaultTitle
                 : "";
-            this.url = path;
+            this.url = origin + decodedPathname + search + hash;
             seoContext.headingIssues = getHeadingIssues(
                 this.pageDocumentElement.querySelector("main")
             );
@@ -1313,18 +1315,13 @@ export class OptimizeSEODialog extends Component {
             },
         });
 
-        const rpcCalls = [];
-        if (
-            seoContext.brokenLinks.some(
-                (link) => link.oldLink !== link.newLink || link.remove === true
-            )
-        ) {
-            rpcCalls.push(
-                rpc("/website/update_broken_links", {
-                    links: seoContext.brokenLinks,
-                })
-            );
+        const modifiedLinks = seoContext.brokenLinks.filter(
+            (link) => link.oldLink !== link.newLink || link.remove === true
+        );
+        if (modifiedLinks.length) {
+            await rpc("/website/update_broken_links", { links: modifiedLinks });
         }
+        const rpcCalls = [];
         const updatedAlts = seoContext.altAttributes.filter((img) => img.updated);
         const updatedVideoDescriptions = seoContext.videoDescriptionAttributes.filter(
             (video) => video.updated

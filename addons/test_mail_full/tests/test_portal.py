@@ -17,14 +17,15 @@ from odoo.tools import html_escape, mute_logger
 @tagged('portal')
 class TestPortal(TestMailFullCommon, TestSMSRecipients):
 
-    def setUp(self):
-        super().setUp()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
 
-        self.record_portal = self.env['mail.test.portal'].create({
-            'partner_id': self.partner_1.id,
+        cls.record_portal = cls.env['mail.test.portal'].create({
+            'partner_id': cls.partner_1.id,
             'name': 'Test Portal Record',
         })
-        self.record_portal._portal_ensure_token()
+        cls.record_portal._portal_ensure_token()
 
 
 @tagged('-at_install', 'post_install', 'portal', 'mail_controller')
@@ -135,6 +136,14 @@ class TestPortalControllers(TestPortal):
             "Non-internal comment subtype should be included.",
         )
         self.assertNotIn(msg_note.id, fetched_ids, "Internal subtype should be excluded.")
+
+        # chatter of mail.thread documents only, other models are ignored instead of crashing
+        nothread = self.env["mail.test.nothread"].create({"name": "NoThread"})
+        result = self.make_jsonrpc_request(
+            "/mail/store",
+            {"fetch_params": [["/mail/chatter_fetch", {"thread_model": nothread._name, "thread_id": nothread.id}]]},
+        )
+        self.assertFalse(result.get("mail.message"))
 
 
 @tagged('-at_install', 'post_install', 'portal', 'mail_controller')

@@ -18,17 +18,18 @@ class TestPoSBasicConfig(TestPoSCommon):
     """
     _test_user_groups = None  # FIXME list needed groups
 
-    def setUp(self):
-        super(TestPoSBasicConfig, self).setUp()
-        self.config = self.basic_config
-        self.product0 = self.create_product('Product 0', self.categ_basic, 0.0, 0.0)
-        self.product1 = self.create_product('Product 1', self.categ_basic, 10.0, 5)
-        self.product2 = self.create_product('Product 2', self.categ_basic, 20.0, 10)
-        self.product3 = self.create_product('Product 3', self.categ_basic, 30.0, 15)
-        self.product4 = self.create_product('Product_4', self.categ_basic, 9.96, 4.98)
-        self.product99 = self.create_product('Product_99', self.categ_basic, 99, 50)
-        self.product_multi_tax = self.create_product('Multi-tax product', self.categ_basic, 100, 100, (self.taxes['tax8'] | self.taxes['tax9']).ids)
-        self.company_data_2 = self.setup_other_company()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.config = cls.basic_config
+        cls.product0 = cls.create_product('Product 0', cls.categ_basic, 0.0, 0.0)
+        cls.product1 = cls.create_product('Product 1', cls.categ_basic, 10.0, 5)
+        cls.product2 = cls.create_product('Product 2', cls.categ_basic, 20.0, 10)
+        cls.product3 = cls.create_product('Product 3', cls.categ_basic, 30.0, 15)
+        cls.product4 = cls.create_product('Product_4', cls.categ_basic, 9.96, 4.98)
+        cls.product99 = cls.create_product('Product_99', cls.categ_basic, 99, 50)
+        cls.product_multi_tax = cls.create_product('Multi-tax product', cls.categ_basic, 100, 100, (cls.taxes['tax8'] | cls.taxes['tax9']).ids)
+        cls.company_data_2 = cls.setup_other_company()
 
     def test_pos_session_name_sequencing(self):
         """ This test check if the session name is correctly set according to the sequence """
@@ -598,3 +599,36 @@ class TestPoSBasicConfig(TestPoSCommon):
 
         with self.assertRaisesRegex(UserError, "close and validate"):
             bank_pm.journal_id = False
+
+    def test_cash_move_on_closed_session(self):
+        """ A cash move sent for a closed session (e.g. by a PoS that missed the closing)
+        must be registered on the open session of the same PoS, so that its expected cash
+        matches the counted cash. Without open session, it is kept on the closed session.
+        """
+        cash_pm = self.config._get_cash_payment_method()
+        closed_session = self.open_new_session(0)
+        order_data = self.create_ui_order_data([(self.product3, 10)])
+        amount_paid = order_data['amount_paid']
+        self.env['pos.order'].sync_from_ui([order_data])
+        closed_session.close_session_from_ui({cash_pm.id: amount_paid})
+        self.assertEqual(closed_session.state, 'closed')
+
+        # Stale PoS sends a cash-out for the closed session while a new one is open
+        open_session = self.open_new_session(amount_paid)
+        closed_session_lines = closed_session.bank_statement_line_ids
+        open_session_lines = open_session.bank_statement_line_ids
+        closed_session.try_cash_in_out('out', 100, 'withdrawal', False)
+        self.assertEqual(closed_session.bank_statement_line_ids, closed_session_lines)
+        self.assertEqual((open_session.bank_statement_line_ids - open_session_lines).amount, -100)
+        self.assertEqual(open_session.bank_statement_id.balance_end, amount_paid - 100)
+
+        # Closing with the real drawer count gives no cash correction
+        open_session_lines = open_session.bank_statement_line_ids
+        open_session.close_session_from_ui({cash_pm.id: amount_paid - 100})
+        new_lines = open_session.bank_statement_line_ids - open_session_lines
+        self.assertFalse(new_lines.filtered(lambda l: l.payment_ref.startswith('Cash correction')))
+
+        # No open session: the cash move is kept on the session it was sent for
+        open_session_lines = open_session.bank_statement_line_ids
+        open_session.try_cash_in_out('out', 50, 'withdrawal', False)
+        self.assertEqual((open_session.bank_statement_line_ids - open_session_lines).amount, -50)
