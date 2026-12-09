@@ -390,7 +390,7 @@ export class Composer extends Component {
                     this.fullComposerRecoveryPopover.close();
                     return;
                 }
-                if (this.fullComposerRecoveryPopover.isOpen) {
+                if (this.fullComposerRecoveryPopover.isOpen()) {
                     return;
                 }
                 this.fullComposerRecoveryPopover.open(fullComposerButtonEl, {
@@ -566,7 +566,7 @@ export class Composer extends Component {
 
     get wysiwygConfig() {
         return {
-            content: this.props.composer().composerHtml,
+            content: untrack(() => this.props.composer().composerHtml),
             allowChecklist: false,
             baseContainers: ["DIV", "P"],
             Plugins: !this.composerService.htmlEnabled
