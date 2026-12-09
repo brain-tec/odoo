@@ -466,9 +466,8 @@ class MrpProduction(models.Model):
     @api.depends('move_finished_ids.date_deadline')
     def _compute_date_deadline(self):
         for production in self:
-            deadline = min(production.move_finished_ids.filtered('date_deadline').mapped('date_deadline'), default=False)
-            if deadline:
-                production.date_deadline = deadline
+            if not production.date_deadline:
+                production.date_deadline = min(production.move_finished_ids.filtered('date_deadline').mapped('date_deadline'), default=False)
 
     @api.depends('workorder_ids.duration_expected')
     def _compute_duration_expected(self):
@@ -2135,7 +2134,8 @@ class MrpProduction(models.Model):
                         new_ml_vals = dict(
                             ml_vals,
                             quantity=move.product_uom_qty,
-                            move_id=move.id
+                            move_id=move.id,
+                            production_id=move.raw_material_production_id.id,
                         )
                         move_lines_vals.append(new_ml_vals)
                     moves_to_consume |= move
@@ -2163,6 +2163,7 @@ class MrpProduction(models.Model):
                 move_line.write({
                     'quantity': taken_qty_uom,
                     'move_id': move.id,
+                    'production_id': move.raw_material_production_id.id,
                 })
                 move_qty_to_reserve -= taken_qty
                 ml_by_move[index] = (quantity - taken_qty, move_line, ml_vals)
@@ -2183,7 +2184,8 @@ class MrpProduction(models.Model):
                         new_ml_vals = dict(
                             ml_vals,
                             quantity=taken_qty_uom,
-                            move_id=move.id
+                            move_id=move.id,
+                            production_id=move.raw_material_production_id.id,
                         )
                         move_lines_vals.append(new_ml_vals)
                     quantity -= taken_qty
