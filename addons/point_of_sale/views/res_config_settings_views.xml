@@ -348,7 +348,15 @@
                                 <setting id="product_prices" string="Product Prices" help="Product prices on receipts">
                                     <field name="pos_iface_tax_included" class="o_light_label" widget="radio"/>
                                     <div class="content-group">
-                                        <widget class="oe-link" name="documentation_link" path="/applications/finance/accounting/taxation/taxes/B2B_B2C.html" label="How to manage tax-included prices" icon_class="oi-fw" icon="east"/>
+                                        <a
+                                            href="/web/documentation/applications/finance/accounting/taxation/taxes/B2B_B2C.html"
+                                            class="o_doc_link oe-link"
+                                            target="_blank"
+                                            aria-label="How to manage tax-included prices"
+                                        >
+                                            <span>How to manage tax-included prices</span>
+                                            <i class="oi ps-1" data-icon="east" aria-hidden="true"/>
+                                        </a>
                                     </div>
                                 </setting>
                                 <setting id="manual_discount" help="Allow cashiers to set a discount per line" documentation="/applications/sales/point_of_sale/pricing/discounts.html">
@@ -511,7 +519,7 @@
                                 <setting string="Receipt Printers" help="Connect printers to your PoS" id="receipt_printers">
                                     <div class="mt16 mb-1">
                                         <label string="Printers" for="pos_receipt_printer_ids" class="o_light_label me-2"/>
-                                        <field name="pos_receipt_printer_ids" widget="many2many_tags" placeholder="None" context="{'default_use_type': 'receipt'}" options="{'no_quick_create': True}"/>
+                                        <field name="pos_receipt_printer_ids" widget="many2many_tags" placeholder="None" context="{'default_use_type': 'receipt', 'default_pos_config_ids': [pos_config_id] if pos_config_id else []}" options="{'no_quick_create': True}"/>
                                     </div>
                                     <div>
                                         <button name="%(point_of_sale.action_pos_printer_form)d"
@@ -551,7 +559,7 @@
                                                 class="w-100 pt-1"
                                                 widget="many2many_tags"
                                                 placeholder="None"
-                                                context="{'default_use_type': 'preparation'}"
+                                                context="{'default_use_type': 'preparation', 'default_pos_config_ids': [pos_config_id] if pos_config_id else []}"
                                                 options="{'no_quick_create': True}"/>
                                         </div>
                                         <div>

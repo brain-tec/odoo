@@ -16,6 +16,7 @@ import {
     resize,
     rightClick as hootRightClick,
     test,
+    waitFor,
 } from "@odoo/hoot";
 import {
     assignTestEnv,
@@ -961,6 +962,50 @@ export async function openMessagingMenu(tabId) {
             `.o-mail-MessagingMenuInDropdown .o-mail-MessagingMenu-tab[data-id='${id}'].active`
         );
     }
+}
+
+/**
+ * Checks that the `filter` chip of the open messaging menu tab only shows the items named
+ * `filteredNames`, and that "All" shows the items named `allNames` again.
+ *
+ * @param {string} filter
+ * @param {string[]} filteredNames
+ * @param {string[]} allNames
+ */
+export async function assertMessagingMenuFilter(filter, filteredNames, allNames) {
+    const assertItems = async (names) => {
+        await waitFor(`.o-mail-NotificationItem:count(${names.length})`);
+        for (const name of names) {
+            await waitFor(`.o-mail-NotificationItem:has(:text('${name}')):count(1)`);
+        }
+    };
+    await assertItems(allNames);
+    await click(`button:text('${filter}')`);
+    await waitFor(`button.o-active:text('${filter}'):count(1)`);
+    await assertItems(filteredNames);
+    await click("button:text('All')");
+    await waitFor("button.o-active:text('All'):count(1)");
+    await assertItems(allNames);
+}
+
+/**
+ * Creates a `mail.message` with a `mail.notification` of `notificationType` per status.
+ *
+ * @param {Object} pyEnv
+ * @param {Object} messageValues
+ * @param {string} notificationType
+ * @param {string[]} statuses
+ */
+export function createNotifiedMessage(pyEnv, messageValues, notificationType, statuses) {
+    const messageId = pyEnv["mail.message"].create(messageValues);
+    pyEnv["mail.notification"].create(
+        statuses.map((notification_status) => ({
+            mail_message_id: messageId,
+            notification_status,
+            notification_type: notificationType,
+        }))
+    );
+    return messageId;
 }
 
 export async function hover(selector) {
