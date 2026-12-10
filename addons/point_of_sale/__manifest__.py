@@ -161,7 +161,6 @@
             ("include", "web._assets_backend_helpers"),
             "web/static/src/scss/pre_variables.scss",
             "web/static/lib/bootstrap/scss/_variables.scss",
-            'web/static/lib/bootstrap/scss/_variables-dark.scss',
             'web/static/lib/bootstrap/scss/_maps.scss',
             ("include", "web._assets_bootstrap_backend"),
             ('include', 'web._assets_core'),
@@ -229,7 +228,7 @@
             'point_of_sale/static/src/**/*',
             ('remove', 'point_of_sale/static/src/backend/**/*'),
             ('remove', 'point_of_sale/static/src/customer_display/**/*'),
-            ('remove', 'point_of_sale/static/src/scss/pos_dashboard.dark.css'),
+            ('remove', 'point_of_sale/static/src/**/*.dark.css'),
             ('include', 'point_of_sale.payment_terminals'),
             # main.js boots the pos app, it is only included in the prod bundle as tests mount the app themselves
             ('remove', 'point_of_sale/static/src/app/main.js'),
@@ -262,6 +261,7 @@
         ],
         'point_of_sale.assets_prod_dark': [
             ('include', 'point_of_sale.assets_prod'),
+            'point_of_sale/static/src/app/**/*.dark.css',
         ],
         'point_of_sale.customer_display_assets': [
             ('include', 'point_of_sale.base_app'),

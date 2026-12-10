@@ -18,11 +18,9 @@ import {
     removeHtmlComments,
 } from "@mail/utils/common/html";
 
-import { router } from "@web/core/browser/router";
 import { deserializeDateTime } from "@web/core/l10n/dates";
 import { _t } from "@web/core/l10n/translation";
 import { rpc } from "@web/core/network/rpc";
-import { user } from "@web/core/user";
 import {
     createDocumentFragmentFromContent,
     createElementWithContent,
@@ -281,31 +279,24 @@ export class Message extends Record {
     });
 
     get dateSimple() {
-        return this.datetime
-            .toLocaleString(DateTime.TIME_SIMPLE, {
-                locale: user.lang,
-            })
-            .replace(" ", " "); // so that AM/PM are properly wrapped
+        // so that AM/PM are properly wrapped
+        return this.datetime.toLocaleString(DateTime.TIME_SIMPLE).replace(" ", " ");
     }
 
     dateSimpleWithDay = this.computed(() => {
-        const userLocale = { locale: user.lang };
         const startOfToday = this.store.startOfToday;
         if (this.datetime.hasSame(startOfToday, "day")) {
-            return this.datetime.toLocaleString(DateTime.TIME_SIMPLE, userLocale);
+            return this.datetime.toLocaleString(DateTime.TIME_SIMPLE);
         }
         if (this.datetime.hasSame(startOfToday.minus({ day: 1 }), "day")) {
             return _t("Yesterday at %(time)s", {
-                time: this.datetime.toLocaleString(DateTime.TIME_SIMPLE, userLocale),
+                time: this.datetime.toLocaleString(DateTime.TIME_SIMPLE),
             });
         }
         if (this.datetime.hasSame(startOfToday, "year")) {
-            return this.datetime.toLocaleString(
-                { ...DateTime.DATETIME_MED, year: undefined },
-                userLocale
-            );
+            return this.datetime.toLocaleString({ ...DateTime.DATETIME_MED, year: undefined });
         }
-        return this.datetime.toLocaleString({ ...DateTime.DATETIME_MED }, userLocale);
+        return this.datetime.toLocaleString(DateTime.DATETIME_MED);
     });
 
     get datetime() {
@@ -313,7 +304,7 @@ export class Message extends Record {
     }
 
     get editedDatetimeMedium() {
-        return this.editedDate?.toLocaleString({ ...DateTime.DATETIME_MED }, { locale: user.lang });
+        return this.editedDate?.toLocaleString(DateTime.DATETIME_MED);
     }
 
     get editedText() {
@@ -334,9 +325,7 @@ export class Message extends Record {
         return this.selvesBySequence[0]?.self;
     }
 
-    datetimeMedium = this.computed(() =>
-        this.datetime.toLocaleString({ ...DateTime.DATETIME_MED }, { locale: user.lang })
-    );
+    datetimeMedium = this.computed(() => this.datetime.toLocaleString(DateTime.DATETIME_MED));
 
     isSelfMentioned = this.computed(() =>
         this.partner_ids.some((partner) =>
@@ -398,10 +387,6 @@ export class Message extends Record {
             return winner ? [winner.option_label] : [];
         }
         return this.poll?.option_ids.map((option) => option.option_label) ?? [];
-    }
-
-    get resUrl() {
-        return url(router.stateToUrl({ model: this.thread.model, resId: this.thread.id }));
     }
 
     get isTranslatable() {
@@ -534,9 +519,7 @@ export class Message extends Record {
     );
 
     get scheduledDateSimple() {
-        return this.scheduledDatetime.toLocaleString(DateTime.TIME_SIMPLE, {
-            locale: user.lang,
-        });
+        return this.scheduledDatetime.toLocaleString(DateTime.TIME_SIMPLE);
     }
 
     get canToggleBookmark() {

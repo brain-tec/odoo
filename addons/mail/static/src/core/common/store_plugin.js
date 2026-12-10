@@ -1,4 +1,5 @@
 import { BusPlugin } from "@bus/services/bus_plugin";
+import { MultiTabPlugin } from "@bus/multi_tab_plugin";
 import { ImStatusPlugin } from "@mail/core/common/im_status_plugin";
 import { partnerCompareRegistry } from "@mail/core/common/partner_compare";
 import { SoundEffectsPlugin } from "@mail/core/common/sound_effects_plugin";
@@ -202,6 +203,8 @@ export class Store extends BaseStore {
     dialog;
     /** @type {BusPlugin} */
     bus;
+    /** @type {MultiTabPlugin} */
+    multiTab;
     /** @type {import("@web/webclient/actions/action_plugin").ActionPlugin | undefined} */
     action;
     /** @type {NotificationPlugin} */
@@ -444,10 +447,7 @@ export class Store extends BaseStore {
         const localizedDatetime = this.store.self?.tz
             ? DateTime.now().setZone(this.store.self?.tz)
             : DateTime.now().toLocal();
-        const formatDate = localizedDatetime.toLocaleString(
-            { month: "short", day: "numeric" },
-            { locale: user.lang }
-        );
+        const formatDate = localizedDatetime.toLocaleString({ month: "short", day: "numeric" });
         /** @type {import("models").DiscussChannel} */
         const channel = await this.createGroupChat({
             name: _t("Meeting, %(date)s", { date: formatDate }),
@@ -946,6 +946,7 @@ export class StorePlugin extends Plugin {
     ui = usePlugin(UIPlugin);
     dialog = usePlugin(DialogPlugin);
     bus = usePlugin(BusPlugin);
+    multiTab = usePlugin(MultiTabPlugin);
     notification = usePlugin(NotificationPlugin);
     orm = usePlugin(ORM);
     soundEffects = usePlugin(SoundEffectsPlugin);
@@ -957,6 +958,7 @@ export class StorePlugin extends Plugin {
         this.store.ui = this.ui;
         this.store.dialog = this.dialog;
         this.store.bus = this.bus;
+        this.store.multiTab = this.multiTab;
         this.store.notification = this.notification;
         this.store.orm = this.orm;
         this.store.soundEffects = this.soundEffects;
