@@ -6,9 +6,10 @@ from itertools import product
 from markupsafe import escape, Markup
 from unittest.mock import patch
 
-from odoo import tools
+from odoo import fields, tools
 from odoo.addons.base.tests.test_ir_cron import CronMixinCase
 from odoo.addons.mail.tests.common import mail_new_test_user, MailCommon
+from odoo.addons.mail.tools.discuss import Store
 from odoo.addons.test_mail.data.test_mail_data import MAIL_TEMPLATE_PLAINTEXT
 from odoo.addons.test_mail.models.test_mail_models import MailTestSimple
 from odoo.addons.test_mail.tests.common import TestRecipients
@@ -813,10 +814,9 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
         self.assertFalse(self.test_record.message_follower_ids)
         self.assertFalse(self.test_record.message_partner_ids)
 
-    @mute_logger('odoo.addons.mail.models.mail_mail')
     def test_manual_send_user_notification_email_from_queue(self):
         """ Test sending a mail from the queue that is not related to the admin user sending it.
-        Will throw a security error not having access to the mail."""
+        Admin has no write access on the user notification, but sending is allowed."""
 
         with self.mock_mail_gateway():
             new_notification = self.test_record.message_notify(
@@ -828,11 +828,12 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
             )
 
         self.assertNotIn(self.user_admin.partner_id, new_notification.mail_ids.partner_ids, "Our admin user should not be within the partner_ids")
+        self.assertFalse(new_notification.with_user(self.user_admin).has_access('write'))
 
         with self.mock_mail_gateway():
             new_notification.mail_ids.with_user(self.user_admin).send()
 
-        self.assertEqual(new_notification.mail_ids.state, 'exception', 'Email will be sent but with exception state - write access denied')
+        self.assertEqual(new_notification.mail_ids.state, 'sent')
 
     @mute_logger('odoo.addons.mail.models.mail_mail', 'odoo.models.unlink')
     @users('employee')
@@ -1397,6 +1398,11 @@ class TestMessagePost(TestMessagePostCommon, CronMixinCase):
         schedules = self.env['mail.message.schedule'].sudo().search([('mail_message_id', 'in', messages.ids)])
         self.assertEqual(len(schedules), 3, msg='Should have one scheduled record / message to post')
         self.assertEqual(schedules.mapped('scheduled_datetime'), [scheduled_datetime] * 3)
+        messages_data = Store().add(messages, "_store_message_fields").get_result()["mail.message"]
+        self.assertEqual(
+            [message_data["scheduledDatetime"] for message_data in messages_data],
+            [fields.Datetime.to_string(scheduled_datetime)] * 3,
+        )
 
         # trigger cron now -> should not sent as in future
         with self.mock_datetime_and_now(now):
