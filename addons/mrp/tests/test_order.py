@@ -3799,6 +3799,24 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         mo_form.bom_id = bom_wh02
         self.assertEqual(mo_form.picking_type_id, warehouse01.manu_type_id, 'Should be adapted because of the default value')
 
+    def test_change_bom_with_other_operation_type(self):
+        """Check that switching a saved draft MO to a BoM of another operation type
+        replaces its components."""
+        picking_type_manu_2 = self.picking_type_manu.copy()
+        bom_2 = self.bom_1.copy()
+        bom_2.picking_type_id = picking_type_manu_2
+        mo = self.env['mrp.production'].with_user(self.user_mrp_user).create({
+            'product_id': self.product_4.id,
+            'bom_id': self.bom_1.id,
+        })
+        self.assertEqual(mo.picking_type_id, self.picking_type_manu)
+
+        with Form(mo) as mo_form:
+            mo_form.bom_id = bom_2
+
+        self.assertEqual(mo.picking_type_id, picking_type_manu_2)
+        self.assertRecordValues(mo.move_raw_ids, [{'picking_type_id': picking_type_manu_2.id}, {'picking_type_id': picking_type_manu_2.id}])
+
     def test_workcenter_specific_capacities(self):
         """ Test that the duraction expected is correctly computed when specific capacities are defined on the workcenter.
         """
@@ -5709,6 +5727,22 @@ class TestMrpOrder(TestMrpCommon, MailCase):
         self.assertRecordValues(Quant.search([('product_id', '=', p_final.id), ('location_id', '=', self.stock_location.id)]), [
             {'product_id': p_final.id, 'package_id': final_package.id, 'quantity': 1.0, 'reserved_quantity': 0.0},
         ])
+
+    def test_mo_manual_deadline_kept_on_plan(self):
+        """ The deadline set manually on a MO must not be reset to the deadline
+        of its finished moves when the MO is rescheduled and planned again. """
+        deadline = fields.Datetime.now() + timedelta(days=10)
+        mo = self.env['mrp.production'].create({
+            'bom_id': self.bom_3.id,
+            'date_deadline': deadline - timedelta(days=5),
+        })
+        mo.action_confirm()
+        mo.button_plan()
+        with Form(mo) as mo_form:
+            mo_form.date_deadline = deadline
+            mo_form.date_start = fields.Datetime.now() + timedelta(days=2)
+        mo.button_plan()
+        self.assertEqual(mo.date_deadline, deadline)
 
 
 class TestMrpOrderPostInstall(TestMrpCommon):
