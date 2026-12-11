@@ -270,6 +270,9 @@ class AccountEdiCommon(models.AbstractModel):
     def _get_document_type_code_vals(self, invoice, invoice_data):
         return {'attrs': {}, 'value': None}
 
+    def _get_document_description(self):
+        return None
+
     @api.model
     def _vat_is_equal(self, partner_vat, other_vat, country=False):
         """
@@ -2067,6 +2070,11 @@ class AccountEdiCommon(models.AbstractModel):
                 for _base_line, taxes_data in values['base_line_x_taxes_data']
                 for tax_data in taxes_data
             )
+            if currency.is_zero(delta_tax_amount_currency):
+                continue
+
+            # Keep the computed tax contributions, especially negative allowances.
+            # Only the rounding difference with the XML needs to be distributed.
             target_factors = [
                 {
                     'factor': tax_data['raw_tax_amount_currency'],
