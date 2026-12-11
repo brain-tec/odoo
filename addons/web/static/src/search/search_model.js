@@ -1238,8 +1238,9 @@ export class SearchModel extends EventBus {
      * @param {Object} [options={}]
      * @param {string} [options.domain=false] domain to edit (false to use default domain).
      * @param {number} [options.groupId=false] facet groupId to edit a facet group in place
+     * @param {Function} [options.onConfirm] called after the filter is applied
      * */
-    spawnCustomFilterDialog({ domain = false, groupId = false } = {}) {
+    spawnCustomFilterDialog({ domain = false, groupId = false, onConfirm } = {}) {
         const create = !groupId; // no facet group to replace: we are adding a new filter
         this.dialog.add(DomainSelectorDialog, {
             resModel: this.resModel,
@@ -1255,6 +1256,7 @@ export class SearchModel extends EventBus {
                         this.splitAndAddDomain(nextDomain, groupId);
                     }
                 }
+                onConfirm?.();
             },
             disableConfirmButton: (domain) => domain === `[]`,
             title: _t("Custom Filter"),
@@ -1434,10 +1436,14 @@ export class SearchModel extends EventBus {
      */
     async _fetchPropertiesDefinition(resModel, fieldName) {
         const domain = [];
-        if (this.context.active_id) {
-            // assume the active id is the definition record
-            // and show only its properties
-            domain.push(["id", "=", this.context.active_id]);
+        if (this.context.active_id && this.context.active_model) {
+            // if the active record is the definition record, show only its
+            // properties; otherwise the active id has nothing to do with it
+            const fieldDefs = await this.fieldService.loadFields(resModel);
+            const { definition_record: definitionRecord } = fieldDefs[fieldName];
+            if (fieldDefs[definitionRecord].relation === this.context.active_model) {
+                domain.push(["id", "=", this.context.active_id]);
+            }
         }
 
         const definitions = await this.fieldService.loadPropertyDefinitions(
@@ -1543,27 +1549,6 @@ export class SearchModel extends EventBus {
         } catch {
             urlApplyStatus.anyErrors = true; // Continue trying to parse other search param
         }
-    }
-
-    /**
-     * Encodes search model parameters (domain, groupBys & orderBy) into query string
-     * @return {string} eg. "domain=...,&orderBy=...". Can be empty and never start with "?".
-     */
-    generateQueryString() {
-        const { preFavorite } = this._getIrFilterDescription();
-        const { domain, groupBys, orderBy } = preFavorite; // No need for context, as its only used for groupBys
-
-        const queryParts = [];
-        if (domain !== "[]") {
-            queryParts.push(`domain=${encodeURIComponent(domain)}`);
-        }
-        if (groupBys.length > 0) {
-            queryParts.push(`groupBy=${encodeURIComponent(JSON.stringify(groupBys))}`);
-        }
-        if (orderBy.length > 0) {
-            queryParts.push(`orderBy=${encodeURIComponent(JSON.stringify(orderBy))}`);
-        }
-        return queryParts.join("&");
     }
 
     /**
