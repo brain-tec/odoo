@@ -125,20 +125,6 @@ test("composer text input: basic rendering when logging note", async () => {
     );
 });
 
-test("[text composer] composer text input placeholder should contain channel name when thread does not have specific correspondent", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        channel_type: "channel",
-        name: "General",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(
-        ".o-mail-Composer-html.odoo-editor-editable .o-we-hint[o-we-hint-text='Message #General…']:count(1)"
-    );
-});
-
-test.tags("html composer");
 test("composer text input placeholder should contain channel name when thread does not have specific correspondent", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
@@ -146,30 +132,12 @@ test("composer text input placeholder should contain channel name when thread do
         name: "General",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     await waitFor(
         ".o-mail-Composer-html.odoo-editor-editable .o-we-hint[o-we-hint-text='Message #General…']:count(1)"
     );
 });
 
-test("[text composer] composer input placeholder in channel thread", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "General",
-    });
-    const subchannelID = pyEnv["discuss.channel"].create({
-        name: "ThreadFromGeneral",
-        parent_channel_id: channelId,
-    });
-    await start();
-    await openDiscuss(subchannelID);
-    await waitFor(
-        ".o-mail-Composer-html.odoo-editor-editable .o-we-hint[o-we-hint-text='Message \"ThreadFromGeneral\"']:count(1)"
-    );
-});
-
-test.tags("html composer");
 test("composer input placeholder in channel thread", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
@@ -180,41 +148,26 @@ test("composer input placeholder in channel thread", async () => {
         parent_channel_id: channelId,
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(subchannelID);
     await waitFor(
         ".o-mail-Composer-html.odoo-editor-editable .o-we-hint[o-we-hint-text='Message \"ThreadFromGeneral\"']:count(1)"
     );
 });
 
-test("[text composer] add an emoji", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "swamp-safari" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
-    await contains(".o-Emoji:text('😤'):count(1)").click();
-    await waitFor(".o-mail-Composer-html.odoo-editor-editable:text('😤'):count(1)");
-});
-
-test.tags("html composer");
 test("add an emoji", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "swamp-safari" });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     await contains("button[title='Add Emojis']:count(1)").click();
     await contains(".o-Emoji:text('😤'):count(1)").click();
     await waitFor(".o-mail-Composer-html.odoo-editor-editable:text('😤'):count(1)");
 });
 
-test.tags("html composer");
 test("press Enter with emoji suggestions inserts emoji and does not send", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "swamp-safari" });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", ":smil");
@@ -223,32 +176,24 @@ test("press Enter with emoji suggestions inserts emoji and does not send", async
     await containsTextInComposer(".o-mail-Composer", "😃");
 });
 
-test("[text composer] emojis are auto-substituted from text", async () => {
+test.tags("advanced composer");
+test("advanced composer: press Enter with emoji suggestions inserts emoji and does not send", async () => {
     const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
+    const channelId = pyEnv["discuss.channel"].create({ name: "swamp-safari" });
     await start();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", ":)");
-    await containsTextInComposer(".o-mail-Composer", "😊");
+    await insertTextInComposer(".o-mail-Composer", ":smil");
+    await waitFor(".o-we-SuggestionList .o-navigable:has(:text('😃')):count(1)");
     await press("Enter");
-    await waitFor(".o-mail-Message-body:text('😊'):count(1)");
-    await insertTextInComposer(".o-mail-Composer", "x'D");
-    await containsTextInComposer(".o-mail-Composer", "😂");
-    await press("Enter");
-    await waitFor(".o-mail-Message-body:text('😂'):count(1)");
-    await insertTextInComposer(".o-mail-Composer", ">:)");
-    await containsTextInComposer(".o-mail-Composer", "😈");
-    await press("Enter");
-    await waitFor(".o-mail-Message-body:text('😈'):count(1)");
+    await containsTextInComposer(".o-mail-Composer", "😃");
 });
 
-test.tags("html composer");
 test("emojis are auto-substituted from text", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "" });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", ":)");
@@ -266,23 +211,10 @@ test("emojis are auto-substituted from text", async () => {
 });
 
 test.tags("focus required");
-test("[text composer] Exiting emoji picker brings the focus back to the Composer textarea", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "" });
-    await start();
-    await openDiscuss(channelId);
-    await contains("button[title='Add Emojis']:count(1)").click();
-    await waitFor(".o-mail-Composer-html.odoo-editor-editable:not(:focus):count(1)");
-    triggerHotkey("Escape");
-    await waitFor(".o-mail-Composer-html.odoo-editor-editable:focus:count(1)");
-});
-
-test.tags("focus required", "html composer");
 test("Exiting emoji picker brings the focus back to the Composer textarea", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "" });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     await contains("button[title='Add Emojis']:count(1)").click();
     await waitFor(".o-mail-Composer-html.odoo-editor-editable:not(:focus):count(1)");
@@ -290,25 +222,10 @@ test("Exiting emoji picker brings the focus back to the Composer textarea", asyn
     await waitFor(".o-mail-Composer-html.odoo-editor-editable:focus:count(1)");
 });
 
-test("[text composer] add an emoji after some text", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "beyblade-room" });
-    await start();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "Blabla");
-    await containsTextInComposer(".o-mail-Composer", "Blabla");
-    await contains("button[title='Add Emojis']:count(1)").click();
-    await contains(".o-Emoji:text('🤑'):count(1)").click();
-    await containsTextInComposer(".o-mail-Composer", "Blabla🤑");
-});
-
-test.tags("html composer");
 test("add an emoji after some text", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "beyblade-room" });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "Blabla");
@@ -353,33 +270,24 @@ test("Cursor is positioned after emoji after adding it", async () => {
     });
 });
 
-test("canned response delimiter from the More dropdown is inserted at the cursor", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "pétanque-tournament-14" });
-    await start();
-    getService("mail.store").hasCannedResponses = true;
-    await openDiscuss(channelId);
-    await insertTextInComposer(".o-mail-Composer", "Blabla");
-    await setSelectionInComposer(".o-mail-Composer", { start: 2, end: 2 });
-    await animationFrame(); // wait synced with model selection
-    await click(".o-mail-Composer button[title='More Actions']");
-    await click(".o-dropdown-item:text('Insert Canned Response')");
-    await containsTextInComposer(".o-mail-Composer", "Bl ::abla");
-});
-
-test("canned response delimiter is inserted without extra space after a space", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "pétanque-tournament-14" });
-    await start();
-    getService("mail.store").hasCannedResponses = true;
-    await openDiscuss(channelId);
-    await insertTextInComposer(".o-mail-Composer", "Bl abla");
-    await setSelectionInComposer(".o-mail-Composer", { start: 3, end: 3 });
-    await animationFrame(); // wait synced with model selection
-    await click(".o-mail-Composer button[title='More Actions']");
-    await click(".o-dropdown-item:text('Insert Canned Response')");
-    await containsTextInComposer(".o-mail-Composer", "Bl ::abla");
-});
+for (const [text, cursor] of [
+    ["Blabla", 2],
+    ["Bl abla", 3],
+]) {
+    test(`canned response delimiter from the More dropdown is inserted at the cursor of "${text}"`, async () => {
+        const pyEnv = await startServer();
+        const channelId = pyEnv["discuss.channel"].create({ name: "pétanque-tournament-14" });
+        await start();
+        getService("mail.store").hasCannedResponses = true;
+        await openDiscuss(channelId);
+        await insertTextInComposer(".o-mail-Composer", text);
+        await setSelectionInComposer(".o-mail-Composer", { start: cursor, end: cursor });
+        await animationFrame(); // wait synced with model selection
+        await click(".o-mail-Composer button[title='More Actions']");
+        await click(".o-dropdown-item:text('Insert Canned Response')");
+        await containsTextInComposer(".o-mail-Composer", "Bl ::abla");
+    });
+}
 
 test("selected text is not replaced after cancelling the selection", async () => {
     const pyEnv = await startServer();
@@ -502,42 +410,29 @@ test("keep emoji picker scroll value independent if two or more different emoji 
     await mailContains(".o-EmojiPicker-content", { scroll: 200 });
 });
 
-test("composer text input cleared on message post", async () => {
+test("composer text input ending with a space is cleared on message post", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "au-secours-aidez-moi" });
     await start();
     await openDiscuss(channelId);
-    await insertTextInComposer(".o-mail-Composer", "test message");
-    await waitFor(".o-mail-Composer-html:text('test message'):count(1)");
+    await insertTextInComposer(".o-mail-Composer", "test message ");
+    await containsTextInComposer(".o-mail-Composer", "test message ");
     await press("Enter");
     await waitFor(".o-mail-Message:count(1)");
-    await mailContains(".o-mail-Composer-html", { textContent: "" });
+    await containsTextInComposer(".o-mail-Composer", "");
 });
 
-test("[text composer] send message only once when ENTER twice quickly", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "nether-picnic" });
-    await start();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "test message");
-    press("Enter");
-    press("Enter");
-    await waitFor(".o-mail-Message:count(1)");
-});
-
-test.tags("html composer");
 test("send message only once when ENTER twice quickly", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "nether-picnic" });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "test message");
     press("Enter");
     press("Enter");
-    await waitFor(".o-mail-Message:count(1)");
+    // weak test, no guarantee that we waited long enough for the potential second message to be posted
+    await waitFor(".o-mail-Message-content:text('test message'):count(1)");
 });
 
 test("Show send button in mobile", async () => {
@@ -639,7 +534,7 @@ test("composer suggestion should match with input selection", async () => {
     await waitFor(".o-mail-Composer-suggestion:has(:text('Luigi')):count(1)");
 });
 
-test('[text composer] do not post message on channel with "SHIFT-Enter" keyboard shortcut', async () => {
+test('do not post message on channel with "SHIFT-Enter" keyboard shortcut', async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     await start();
@@ -652,43 +547,10 @@ test('[text composer] do not post message on channel with "SHIFT-Enter" keyboard
     await waitForNone(".o-mail-Message");
 });
 
-test.tags("html composer");
-test("do not post message on channel with 'SHIFT-Enter' keyboard shortcut", async () => {
+test('post message on channel with "Enter" keyboard shortcut', async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     await start();
-    getService("mail.composer").setHtmlComposer();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "Test");
-    await waitForNone(".o-mail-Message");
-    triggerHotkey("shift+Enter");
-    await tick(); // Wait for potential message posting
-    await waitForNone(".o-mail-Message");
-});
-
-test('[text composer] post message on channel with "Enter" keyboard shortcut', async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
-    await start();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "Test");
-    await waitForNone(".o-mail-Message");
-    await press("Enter");
-    await waitFor(".o-mail-Message:count(1)");
-    await insertTextInComposer(".o-mail-Composer", "test");
-    await press("Enter", { isComposing: true });
-    await animationFrame();
-    await waitFor(".o-mail-Message:count(1)");
-});
-
-test.tags("html composer");
-test("post message on channel with 'Enter' keyboard shortcut", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
-    await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "Test");
@@ -710,19 +572,23 @@ async function pressShiftEnter(editable) {
     });
 }
 
-test.tags("html composer");
-test("Shift+Enter adds a list item or leaves the list from an empty one, Enter posts the list", async () => {
+/** Opens a channel with the advanced composer, and returns its editable as `htmlInsertText` takes it. */
+async function openAdvancedComposer() {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     await start();
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html.odoo-editor-editable");
-    const editor = {
+    return {
         document,
         editable: document.querySelector(".o-mail-Composer-html.odoo-editor-editable"),
     };
+}
+
+test.tags("advanced composer");
+test("Shift+Enter adds a list item or leaves the list from an empty one, Enter posts the list", async () => {
+    const editor = await openAdvancedComposer();
     await htmlInsertText(editor, "-");
     await insertSpace(editor);
     await htmlInsertText(editor, "Apple");
@@ -741,19 +607,9 @@ test("Shift+Enter adds a list item or leaves the list from an empty one, Enter p
     await waitFor(".o-mail-Message-body ul + *:text('Total')");
 });
 
-test.tags("html composer");
+test.tags("advanced composer");
 test("Backspace right after a list shorthand keeps the typed text", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
-    await start();
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html.odoo-editor-editable");
-    const editor = {
-        document,
-        editable: document.querySelector(".o-mail-Composer-html.odoo-editor-editable"),
-    };
+    const editor = await openAdvancedComposer();
     await htmlInsertText(editor, "-");
     await insertSpace(editor);
     await waitFor(".o-mail-Composer-html ul > li:only-child");
@@ -762,19 +618,9 @@ test("Backspace right after a list shorthand keeps the typed text", async () => 
     await waitFor(".o-mail-Composer-html > .o-paragraph:only-child:text('- not a list')");
 });
 
-test.tags("html composer");
+test.tags("advanced composer");
 test("Backspace right after a list shorthand on a later line keeps the typed text", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
-    await start();
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html.odoo-editor-editable");
-    const editor = {
-        document,
-        editable: document.querySelector(".o-mail-Composer-html.odoo-editor-editable"),
-    };
+    const editor = await openAdvancedComposer();
     await htmlInsertText(editor, "Groceries:");
     await pressShiftEnter(editor.editable);
     await htmlInsertText(editor, "-");
@@ -785,19 +631,9 @@ test("Backspace right after a list shorthand on a later line keeps the typed tex
     await waitFor(".o-mail-Composer-html > .o-paragraph:only-child:contains('- pepper')");
 });
 
-test.tags("html composer");
+test.tags("advanced composer");
 test("Backspace in an empty list item leaves the list", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
-    await start();
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html.odoo-editor-editable");
-    const editor = {
-        document,
-        editable: document.querySelector(".o-mail-Composer-html.odoo-editor-editable"),
-    };
+    const editor = await openAdvancedComposer();
     await htmlInsertText(editor, "-");
     await insertSpace(editor);
     await htmlInsertText(editor, "Apple");
@@ -809,19 +645,9 @@ test("Backspace in an empty list item leaves the list", async () => {
     await waitFor(".o-mail-Composer-html ul + *:text('Total')");
 });
 
-test.tags("html composer");
+test.tags("advanced composer");
 test("a list can be started again after posting a message", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
-    await start();
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html.odoo-editor-editable");
-    const editor = {
-        document,
-        editable: document.querySelector(".o-mail-Composer-html.odoo-editor-editable"),
-    };
+    const editor = await openAdvancedComposer();
     await htmlInsertText(editor, "-");
     await insertSpace(editor);
     await htmlInsertText(editor, "Apple");
@@ -833,19 +659,9 @@ test("a list can be started again after posting a message", async () => {
     await waitFor(".o-mail-Composer-html ul > li:only-child:text('Banana')");
 });
 
-test.tags("html composer");
+test.tags("advanced composer");
 test("Backspace after turning a shorthand list into a numbered one leaves the list", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
-    await start();
-    const composerService = getService("mail.composer");
-    composerService.setHtmlComposer();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html.odoo-editor-editable");
-    const editor = {
-        document,
-        editable: document.querySelector(".o-mail-Composer-html.odoo-editor-editable"),
-    };
+    const editor = await openAdvancedComposer();
     await htmlInsertText(editor, "-");
     await insertSpace(editor);
     await waitFor(".o-mail-Composer-html ul > li:only-child");
@@ -885,28 +701,12 @@ test("Can post suggestions", async () => {
     await waitFor(".o-mail-Composer-suggestion strong:count(1)");
     triggerHotkey("Enter");
     await containsTextInComposer(".o-mail-Composer", "\uFEFF@Mitchell Admin\uFEFF\u00A0");
+    // weak test, no guarantee that we waited long enough for the potential message to be posted
+    await waitForNone(".o-mail-Message");
     triggerHotkey("Enter");
     await waitFor(".o-mail-Message .o_mail_redirect:count(1)");
 });
 
-test("[text composer] composer text input placeholder should contain correspondent name when thread has exactly one correspondent", async () => {
-    const pyEnv = await startServer();
-    const partnerId = pyEnv["res.partner"].create({ name: "Marc Demo" });
-    const channelId = pyEnv["discuss.channel"].create({
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ partner_id: partnerId }),
-        ],
-        channel_type: "chat",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(
-        ".o-mail-Composer-html.odoo-editor-editable .o-we-hint[o-we-hint-text='Message Marc Demo…']:count(1)"
-    );
-});
-
-test.tags("html composer");
 test("composer text input placeholder should contain correspondent name when thread has exactly one correspondent", async () => {
     const pyEnv = await startServer();
     const partnerId = pyEnv["res.partner"].create({ name: "Marc Demo" });
@@ -918,7 +718,6 @@ test("composer text input placeholder should contain correspondent name when thr
         channel_type: "chat",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     await waitFor(
         ".o-mail-Composer-html.odoo-editor-editable .o-we-hint[o-we-hint-text='Message Marc Demo…']:count(1)"
@@ -926,7 +725,7 @@ test("composer text input placeholder should contain correspondent name when thr
 });
 
 test.tags("focus required");
-test("[text composer] quick edit last self-message from UP arrow", async () => {
+test("quick edit last self-message from UP arrow", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "general" });
     pyEnv["mail.message"].create([
@@ -987,37 +786,6 @@ test("[text composer] quick edit last self-message from UP arrow", async () => {
     await waitFor(".o-mail-Message-content:text('edited message (edited)'):count(1)");
 });
 
-test.tags("focus required", "html composer");
-test("quick edit last self-message from UP arrow", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "general" });
-    pyEnv["mail.message"].create({
-        author_id: serverState.partnerId,
-        body: "Test",
-        attachment_ids: [],
-        message_type: "comment",
-        model: "discuss.channel",
-        res_id: channelId,
-    });
-    await start();
-    getService("mail.composer").setHtmlComposer();
-    await openDiscuss(channelId);
-    await waitFor(".o-mail-Message-content:text('Test'):count(1)");
-    await waitForNone(".o-mail-Message .o-mail-Composer");
-    triggerHotkey("ArrowUp");
-    await waitFor(".o-mail-Message .o-mail-Composer:count(1)");
-    triggerHotkey("Escape");
-    await waitForNone(".o-mail-Message .o-mail-Composer");
-    await waitFor(".o-mail-Composer-html:focus:count(1)");
-    await insertTextInComposer(".o-mail-Composer", "Shrek");
-    triggerHotkey("ArrowUp");
-    // Navigable List relies on useEffect, which behaves with 2 animation frames
-    // Wait 2 animation frames to make sure it doesn't show quick edit
-    await tick();
-    await tick();
-    await waitForNone(".o-mail-Message .o-mail-Composer");
-});
-
 test("composer: drop attachments", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
@@ -1043,20 +811,6 @@ test("composer: drop attachments", async () => {
     await waitFor(".o-mail-AttachmentContainer:not(.o-isUploading):count(3)");
 });
 
-test("composer: add an attachment", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    const text = new File(["hello, world"], "text.txt", { type: "text/plain" });
-    await start();
-    await openDiscuss(channelId);
-    await inputFiles(".o-mail-Composer .o_input_file", [text]);
-    await waitFor(".o-mail-AttachmentContainer:not(.o-isUploading):contains(text.txt):count(1)");
-    await waitFor(".o-mail-Composer-footer .o-mail-AttachmentList:count(1)");
-    await waitFor(
-        ".o-mail-Composer-footer .o-mail-AttachmentList .o-mail-AttachmentContainer:not(.o-isUploading):contains(text.txt):count(1)"
-    );
-});
-
 test("composer: send button is disabled if attachment upload is not finished", async () => {
     const pyEnv = await startServer();
     const { promise, resolve } = Promise.withResolvers();
@@ -1075,7 +829,7 @@ test("composer: send button is disabled if attachment upload is not finished", a
     await press("Enter");
 });
 
-test("remove an attachment from composer does not need any confirmation", async () => {
+test("composer: add an attachment, then remove it without confirmation", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     const text = new File(["hello, world"], "text.txt", { type: "text/plain" });
@@ -1084,31 +838,18 @@ test("remove an attachment from composer does not need any confirmation", async 
     await inputFiles(".o-mail-Composer .o_input_file", [text]);
     await waitFor(".o-mail-AttachmentContainer:not(.o-isUploading):contains(text.txt):count(1)");
     await waitFor(".o-mail-Composer-footer .o-mail-AttachmentList:count(1)");
+    await waitFor(
+        ".o-mail-Composer-footer .o-mail-AttachmentList .o-mail-AttachmentContainer:not(.o-isUploading):contains(text.txt):count(1)"
+    );
     await click(".o-mail-Attachment-unlink");
     await waitForNone(".o-mail-AttachmentList .o-mail-AttachmentContainer");
 });
 
-test("[text composer] composer: paste attachments", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "test" });
-    const text = new File(["hello, world"], "text.txt", { type: "text/plain" });
-    await start();
-    await openDiscuss(channelId);
-    await waitFor(".o-mail-Composer-html.odoo-editor-editable:count(1)");
-    await waitForNone(".o-mail-AttachmentList .o-mail-AttachmentContainer");
-    await pasteFiles(".o-mail-Composer-html.odoo-editor-editable", [text]);
-    await waitFor(
-        ".o-mail-AttachmentList .o-mail-AttachmentContainer:not(.o-isUploading):contains(text.txt):count(1)"
-    );
-});
-
-test.tags("html composer");
 test("composer: paste attachments", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "test" });
     const text = new File(["hello, world"], "text.txt", { type: "text/plain" });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     await waitFor(".o-mail-Composer-html.odoo-editor-editable:count(1)");
     await waitForNone(".o-mail-AttachmentList .o-mail-AttachmentContainer");
@@ -1261,140 +1002,51 @@ test("[technical] does not crash when an attachment is removed before its upload
     await waitFor(".o-mail-AttachmentContainer:not(.o-isUploading):contains(text1.txt):count(1)");
 });
 
-test('[text composer] display canned response suggestions on typing "::"', async () => {
+/** @param {Object[]} cannedResponses values of the canned responses to create */
+async function openChannelWithCannedResponses(cannedResponses) {
     const pyEnv = await startServer();
-    const guestId = pyEnv["mail.guest"].create({ name: "Mario" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "test",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ guest_id: guestId }),
-        ],
-    });
-    pyEnv["mail.canned.response"].create({
-        source: "hello",
-        substitution: "Hello! How are you?",
-    });
+    const channelId = pyEnv["discuss.channel"].create({ name: "test" });
+    const cannedResponseIds = pyEnv["mail.canned.response"].create(cannedResponses);
     await start();
     await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "::");
-    await waitFor(".o-mail-Composer-suggestionList .o-open:count(1)");
-    await waitFor(".o-mail-NavigableList-item:text('hello Hello! How are you?'):count(1)");
-});
+    return { cannedResponseIds, pyEnv };
+}
 
-test.tags("html composer");
+/** @param {() => void} updateCannedResponses changes the canned responses on the server */
+async function retypeCannedResponseDelimiterAfter(updateCannedResponses) {
+    const editor = getEditorFromComposerEl(".o-mail-Composer");
+    await tripleClick(editor.editable.querySelector("div.o-paragraph"));
+    deleteBackward(editor);
+    await waitForNone(".o-mail-NavigableList-item");
+    updateCannedResponses();
+    await waitNotifications(["mail.record/insert", (payload) => payload["mail.canned.response"]]);
+    await insertTextInComposer(".o-mail-Composer", "::");
+}
+
 test('display canned response suggestions on typing "::"', async () => {
-    const pyEnv = await startServer();
-    const guestId = pyEnv["mail.guest"].create({ name: "Mario" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "test",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ guest_id: guestId }),
-        ],
-    });
-    pyEnv["mail.canned.response"].create({
-        source: "hello",
-        substitution: "Hello! How are you?",
-    });
-    await start();
-    getService("mail.composer").setHtmlComposer();
-    await openDiscuss(channelId);
+    await openChannelWithCannedResponses([
+        { source: "hello", substitution: "Hello! How are you?" },
+    ]);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "::");
     await waitFor(".o-mail-Composer-suggestionList .o-open:count(1)");
     await waitFor(".o-mail-NavigableList-item:text('hello Hello! How are you?'):count(1)");
 });
 
-test("[text composer] select a canned response suggestion", async () => {
-    const pyEnv = await startServer();
-    const guestId = pyEnv["mail.guest"].create({ name: "Mario" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "test",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ guest_id: guestId }),
-        ],
-    });
-    pyEnv["mail.canned.response"].create({
-        source: "hello",
-        substitution: "Hello! How are you?",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "::");
-    await contains(".o-mail-Composer-suggestion:count(1)").click();
-    await containsTextInComposer(".o-mail-Composer", "Hello! How are you?\u00A0");
-});
-
-test.tags("html composer");
 test("select a canned response suggestion", async () => {
-    const pyEnv = await startServer();
-    const guestId = pyEnv["mail.guest"].create({ name: "Mario" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "test",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ guest_id: guestId }),
-        ],
-    });
-    pyEnv["mail.canned.response"].create({
-        source: "hello",
-        substitution: "Hello! How are you?",
-    });
-    await start();
-    getService("mail.composer").setHtmlComposer();
-    await openDiscuss(channelId);
+    await openChannelWithCannedResponses([
+        { source: "hello", substitution: "Hello! How are you?" },
+    ]);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "::");
     await contains(".o-mail-Composer-suggestion:count(1)").click();
     await containsTextInComposer(".o-mail-Composer", "Hello! How are you?\u00A0");
 });
 
-test("[text composer] select a canned response suggestion with some text", async () => {
-    const pyEnv = await startServer();
-    const guestId = pyEnv["mail.guest"].create({ name: "Mario" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "Mario",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ guest_id: guestId }),
-        ],
-    });
-    pyEnv["mail.canned.response"].create({
-        source: "hello",
-        substitution: "Hello! How are you?",
-    });
-    await start();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "bluhbluh ");
-    await containsTextInComposer(".o-mail-Composer", "bluhbluh ");
-    await insertTextInComposer(".o-mail-Composer", "::");
-    await contains(".o-mail-Composer-suggestion:count(1)").click();
-    await containsTextInComposer(".o-mail-Composer", "bluhbluh\u00A0Hello! How are you?\u00A0");
-});
-
-test.tags("html composer");
 test("select a canned response suggestion with some text", async () => {
-    const pyEnv = await startServer();
-    const guestId = pyEnv["mail.guest"].create({ name: "Mario" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "Mario",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ guest_id: guestId }),
-        ],
-    });
-    pyEnv["mail.canned.response"].create({
-        source: "hello",
-        substitution: "Hello! How are you?",
-    });
-    await start();
-    getService("mail.composer").setHtmlComposer();
-    await openDiscuss(channelId);
+    await openChannelWithCannedResponses([
+        { source: "hello", substitution: "Hello! How are you?" },
+    ]);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "bluhbluh ");
     await containsTextInComposer(".o-mail-Composer", "bluhbluh ");
@@ -1404,21 +1056,9 @@ test("select a canned response suggestion with some text", async () => {
 });
 
 test("add an emoji after a canned response", async () => {
-    const pyEnv = await startServer();
-    const guestId = pyEnv["mail.guest"].create({ name: "Mario" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "Mario",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ guest_id: guestId }),
-        ],
-    });
-    pyEnv["mail.canned.response"].create({
-        source: "hello",
-        substitution: "Hello! How are you?",
-    });
-    await start();
-    await openDiscuss(channelId);
+    await openChannelWithCannedResponses([
+        { source: "hello", substitution: "Hello! How are you?" },
+    ]);
     await containsTextInComposer(".o-mail-Composer", "");
     await insertTextInComposer(".o-mail-Composer", "::");
     await contains(".o-mail-Composer-suggestion:count(1)").click();
@@ -1429,95 +1069,50 @@ test("add an emoji after a canned response", async () => {
 });
 
 test("Canned response can be inserted from the bus", async () => {
-    const pyEnv = await startServer();
-    const guestId = pyEnv["mail.guest"].create({ name: "Mario" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "test",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ guest_id: guestId }),
-        ],
-    });
-    await start();
-    await openDiscuss(channelId);
+    const { pyEnv } = await openChannelWithCannedResponses([]);
     await insertTextInComposer(".o-mail-Composer", "::");
     await waitForNone(".o-mail-NavigableList-item");
-    const editor = getEditorFromComposerEl(".o-mail-Composer");
-    await tripleClick(editor.editable.querySelector("div.o-paragraph"));
-    deleteBackward(editor);
-    pyEnv["mail.canned.response"].create({
-        source: "hello",
-        substitution: "Hello! How are you?",
-    });
-    await waitNotifications(["mail.record/insert", (payload) => payload["mail.canned.response"]]);
-    await waitForNone(".o-mail-NavigableList-item");
-    await insertTextInComposer(".o-mail-Composer", "::");
+    await retypeCannedResponseDelimiterAfter(() =>
+        pyEnv["mail.canned.response"].create({
+            source: "hello",
+            substitution: "Hello! How are you?",
+        })
+    );
     await waitFor(".o-mail-NavigableList-item:text('hello Hello! How are you?'):count(1)");
 });
 
 test("Canned response can be updated from the bus", async () => {
-    const pyEnv = await startServer();
-    const guestId = pyEnv["mail.guest"].create({ name: "Mario" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "test",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ guest_id: guestId }),
-        ],
-    });
-    const cannedResponseId = pyEnv["mail.canned.response"].create({
-        source: "hello",
-        substitution: "Hello! How are you?",
-    });
-    await start();
-    await openDiscuss(channelId);
+    const {
+        cannedResponseIds: [cannedResponseId],
+        pyEnv,
+    } = await openChannelWithCannedResponses([
+        { source: "hello", substitution: "Hello! How are you?" },
+    ]);
     await insertTextInComposer(".o-mail-Composer", "::");
     await waitFor(".o-mail-NavigableList-item:count(1)");
-    const editor = getEditorFromComposerEl(".o-mail-Composer");
-    await tripleClick(editor.editable.querySelector("div.o-paragraph"));
-    deleteBackward(editor);
-    pyEnv["mail.canned.response"].write([cannedResponseId], {
-        substitution: "Howdy! How are you?",
-    });
-    await waitNotifications(["mail.record/insert", (payload) => payload["mail.canned.response"]]);
-    await waitForNone(".o-mail-NavigableList-item");
-    await insertTextInComposer(".o-mail-Composer", "::");
+    await retypeCannedResponseDelimiterAfter(() =>
+        pyEnv["mail.canned.response"].write([cannedResponseId], {
+            substitution: "Howdy! How are you?",
+        })
+    );
     await waitFor(".o-mail-NavigableList-item:text('hello Howdy! How are you?'):count(1)");
 });
 
 test("Canned response can be deleted from the bus", async () => {
-    const pyEnv = await startServer();
-    const guestId = pyEnv["mail.guest"].create({ name: "Mario" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "test",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ guest_id: guestId }),
-        ],
-    });
-    const [cannedResponseId] = pyEnv["mail.canned.response"].create([
-        {
-            source: "hello",
-            substitution: "Hello! How are you?",
-        },
-        {
-            source: "test",
-            substitution: "test",
-        },
+    const {
+        cannedResponseIds: [cannedResponseId],
+        pyEnv,
+    } = await openChannelWithCannedResponses([
+        { source: "hello", substitution: "Hello! How are you?" },
+        { source: "test", substitution: "test" },
     ]);
-    await start();
-    await openDiscuss(channelId);
     await insertTextInComposer(".o-mail-Composer", "::");
     await waitFor(".o-mail-NavigableList-item:count(2)");
     await waitFor(".o-mail-NavigableList-item:has(:text('hello')):count(1)");
     await waitFor(".o-mail-NavigableList-item:has(:text('test')):count(1)");
-    const editor = getEditorFromComposerEl(".o-mail-Composer");
-    await tripleClick(editor.editable.querySelector("div.o-paragraph"));
-    deleteBackward(editor);
-    await waitForNone(".o-mail-NavigableList-item");
-    pyEnv["mail.canned.response"].unlink([cannedResponseId]);
-    await waitNotifications(["mail.record/insert", (payload) => payload["mail.canned.response"]]);
-    await insertTextInComposer(".o-mail-Composer", "::");
+    await retypeCannedResponseDelimiterAfter(() =>
+        pyEnv["mail.canned.response"].unlink([cannedResponseId])
+    );
     await waitFor(".o-mail-NavigableList-item:count(1)");
     await waitFor(".o-mail-NavigableList-item:has(:text('test')):count(1)");
 });
@@ -1574,7 +1169,7 @@ test("Tab to select of canned response suggestion works in chat window", async (
     );
 });
 
-test('[text composer] can quickly add emoji with ":" keyword', async () => {
+test('can quickly add emoji with ":" keyword', async () => {
     const pyEnv = await startServer();
     const guestId = pyEnv["mail.guest"].create({ name: "Mario" });
     const channelId = pyEnv["discuss.channel"].create({
@@ -1593,33 +1188,6 @@ test('[text composer] can quickly add emoji with ":" keyword', async () => {
     await containsTextInComposer(".o-mail-Composer", "😅");
     await waitForNone(".o-we-SuggestionList");
     // check at least 2 chars to trigger it, so that emoji substitution like :p are still easy to use
-    await insertTextInComposer(".o-mail-Composer", " :sw");
-    await waitFor(".o-we-SuggestionList:count(1)");
-    await waitFor(".o-navigable:text('😅 :sweat_smile:'):count(1)");
-    await insertTextInComposer(".o-mail-Composer", ":s", { replace: true });
-    await waitForNone(".o-we-SuggestionList");
-});
-
-test.tags("html composer");
-test("can quickly add emoji with ':' keyword", async () => {
-    const pyEnv = await startServer();
-    const guestId = pyEnv["mail.guest"].create({ name: "Mario" });
-    const channelId = pyEnv["discuss.channel"].create({
-        name: "test",
-        channel_member_ids: [
-            Command.create({ partner_id: serverState.partnerId }),
-            Command.create({ guest_id: guestId }),
-        ],
-    });
-    await start();
-    getService("mail.composer").setHtmlComposer();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", ":sweat");
-    await waitFor(".o-we-SuggestionList:count(1)");
-    await contains(".o-navigable:text('😅 :sweat_smile:'):count(1)").click();
-    await containsTextInComposer(".o-mail-Composer", "😅");
-    await waitForNone(".o-we-SuggestionList");
     await insertTextInComposer(".o-mail-Composer", " :sw");
     await waitFor(".o-we-SuggestionList:count(1)");
     await waitFor(".o-navigable:text('😅 :sweat_smile:'):count(1)");
@@ -1965,6 +1533,7 @@ test("mention turned into text once fetched is kept as a mention after undo", as
     await waitFor(".o-mail-Composer-html a.o_mail_redirect:text('@Ghost'):count(1)");
 });
 
+test.tags("advanced composer");
 test("pasted message url in a link is not a message link", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
@@ -1974,7 +1543,7 @@ test("pasted message url in a link is not a message link", async () => {
         res_id: channelId,
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     const editor = getEditorFromComposerEl(".o-mail-Composer");
@@ -2017,16 +1586,14 @@ test("pasted link to a message of another database is not a message link", async
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     pasteHtml(
         getEditorFromComposerEl(".o-mail-Composer"),
         `<a class="o_message_redirect" href="https://other.example.com/mail/message/1" data-oe-id="1" data-oe-model="mail.message">https://other.example.com/mail/message/1</a>`
     );
-    const linkSelector = ".o-mail-Composer-html a[href='https://other.example.com/mail/message/1']";
-    await waitFor(`${linkSelector}:contains('https://other.example.com/mail/message/1'):count(1)`);
-    expect(queryFirst(linkSelector).getAttributeNames()).toEqual(["href"]);
+    await containsTextInComposer(".o-mail-Composer", "https://other.example.com/mail/message/1");
+    expect(".o-mail-Composer-html a").toHaveCount(0);
 });
 
 test("pasted mention of a role with many users asks a confirmation when posted right away", async () => {
@@ -2051,6 +1618,7 @@ test("pasted mention of a role with many users asks a confirmation when posted r
     );
 });
 
+test.tags("advanced composer");
 test("pasted message link with its own label keeps it", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
@@ -2065,7 +1633,7 @@ test("pasted message link with its own label keeps it", async () => {
         expect(args.post_data.body).toInclude(`>this discussion</a>`);
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     pasteHtml(
@@ -2133,11 +1701,9 @@ test("pasted mention that would not notify is turned into text", async () => {
     await expect.waitForSteps(["message_post"]);
 });
 
-test.tags("html composer");
-test("html composer: send a message in a chatter", async () => {
+test("send a message in a chatter", async () => {
     await startServer();
     await start();
-    getService("mail.composer").setHtmlComposer();
     await openFormView("res.partner", serverState.partnerId);
     await click("button:text('Send message')");
     await focus(".o-mail-Composer-html");
@@ -2146,11 +1712,11 @@ test("html composer: send a message in a chatter", async () => {
     await click(".o-mail-Message[data-persistent]:contains(Hello)");
 });
 
-test.tags("html composer");
-test("html composer: send a message with styling", async () => {
+test.tags("advanced composer");
+test("advanced composer: send a message with styling", async () => {
     await startServer();
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openFormView("res.partner", serverState.partnerId);
     await click("button:text('Send message')");
     await focus(".o-mail-Composer-html");
@@ -2161,8 +1727,8 @@ test("html composer: send a message with styling", async () => {
     await waitFor(".o-mail-Message[data-persistent]:has(strong:text('Hello')):count(1)");
 });
 
-test.tags("html composer");
-test("switching between text and html composer keeps the content", async () => {
+test.tags("advanced composer");
+test("switching between the standard and advanced composer keeps the content", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
@@ -2170,13 +1736,15 @@ test("switching between text and html composer keeps the content", async () => {
     await insertTextInComposer(".o-mail-Composer", "Hello");
     // The plugins of the editor are set at its creation: it is re-created on a switch.
     let editor = getEditorFromComposerEl(".o-mail-Composer");
-    getService("mail.composer").setHtmlComposer();
+    await click(".o-mail-Composer button[title='More Actions']");
+    await click(".o-dropdown-item[name='advanced-composer']:not(.active)");
     await waitUntil(() => editor.isDestroyed);
     await containsTextInComposer(".o-mail-Composer", "Hello");
     await insertTextInComposer(".o-mail-Composer", " `World`");
     await waitFor(".o-mail-Composer-html code.o_inline_code:text('World'):count(1)");
     editor = getEditorFromComposerEl(".o-mail-Composer");
-    getService("mail.composer").setTextComposer();
+    await click(".o-mail-Composer button[title='More Actions']");
+    await click(".o-dropdown-item[name='advanced-composer'].active");
     await waitUntil(() => editor.isDestroyed);
     await waitFor(
         ".o-mail-Composer-html:contains('Hello') code.o_inline_code:text('World'):count(1)"
@@ -2186,47 +1754,32 @@ test("switching between text and html composer keeps the content", async () => {
     expect(".o-mail-Composer-html code").toHaveCount(1);
 });
 
-test("[text composer] send a message end with a space clears the composer", async () => {
+test("portal user keeps the standard composer even when the advanced one is stored", async () => {
     const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        channel_type: "channel",
-        name: "General",
-    });
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["res.users"].write([serverState.userId], { share: true });
     await start();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "Hello ");
-    await containsTextInComposer(".o-mail-Composer", "Hello ");
-    await press("Enter");
-    await containsTextInComposer(".o-mail-Composer", "");
+    await insertTextInComposer(".o-mail-Composer", "`World`");
+    await waitFor(".o-mail-Composer-html:contains('`World`'):count(1)");
+    await waitForNone(".o-mail-Composer-html code");
+    await waitFor(".o-mail-Composer button[name='add-emoji']:count(1)");
+    await waitForNone(".o-mail-Composer button[name='advanced-composer']");
+    await click(".o-mail-Composer button[title='More Actions']");
+    await waitFor(".o-dropdown-item[name='upload-files']:count(1)");
+    await waitForNone(".o-dropdown-item[name='advanced-composer']");
 });
 
-test.tags("html composer");
-test("send a message end with a space clears the composer", async () => {
+test.tags("advanced composer");
+test("parse link correctly in advanced composer", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({
         channel_type: "channel",
         name: "General",
     });
     await start();
-    getService("mail.composer").setHtmlComposer();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "Hello ");
-    await containsTextInComposer(".o-mail-Composer", "Hello ");
-    await press("Enter");
-    await containsTextInComposer(".o-mail-Composer", "");
-});
-
-test.tags("html composer");
-test("parse link correctly in html composer", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        channel_type: "channel",
-        name: "General",
-    });
-    await start();
-    getService("mail.composer").setHtmlComposer();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html");
     await insertTextInComposer(".o-mail-Composer", "www.google.com");
@@ -2240,12 +1793,12 @@ test("parse link correctly in html composer", async () => {
     await waitFor(`.o-mail-Composer-html a[target='_blank']:text('www.baidu.com'):count(1)`);
 });
 
-test.tags("html composer");
+test.tags("advanced composer");
 test("pasted code keeps its line breaks and indentation, pasted text its formatting", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html.odoo-editor-editable");
     const editor = {
@@ -2259,12 +1812,12 @@ test("pasted code keeps its line breaks and indentation, pasted text its formatt
     );
 });
 
-test.tags("html composer");
+test.tags("advanced composer");
 test("pasted code copied with its white-space keeps its line breaks", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await focus(".o-mail-Composer-html.odoo-editor-editable");
     const editor = {
@@ -2281,123 +1834,51 @@ test("pasted code copied with its white-space keeps its line breaks", async () =
     );
 });
 
-test.tags("html composer");
-test("mention insertion adds FEFF markers for safe cursor placement", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        channel_type: "channel",
-        name: "General",
+for (const [action, useAdvancedComposer] of [
+    ["deleted", false],
+    ["deleted", true],
+    ["cut", false],
+]) {
+    const modePrefix = useAdvancedComposer ? "advanced composer: " : "";
+    if (useAdvancedComposer) {
+        test.tags("advanced composer");
+    }
+    test(`${modePrefix}mentions can be correctly selected with ctrl+A and ${action}`, async () => {
+        const pyEnv = await startServer();
+        const channelId = pyEnv["discuss.channel"].create({
+            channel_type: "channel",
+            name: "General",
+        });
+        await start();
+        getService("mail.store").settings.useAdvancedComposer = useAdvancedComposer;
+        await openDiscuss(channelId);
+        // partner at the beginning, in the middle and at the end of the message
+        for (const [textBefore, textAfter] of [
+            ["", "Hello"],
+            ["Hello ", "nice to meet you!"],
+            ["Hello ", ""],
+        ]) {
+            await insertTextInComposer(".o-mail-Composer", `${textBefore}@admin`);
+            await contains(".o-mail-NavigableList-item:text('Mitchell Admin'):count(1)").click();
+            const textWithMention =
+                textBefore.replace(" ", "\u00A0") + "\uFEFF@Mitchell Admin\uFEFF\u00A0";
+            await containsTextInComposer(".o-mail-Composer", textWithMention);
+            if (textAfter) {
+                await insertTextInComposer(".o-mail-Composer", textAfter);
+                await containsTextInComposer(".o-mail-Composer", textWithMention + textAfter);
+            }
+            await focus(".o-mail-Composer-html");
+            await tripleClick(queryFirst(".o-mail-Composer-html .o-paragraph")); // FIXME: cannot properly simulate ctrl+A, using tripleclick
+            const editor = getEditorFromComposerEl(".o-mail-Composer");
+            if (action === "cut") {
+                cut(editor);
+            } else {
+                deleteBackward(editor);
+            }
+            await containsTextInComposer(".o-mail-Composer", "");
+        }
     });
-    await start();
-    getService("mail.composer").setHtmlComposer();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    await insertTextInComposer(".o-mail-Composer", "@admin");
-    await contains(".o-mail-NavigableList-item:text('Mitchell Admin'):count(1)").click();
-    await containsTextInComposer(".o-mail-Composer", `\uFEFF@Mitchell Admin\uFEFF\u00A0`);
-});
-
-test.tags("html composer");
-test("mentions can be correctly selected with ctrl+A and deleted", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        channel_type: "channel",
-        name: "General",
-    });
-    await start();
-    getService("mail.composer").setHtmlComposer();
-    await openDiscuss(channelId);
-    await focus(".o-mail-Composer-html");
-    // partner beginning of the message
-    await insertTextInComposer(".o-mail-Composer", "@admin");
-    await contains(".o-mail-NavigableList-item:text('Mitchell Admin'):count(1)").click();
-    await containsTextInComposer(".o-mail-Composer", "\uFEFF@Mitchell Admin\uFEFF\u00A0");
-    await insertTextInComposer(".o-mail-Composer", "Hello");
-    await containsTextInComposer(".o-mail-Composer", "\uFEFF@Mitchell Admin\uFEFF\u00A0Hello");
-    await focus(".o-mail-Composer-html");
-    await tripleClick(queryFirst(".o-mail-Composer-html .o-paragraph")); // FIXME: cannot properly simulate ctrl+A + press Backpace, using tripleclick + custom backward action
-    deleteBackward(getEditorFromComposerEl(".o-mail-Composer"));
-    await containsTextInComposer(".o-mail-Composer", "");
-
-    //partner in the middle of the message
-    await insertTextInComposer(".o-mail-Composer", "Hello @admin");
-    await contains(".o-mail-NavigableList-item:text('Mitchell Admin'):count(1)").click();
-    await containsTextInComposer(
-        ".o-mail-Composer",
-        "Hello\u00A0\uFEFF@Mitchell Admin\uFEFF\u00A0"
-    );
-    await insertTextInComposer(".o-mail-Composer", "nice to meet you!");
-    await containsTextInComposer(
-        ".o-mail-Composer",
-        "Hello\u00A0\uFEFF@Mitchell Admin\uFEFF\u00A0nice to meet you!"
-    );
-    await focus(".o-mail-Composer-html");
-    await tripleClick(queryFirst(".o-mail-Composer-html .o-paragraph")); // FIXME: cannot properly simulate ctrl+A + press Backpace, using tripleclick + custom backward action
-    deleteBackward(getEditorFromComposerEl(".o-mail-Composer"));
-    await containsTextInComposer(".o-mail-Composer", "");
-
-    //partner at the end of the message
-    await insertTextInComposer(".o-mail-Composer", "Hello @admin");
-    await contains(".o-mail-NavigableList-item:text('Mitchell Admin'):count(1)").click();
-    await containsTextInComposer(
-        ".o-mail-Composer",
-        "Hello\u00A0\uFEFF@Mitchell Admin\uFEFF\u00A0"
-    );
-    await focus(".o-mail-Composer-html");
-    await tripleClick(queryFirst(".o-mail-Composer-html .o-paragraph")); // FIXME: cannot properly simulate ctrl+A + press Backpace, using tripleclick + custom backward action
-    deleteBackward(getEditorFromComposerEl(".o-mail-Composer"));
-    await containsTextInComposer(".o-mail-Composer", "");
-});
-
-test.tags("html composer");
-test("mentions can be correctly cut with ctrl+A and ctrl+X", async () => {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({
-        channel_type: "channel",
-        name: "General",
-    });
-    await start();
-    getService("mail.composer").setHtmlComposer();
-    await openDiscuss(channelId);
-    await insertTextInComposer(".o-mail-Composer", "@admin");
-    await contains(".o-mail-NavigableList-item:text('Mitchell Admin'):count(1)").click();
-    await containsTextInComposer(".o-mail-Composer", "\uFEFF@Mitchell Admin\uFEFF\u00A0");
-    await insertTextInComposer(".o-mail-Composer", "Hello");
-    await containsTextInComposer(".o-mail-Composer", "\uFEFF@Mitchell Admin\uFEFF\u00A0Hello");
-    await focus(".o-mail-Composer-html");
-    await tripleClick(queryFirst(".o-mail-Composer-html .o-paragraph")); // FIXME: cannot properly simulate ctrl+A, using tripleclick
-    cut(getEditorFromComposerEl(".o-mail-Composer"));
-    await containsTextInComposer(".o-mail-Composer", "");
-
-    // partner in the middle of the message
-    await insertTextInComposer(".o-mail-Composer", "Hello @admin");
-    await contains(".o-mail-NavigableList-item:text('Mitchell Admin'):count(1)").click();
-    await containsTextInComposer(
-        ".o-mail-Composer",
-        "Hello\u00A0\uFEFF@Mitchell Admin\uFEFF\u00A0"
-    );
-    await insertTextInComposer(".o-mail-Composer", "nice to meet you!");
-    await containsTextInComposer(
-        ".o-mail-Composer",
-        "Hello\u00A0\uFEFF@Mitchell Admin\uFEFF\u00A0nice to meet you!"
-    );
-    await focus(".o-mail-Composer-html");
-    await tripleClick(queryFirst(".o-mail-Composer-html .o-paragraph")); // FIXME: cannot properly simulate ctrl+A, using tripleclick
-    cut(getEditorFromComposerEl(".o-mail-Composer"));
-    await containsTextInComposer(".o-mail-Composer", "");
-
-    // partner at the end of the message
-    await insertTextInComposer(".o-mail-Composer", "Hello @admin");
-    await contains(".o-mail-NavigableList-item:text('Mitchell Admin'):count(1)").click();
-    await containsTextInComposer(
-        ".o-mail-Composer",
-        "Hello\u00A0\uFEFF@Mitchell Admin\uFEFF\u00A0"
-    );
-    await focus(".o-mail-Composer-html");
-    await tripleClick(queryFirst(".o-mail-Composer-html .o-paragraph")); // FIXME: cannot properly simulate ctrl+A, using tripleclick
-    cut(getEditorFromComposerEl(".o-mail-Composer"));
-    await containsTextInComposer(".o-mail-Composer", "");
-});
+}
 
 test("composer should not restore sent content when unmounted during pending post", async () => {
     const pyEnv = await startServer();
@@ -2553,95 +2034,190 @@ test("mention partner whose name ends with a space at the end of the message", a
     await waitFor(".o-mail-Message a.o_mail_redirect:text('@Zara Space')");
 });
 
-for (const htmlEnabled of [false, true]) {
-    test(`message link is rendered in the composer like in the message body (html: ${htmlEnabled})`, async () => {
-        const pyEnv = await startServer();
-        const [generalId, salesId] = pyEnv["discuss.channel"].create([
-            { name: "General" },
-            { name: "Sales" },
-        ]);
-        const messageId = pyEnv["mail.message"].create({
-            body: "Hello",
-            model: "discuss.channel",
-            res_id: salesId,
-        });
-        const url = `${getOrigin()}/mail/message/${messageId}`;
-        onRpcBefore("/mail/message/post", (args) => {
-            expect.step("message_post");
-            // the body keeps the URL
-            expect(args.post_data.body).toInclude(`>${url}</a>`);
-        });
-        await start();
-        if (htmlEnabled) {
-            getService("mail.composer").setHtmlComposer();
-        }
-        await openDiscuss(generalId);
-        await focus(".o-mail-Composer-html");
-        const editor = getEditorFromComposerEl(".o-mail-Composer");
-        await pasteText(editor, url);
-        await waitFor(
-            ".o-mail-Composer-html a.o_message_redirect_transformed[contenteditable='false']:text('Sales'):count(1)"
-        );
-        await press("Enter");
-        await waitFor(".o-mail-Message a.o_message_redirect_transformed:text('Sales'):count(1)");
-        await expect.waitForSteps(["message_post"]);
+test.tags("advanced composer");
+test("message link is rendered in the composer like in the message body", async () => {
+    const pyEnv = await startServer();
+    const [generalId, salesId] = pyEnv["discuss.channel"].create([
+        { name: "General" },
+        { name: "Sales" },
+    ]);
+    const messageId = pyEnv["mail.message"].create({
+        body: "Hello",
+        model: "discuss.channel",
+        res_id: salesId,
     });
-
-    test(`pasted record link to a message is rendered as a message link (html: ${htmlEnabled})`, async () => {
-        const pyEnv = await startServer();
-        const [generalId, salesId] = pyEnv["discuss.channel"].create([
-            { name: "General" },
-            { name: "Sales" },
-        ]);
-        const messageId = pyEnv["mail.message"].create({
-            body: "Hello",
-            model: "discuss.channel",
-            res_id: salesId,
-        });
-        const url = `${getOrigin()}/odoo/mail.message/${messageId}`;
-        onRpcBefore("/mail/message/post", (args) => {
-            expect.step("message_post");
-            expect(args.post_data.body).toInclude(`class="o_message_redirect"`);
-            expect(args.post_data.body).toInclude(`>${url}</a>`);
-        });
-        await start();
-        if (htmlEnabled) {
-            getService("mail.composer").setHtmlComposer();
-        }
-        await openDiscuss(generalId);
-        await focus(".o-mail-Composer-html");
-        const editor = getEditorFromComposerEl(".o-mail-Composer");
-        await pasteText(editor, url);
-        await waitFor(
-            ".o-mail-Composer-html a.o_message_redirect_transformed[contenteditable='false']:text('Sales'):count(1)"
-        );
-        await press("Enter");
-        await waitFor(".o-mail-Message a.o_message_redirect_transformed:text('Sales'):count(1)");
-        await expect.waitForSteps(["message_post"]);
+    const url = `${getOrigin()}/mail/message/${messageId}`;
+    onRpcBefore("/mail/message/post", (args) => {
+        expect.step("message_post");
+        // the body keeps the URL
+        expect(args.post_data.body).toInclude(`>${url}</a>`);
     });
+    await start();
+    getService("mail.store").settings.useAdvancedComposer = true;
+    await openDiscuss(generalId);
+    await focus(".o-mail-Composer-html");
+    const editor = getEditorFromComposerEl(".o-mail-Composer");
+    await pasteText(editor, url);
+    await waitFor(
+        ".o-mail-Composer-html a.o_message_redirect_transformed[contenteditable='false']:text('Sales'):count(1)"
+    );
+    await press("Enter");
+    await waitFor(".o-mail-Message a.o_message_redirect_transformed:text('Sales'):count(1)");
+    await expect.waitForSteps(["message_post"]);
+});
 
-    test(`pasted link to an unknown message is posted as a message link (html: ${htmlEnabled})`, async () => {
-        const pyEnv = await startServer();
-        const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-        const url = `${getOrigin()}/mail/message/999999`;
-        onRpcBefore("/mail/message/post", (args) => {
-            expect.step("message_post");
-            expect(args.post_data.body).toInclude(`class="o_message_redirect"`);
-            expect(args.post_data.body).toInclude(`data-oe-id="999999"`);
-            expect(args.post_data.body).toInclude(`>${url}</a>`);
-        });
-        await start();
-        if (htmlEnabled) {
-            getService("mail.composer").setHtmlComposer();
-        }
-        await openDiscuss(channelId);
-        await focus(".o-mail-Composer-html");
-        await pasteText(getEditorFromComposerEl(".o-mail-Composer"), url);
-        await press("Enter");
-        await expect.waitForSteps(["message_post"]);
+test("pasted record link to a message is rendered as a message link", async () => {
+    const pyEnv = await startServer();
+    const [generalId, salesId] = pyEnv["discuss.channel"].create([
+        { name: "General" },
+        { name: "Sales" },
+    ]);
+    const messageId = pyEnv["mail.message"].create({
+        body: "Hello",
+        model: "discuss.channel",
+        res_id: salesId,
     });
+    const url = `${getOrigin()}/odoo/mail.message/${messageId}`;
+    onRpcBefore("/mail/message/post", (args) => {
+        expect.step("message_post");
+        expect(args.post_data.body).toInclude(`class="o_message_redirect"`);
+        expect(args.post_data.body).toInclude(`>${url}</a>`);
+    });
+    await start();
+    await openDiscuss(generalId);
+    await focus(".o-mail-Composer-html");
+    const editor = getEditorFromComposerEl(".o-mail-Composer");
+    await pasteText(editor, url);
+    await waitFor(
+        ".o-mail-Composer-html a.o_message_redirect_transformed[contenteditable='false']:text('Sales'):count(1)"
+    );
+    await press("Enter");
+    await waitFor(".o-mail-Message a.o_message_redirect_transformed:text('Sales'):count(1)");
+    await expect.waitForSteps(["message_post"]);
+});
 
-    test(`copied message and record links are rendered again when pasted (html: ${htmlEnabled})`, async () => {
+test("pasted link to an unknown message is posted as a message link", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const url = `${getOrigin()}/mail/message/999999`;
+    onRpcBefore("/mail/message/post", (args) => {
+        expect.step("message_post");
+        expect(args.post_data.body).toInclude(`class="o_message_redirect"`);
+        expect(args.post_data.body).toInclude(`data-oe-id="999999"`);
+        expect(args.post_data.body).toInclude(`>${url}</a>`);
+    });
+    await start();
+    await openDiscuss(channelId);
+    await focus(".o-mail-Composer-html");
+    await pasteText(getEditorFromComposerEl(".o-mail-Composer"), url);
+    await press("Enter");
+    await expect.waitForSteps(["message_post"]);
+});
+
+test("copied message and record links are rendered again when pasted", async () => {
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Lena" });
+    const [generalId, salesId] = pyEnv["discuss.channel"].create([
+        { name: "General" },
+        { name: "Sales" },
+    ]);
+    const messageId = pyEnv["mail.message"].create({
+        body: "Hello",
+        model: "discuss.channel",
+        res_id: salesId,
+    });
+    const messageUrl = `${getOrigin()}/mail/message/${messageId}`;
+    const recordUrl = `${getOrigin()}/odoo/res.partner/${partnerId}`;
+    onRpcBefore("/mail/message/post", (args) => {
+        expect.step("message_post");
+        expect(args.post_data.body).toInclude(`data-oe-model="mail.message"`);
+        expect(args.post_data.body).toInclude(`>${messageUrl}</a>`);
+        expect(args.post_data.body).toInclude(`data-oe-model="res.partner"`);
+        expect(args.post_data.body).toInclude(`>${recordUrl}</a>`);
+    });
+    await start();
+    await openDiscuss(generalId);
+    await focus(".o-mail-Composer-html");
+    pasteHtml(
+        getEditorFromComposerEl(".o-mail-Composer"),
+        `<a class="o_message_redirect o_message_redirect_transformed" href="${messageUrl}" data-oe-model="mail.message" data-oe-id="${messageId}"><span>Old channel</span></a> <a class="o_record_redirect o_record_redirect_transformed" href="${recordUrl}" data-oe-model="res.partner" data-oe-id="${partnerId}"><span>Old partner</span></a>`
+    );
+    await waitFor(
+        `.o-mail-Composer-html a.o_message_redirect_transformed[href='${messageUrl}']:text('Sales'):count(1)`
+    );
+    await waitFor(
+        `.o-mail-Composer-html a.o_record_redirect_transformed[href='${recordUrl}']:text('Lena'):count(1)`
+    );
+    await press("Enter");
+    await expect.waitForSteps(["message_post"]);
+    await waitFor(
+        `.o-mail-Message a.o_message_redirect_transformed[href='${messageUrl}']:text('Sales'):count(1)`
+    );
+    await waitFor(
+        `.o-mail-Message a.o_record_redirect_transformed[href='${recordUrl}']:text('Lena'):count(1)`
+    );
+});
+
+test("pasted record link is rendered in the composer and once posted", async () => {
+    defineActions([
+        { id: 1, path: "contacts", res_model: "res.partner", views: [[false, "form"]] },
+    ]);
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Lena" });
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const url = `${getOrigin()}/odoo/contacts/${partnerId}`;
+    onRpcBefore("/mail/message/post", (args) => {
+        expect.step("message_post");
+        expect(args.post_data.body).toInclude(`data-oe-model="res.partner"`);
+        expect(args.post_data.body).toInclude(`data-oe-id="${partnerId}"`);
+        expect(args.post_data.body).toInclude(`>${url}</a>`);
+    });
+    await start();
+    await openDiscuss(channelId);
+    await focus(".o-mail-Composer-html");
+    await pasteText(getEditorFromComposerEl(".o-mail-Composer"), url);
+    await waitFor(
+        `.o-mail-Composer-html a.o_record_redirect_transformed[href='${url}']:text('Lena'):count(1)`
+    );
+    await press("Enter");
+    await waitFor(
+        `.o-mail-Message a.o_record_redirect_transformed[href='${url}']:text('Lena'):count(1)`
+    );
+    await expect.waitForSteps(["message_post"]);
+});
+
+test.tags("advanced composer");
+test("advanced composer: pasted record link is rendered in the composer and once posted", async () => {
+    defineActions([
+        { id: 1, path: "contacts", res_model: "res.partner", views: [[false, "form"]] },
+    ]);
+    const pyEnv = await startServer();
+    const partnerId = pyEnv["res.partner"].create({ name: "Lena" });
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    const url = `${getOrigin()}/odoo/contacts/${partnerId}`;
+    onRpcBefore("/mail/message/post", (args) => {
+        expect.step("message_post");
+        expect(args.post_data.body).toInclude(`data-oe-model="res.partner"`);
+        expect(args.post_data.body).toInclude(`data-oe-id="${partnerId}"`);
+        expect(args.post_data.body).toInclude(`>${url}</a>`);
+    });
+    await start();
+    getService("mail.store").settings.useAdvancedComposer = true;
+    await openDiscuss(channelId);
+    await focus(".o-mail-Composer-html");
+    await pasteText(getEditorFromComposerEl(".o-mail-Composer"), url);
+    await waitFor(
+        `.o-mail-Composer-html a.o_record_redirect_transformed[href='${url}']:text('Lena'):count(1)`
+    );
+    await press("Enter");
+    await waitFor(
+        `.o-mail-Message a.o_record_redirect_transformed[href='${url}']:text('Lena'):count(1)`
+    );
+    await expect.waitForSteps(["message_post"]);
+});
+
+for (const kind of ["message", "record"]) {
+    test(`undo turns a rendered ${kind} link back into its url, posted as is`, async () => {
         const pyEnv = await startServer();
         const partnerId = pyEnv["res.partner"].create({ name: "Lena" });
         const [generalId, salesId] = pyEnv["discuss.channel"].create([
@@ -2653,180 +2229,148 @@ for (const htmlEnabled of [false, true]) {
             model: "discuss.channel",
             res_id: salesId,
         });
-        const messageUrl = `${getOrigin()}/mail/message/${messageId}`;
-        const recordUrl = `${getOrigin()}/odoo/res.partner/${partnerId}`;
+        const { linkClass, name, url } = {
+            message: {
+                linkClass: "o_message_redirect",
+                name: "Sales",
+                url: `${getOrigin()}/mail/message/${messageId}`,
+            },
+            record: {
+                linkClass: "o_record_redirect",
+                name: "Lena",
+                url: `${getOrigin()}/odoo/res.partner/${partnerId}`,
+            },
+        }[kind];
         onRpcBefore("/mail/message/post", (args) => {
             expect.step("message_post");
-            expect(args.post_data.body).toInclude(`data-oe-model="mail.message"`);
-            expect(args.post_data.body).toInclude(`>${messageUrl}</a>`);
-            expect(args.post_data.body).toInclude(`data-oe-model="res.partner"`);
-            expect(args.post_data.body).toInclude(`>${recordUrl}</a>`);
+            expect(args.post_data.body).toInclude(`<a href="${url}"`);
         });
         await start();
-        if (htmlEnabled) {
-            getService("mail.composer").setHtmlComposer();
-        }
         await openDiscuss(generalId);
         await focus(".o-mail-Composer-html");
-        pasteHtml(
-            getEditorFromComposerEl(".o-mail-Composer"),
-            `<a class="o_message_redirect o_message_redirect_transformed" href="${messageUrl}" data-oe-model="mail.message" data-oe-id="${messageId}"><span>Old channel</span></a> <a class="o_record_redirect o_record_redirect_transformed" href="${recordUrl}" data-oe-model="res.partner" data-oe-id="${partnerId}"><span>Old partner</span></a>`
-        );
+        await pasteText(getEditorFromComposerEl(".o-mail-Composer"), url);
         await waitFor(
-            `.o-mail-Composer-html a.o_message_redirect_transformed[href='${messageUrl}']:text('Sales'):count(1)`
+            `.o-mail-Composer-html a.${linkClass}_transformed[href='${url}']:text('${name}'):count(1)`
         );
+        await press(["control", "z"]);
         await waitFor(
-            `.o-mail-Composer-html a.o_record_redirect_transformed[href='${recordUrl}']:text('Lena'):count(1)`
+            `.o-mail-Composer-html a.${linkClass}[href='${url}']:text('${url}'):count(1)`
+        );
+        await press(["control", "y"]);
+        await waitFor(
+            `.o-mail-Composer-html a.${linkClass}_transformed[href='${url}']:text('${name}'):count(1)`
+        );
+        await press(["control", "z"]);
+        await waitFor(
+            `.o-mail-Composer-html a.${linkClass}[href='${url}']:text('${url}'):count(1)`
         );
         await press("Enter");
         await expect.waitForSteps(["message_post"]);
-        await waitFor(
-            `.o-mail-Message a.o_message_redirect_transformed[href='${messageUrl}']:text('Sales'):count(1)`
-        );
-        await waitFor(
-            `.o-mail-Message a.o_record_redirect_transformed[href='${recordUrl}']:text('Lena'):count(1)`
-        );
+        await waitFor(`.o-mail-Message a[href='${url}']:text('${url}'):count(1)`);
     });
 }
 
-for (const htmlEnabled of [false, true]) {
-    test(`pasted record link is rendered in the composer and once posted (html: ${htmlEnabled})`, async () => {
-        defineActions([
-            { id: 1, path: "contacts", res_model: "res.partner", views: [[false, "form"]] },
-        ]);
+for (const kind of ["message", "record"]) {
+    test.tags("advanced composer");
+    test(`advanced composer: undo turns a rendered ${kind} link back into its url, posted as is`, async () => {
         const pyEnv = await startServer();
         const partnerId = pyEnv["res.partner"].create({ name: "Lena" });
-        const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-        const url = `${getOrigin()}/odoo/contacts/${partnerId}`;
+        const [generalId, salesId] = pyEnv["discuss.channel"].create([
+            { name: "General" },
+            { name: "Sales" },
+        ]);
+        const messageId = pyEnv["mail.message"].create({
+            body: "Hello",
+            model: "discuss.channel",
+            res_id: salesId,
+        });
+        const { linkClass, name, url } = {
+            message: {
+                linkClass: "o_message_redirect",
+                name: "Sales",
+                url: `${getOrigin()}/mail/message/${messageId}`,
+            },
+            record: {
+                linkClass: "o_record_redirect",
+                name: "Lena",
+                url: `${getOrigin()}/odoo/res.partner/${partnerId}`,
+            },
+        }[kind];
         onRpcBefore("/mail/message/post", (args) => {
             expect.step("message_post");
-            expect(args.post_data.body).toInclude(`data-oe-model="res.partner"`);
-            expect(args.post_data.body).toInclude(`data-oe-id="${partnerId}"`);
-            expect(args.post_data.body).toInclude(`>${url}</a>`);
+            expect(args.post_data.body).toInclude(`<a href="${url}"`);
         });
         await start();
-        if (htmlEnabled) {
-            getService("mail.composer").setHtmlComposer();
-        }
-        await openDiscuss(channelId);
+        getService("mail.store").settings.useAdvancedComposer = true;
+        await openDiscuss(generalId);
         await focus(".o-mail-Composer-html");
         await pasteText(getEditorFromComposerEl(".o-mail-Composer"), url);
         await waitFor(
-            `.o-mail-Composer-html a.o_record_redirect_transformed[href='${url}']:text('Lena'):count(1)`
+            `.o-mail-Composer-html a.${linkClass}_transformed[href='${url}']:text('${name}'):count(1)`
+        );
+        await press(["control", "z"]);
+        await waitFor(
+            `.o-mail-Composer-html a.${linkClass}[href='${url}']:text('${url}'):count(1)`
+        );
+        await press(["control", "y"]);
+        await waitFor(
+            `.o-mail-Composer-html a.${linkClass}_transformed[href='${url}']:text('${name}'):count(1)`
+        );
+        await press(["control", "z"]);
+        await waitFor(
+            `.o-mail-Composer-html a.${linkClass}[href='${url}']:text('${url}'):count(1)`
         );
         await press("Enter");
-        await waitFor(
-            `.o-mail-Message a.o_record_redirect_transformed[href='${url}']:text('Lena'):count(1)`
-        );
         await expect.waitForSteps(["message_post"]);
+        await waitFor(`.o-mail-Message a[href='${url}']:text('${url}'):count(1)`);
     });
+}
 
-    for (const kind of ["message", "record"]) {
-        test(`undo turns a rendered ${kind} link back into its url, posted as is (html: ${htmlEnabled})`, async () => {
-            const pyEnv = await startServer();
-            const partnerId = pyEnv["res.partner"].create({ name: "Lena" });
-            const [generalId, salesId] = pyEnv["discuss.channel"].create([
-                { name: "General" },
-                { name: "Sales" },
-            ]);
-            const messageId = pyEnv["mail.message"].create({
-                body: "Hello",
-                model: "discuss.channel",
-                res_id: salesId,
-            });
-            const { linkClass, name, url } = {
-                message: {
-                    linkClass: "o_message_redirect",
-                    name: "Sales",
-                    url: `${getOrigin()}/mail/message/${messageId}`,
-                },
-                record: {
-                    linkClass: "o_record_redirect",
-                    name: "Lena",
-                    url: `${getOrigin()}/odoo/res.partner/${partnerId}`,
-                },
-            }[kind];
-            onRpcBefore("/mail/message/post", (args) => {
-                expect.step("message_post");
-                expect(args.post_data.body).toInclude(`<a href="${url}"`);
-            });
-            await start();
-            if (htmlEnabled) {
-                getService("mail.composer").setHtmlComposer();
-            }
-            await openDiscuss(generalId);
-            await focus(".o-mail-Composer-html");
-            await pasteText(getEditorFromComposerEl(".o-mail-Composer"), url);
-            await waitFor(
-                `.o-mail-Composer-html a.${linkClass}_transformed[href='${url}']:text('${name}'):count(1)`
-            );
-            await press(["control", "z"]);
-            await waitFor(
-                `.o-mail-Composer-html a.${linkClass}[href='${url}']:text('${url}'):count(1)`
-            );
-            await press(["control", "y"]);
-            await waitFor(
-                `.o-mail-Composer-html a.${linkClass}_transformed[href='${url}']:text('${name}'):count(1)`
-            );
-            await press(["control", "z"]);
-            await waitFor(
-                `.o-mail-Composer-html a.${linkClass}[href='${url}']:text('${url}'):count(1)`
-            );
-            await press("Enter");
-            await expect.waitForSteps(["message_post"]);
-            await waitFor(`.o-mail-Message a[href='${url}']:text('${url}'):count(1)`);
+for (const kind of ["message", "record"]) {
+    test(`edited message renders its ${kind} links in the composer`, async () => {
+        const pyEnv = await startServer();
+        const partnerId = pyEnv["res.partner"].create({ name: "Lena" });
+        const [generalId, salesId] = pyEnv["discuss.channel"].create([
+            { name: "General" },
+            { name: "Sales" },
+        ]);
+        const linkedMessageId = pyEnv["mail.message"].create({
+            body: "Hello",
+            model: "discuss.channel",
+            res_id: salesId,
         });
-    }
-
-    for (const kind of ["message", "record"]) {
-        test(`edited message renders its ${kind} links in the composer (html: ${htmlEnabled})`, async () => {
-            const pyEnv = await startServer();
-            const partnerId = pyEnv["res.partner"].create({ name: "Lena" });
-            const [generalId, salesId] = pyEnv["discuss.channel"].create([
-                { name: "General" },
-                { name: "Sales" },
-            ]);
-            const linkedMessageId = pyEnv["mail.message"].create({
-                body: "Hello",
-                model: "discuss.channel",
-                res_id: salesId,
-            });
-            const { id, linkClass, model, name, url } = {
-                message: {
-                    id: linkedMessageId,
-                    linkClass: "o_message_redirect",
-                    model: "mail.message",
-                    name: "Sales",
-                    url: `${getOrigin()}/mail/message/${linkedMessageId}`,
-                },
-                record: {
-                    id: partnerId,
-                    linkClass: "o_record_redirect",
-                    model: "res.partner",
-                    name: "Lena",
-                    url: `${getOrigin()}/odoo/res.partner/${partnerId}`,
-                },
-            }[kind];
-            pyEnv["mail.message"].create({
-                author_id: serverState.partnerId,
-                body: `<p><a class="${linkClass}" href="${url}" data-oe-model="${model}" data-oe-id="${id}">${url}</a></p>`,
-                message_type: "comment",
-                model: "discuss.channel",
-                res_id: generalId,
-            });
-            await start();
-            if (htmlEnabled) {
-                getService("mail.composer").setHtmlComposer();
-            }
-            await openDiscuss(generalId);
-            await hover(".o-mail-Message");
-            await click(".o-mail-Message [title='Expand']");
-            await click(".o-dropdown-item:text('Edit')");
-            await waitFor(
-                `.o-mail-Message .o-mail-Composer-html a.${linkClass}_transformed[href='${url}']:text('${name}'):count(1)`
-            );
+        const { id, linkClass, model, name, url } = {
+            message: {
+                id: linkedMessageId,
+                linkClass: "o_message_redirect",
+                model: "mail.message",
+                name: "Sales",
+                url: `${getOrigin()}/mail/message/${linkedMessageId}`,
+            },
+            record: {
+                id: partnerId,
+                linkClass: "o_record_redirect",
+                model: "res.partner",
+                name: "Lena",
+                url: `${getOrigin()}/odoo/res.partner/${partnerId}`,
+            },
+        }[kind];
+        pyEnv["mail.message"].create({
+            author_id: serverState.partnerId,
+            body: `<p><a class="${linkClass}" href="${url}" data-oe-model="${model}" data-oe-id="${id}">${url}</a></p>`,
+            message_type: "comment",
+            model: "discuss.channel",
+            res_id: generalId,
         });
-    }
+        await start();
+        await openDiscuss(generalId);
+        await hover(".o-mail-Message");
+        await click(".o-mail-Message [title='Expand']");
+        await click(".o-dropdown-item:text('Edit')");
+        await waitFor(
+            `.o-mail-Message .o-mail-Composer-html a.${linkClass}_transformed[href='${url}']:text('${name}'):count(1)`
+        );
+    });
 }
 
 test("posted links to records are resolved as the web client opens them", async () => {

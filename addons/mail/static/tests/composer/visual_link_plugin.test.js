@@ -12,6 +12,7 @@ import {
 import {
     getEditorFromComposerEl,
     insertTextInComposer,
+    openComposer,
 } from "@mail/../tests/mail_test_helpers_composer";
 import { describe, expect, test } from "@odoo/hoot";
 import { animationFrame, queryFirst, waitUntil } from "@odoo/hoot-dom";
@@ -33,14 +34,6 @@ async function expectVisualLinks(expected) {
         timeout: 1000,
     }).catch(() => {});
     expect(getVisualLinks()).toEqual(expected);
-}
-
-async function openComposer() {
-    const pyEnv = await startServer();
-    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
-    await start();
-    await openDiscuss(channelId);
-    await contains(".o-mail-Composer-html");
 }
 
 test("typed URL is visually linkified without altering the content", async () => {
@@ -140,12 +133,12 @@ test("visually linkified URL is an actual link once the message is posted", asyn
     await contains(".o-mail-Message-body", { text: "see https://www.odoo.com please" });
 });
 
-test.tags("html composer");
-test("html composer does not linkify URLs of inline code on post", async () => {
+test.tags("advanced composer");
+test("advanced composer does not linkify URLs of inline code on post", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
-    getService("mail.composer").setHtmlComposer();
+    getService("mail.store").settings.useAdvancedComposer = true;
     await openDiscuss(channelId);
     await insertTextInComposer(".o-mail-Composer", "see `https://www.odoo.com` please");
     await contains(".o-mail-Composer-html code.o_inline_code");

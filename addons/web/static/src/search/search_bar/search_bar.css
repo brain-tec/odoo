@@ -9,7 +9,9 @@
 }
 
 .o_searchview_facet {
-    animation: animate .25s ease-out;
+    @media (prefers-reduced-motion: no-preference) {
+        animation: animate .25s ease-out;
+    }
 
     &:not(.o_facet_groupby):hover {
         box-shadow: 0 0 0 1px var(--o-border-color, var(--o-bs-border-color));
@@ -110,7 +112,12 @@
         }
     }
 
-    &:has(.o_searchview_dropdown_toggler.show) {
+    &.rounded-pill > .o_searchview {
+        border-radius: inherit;
+        padding-inline: var(--o-bs-spacer);
+    }
+
+    &:has(> .o_search_bar_menu_anchor.show) {
         .o_searchview {
             border-color: var(--o-bs-input-focus-border-color);
         }
