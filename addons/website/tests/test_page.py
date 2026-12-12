@@ -1,8 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from unittest.mock import patch
-from freezegun import freeze_time
-from datetime import date
+from unittest.mock import PropertyMock, patch
 
 from lxml import html
 
@@ -384,19 +382,20 @@ class WithContext(HttpCase):
         r = self.url_open(self.page.url)
         self.assertEqual(r.status_code, 404, "Deactivated users should be logged out before serving fallback pages")
 
-    def test_unpublished_page_no_cache(self):
-        """Ensure that a previously-published page that is now unpublished will not be cached."""
+    def test_hidden_page_cache_invalidation(self):
+        """Ensure that a cached page is not served anymore once it is hidden"""
         self.authenticate(None, None)
 
-        with freeze_time(date(2025, 12, 30)):
-            r = self.url_open(self.page.url)
+        r = self.url_open(self.page.url)
         self.assertEqual(r.status_code, 200, "Restricted users should see the published page")
 
         self.page.write({'is_published': False})
-
-        with freeze_time(date(2025, 12, 31)):
-            r = self.url_open(self.page.url)
+        r = self.url_open(self.page.url)
         self.assertEqual(r.status_code, 404, "Restricted users should see a 404 as the page is unpublished")
+
+        self.page.write({'is_published': True})
+        r = self.url_open(self.page.url)
+        self.assertEqual(r.status_code, 200, "Restricted users should see the republished page")
 
     def test_page_host_indexability(self):
         """Cached HTML must preserve the current host's robots directive."""
@@ -412,6 +411,21 @@ class WithContext(HttpCase):
                     self.assertEqual(response.status_code, 200)
                     noindex = html.fromstring(response.content).xpath('//meta[@name="robots"]/@content')
                     self.assertEqual(noindex, ['noindex'] if host == 'preview.example.com' else [], host)
+
+    def test_page_cache_geoip_country(self):
+        """Ensure that a page cached for a visitor from one country is not
+        served to a visitor from another country."""
+        self.authenticate(None, None)
+
+        with patch('odoo.http.geoip.GeoIP.country_code', new_callable=PropertyMock, return_value='BE'):
+            r = self.url_open(self.page.url)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('"geoip_country_code": "BE"', r.text, "The page should be rendered for a visitor from Belgium")
+
+        with patch('odoo.http.geoip.GeoIP.country_code', new_callable=PropertyMock, return_value='FR'):
+            r = self.url_open(self.page.url)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('"geoip_country_code": "FR"', r.text, "The page cached for Belgium should not be served to a visitor from France")
 
     @mute_logger('odoo.addons.rpc.controllers.xmlrpc')
     def test_search(self):

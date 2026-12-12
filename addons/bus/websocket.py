@@ -13,7 +13,7 @@ import threading
 import time
 from collections import defaultdict, deque
 from collections.abc import Buffer
-from contextlib import suppress
+from contextlib import nullcontext, suppress
 from enum import IntEnum
 from itertools import count
 from urllib.parse import urlparse
@@ -115,8 +115,10 @@ class PollablePriorityQueue(queue.PriorityQueue):
 
     def close(self):
         # Under `self.mutex` so that a concurrent `put` cannot be between reading the
-        # wakeup fd and writing to it while it gets closed.
-        with self.mutex:
+        # wakeup fd and writing to it while it gets closed. Once gevent has patched
+        # `queue`, this class derives from gevent's queue, which has no `mutex` and
+        # needs none: `_put` cannot yield there.
+        with getattr(self, "mutex", nullcontext()):
             self._closed = True
             self._putsocket.close()
             self._getsocket.close()
@@ -818,7 +820,7 @@ class WebsocketConnectionHandler:
     # Latest version of the websocket worker. This version should be incremented
     # every time `websocket_worker.js` is modified to force the browser to fetch
     # the new worker bundle.
-    _VERSION = "saas-20.1-1"
+    _VERSION = "saas-20.1-2"
 
     @classmethod
     def websocket_allowed(cls, request):
