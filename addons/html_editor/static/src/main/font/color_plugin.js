@@ -18,7 +18,6 @@ import {
     isElement,
     isEmptyBlock,
     isPhrasingContent,
-    isRedundantElement,
     isTextNode,
     isVisibleTextNode,
     isWhitespace,
@@ -31,7 +30,6 @@ import {
     descendants,
     findFurthest,
     findUpTo,
-    selectElements,
 } from "@html_editor/utils/dom_traversal";
 import { isColorGradient, normalizeCSSColor } from "@web/core/utils/colors";
 import { backgroundImageCssToParts, backgroundImagePartsToCss } from "@html_editor/utils/image";
@@ -43,6 +41,10 @@ import { getCSSVariableValue, getHtmlStyle } from "@html_editor/utils/formatting
 
 export const COLOR_COMBINATION_CLASSES = [1, 2, 3, 4, 5].map((i) => `o_cc${i}`);
 const COLOR_COMBINATION_SELECTOR = COLOR_COMBINATION_CLASSES.map((c) => `.${c}`).join(", ");
+// Default value of every background longhand, as the browser writes it.
+const DEFAULT_BACKGROUND_STYLE = Object.assign(document.createElement("span").style, {
+    background: "none",
+});
 
 /**
  * @typedef {((element: HTMLElement, cssProp: string, color: string, params: Object) => boolean)[]} apply_color_style_overrides
@@ -115,6 +117,8 @@ export class ColorPlugin extends Plugin {
 
         /** Processors */
         normalize_processors: this.normalize.bind(this),
+
+        redundant_format_selectors: "font",
     };
 
     setup() {
@@ -134,11 +138,6 @@ export class ColorPlugin extends Plugin {
             cleanTextNode(zws, "\u200B", cursor);
             restore();
             cursor.restore();
-        }
-        for (const el of selectElements(root, "font")) {
-            if (isRedundantElement(el)) {
-                unwrapContents(el);
-            }
         }
         return root;
     }
@@ -657,12 +656,13 @@ export class ColorPlugin extends Plugin {
             removeStyle(element, styleMode);
             if (!color && !element.style.backgroundImage) {
                 // A `background` shorthand sets every background longhand, so
-                // once the color and the image are cleared the rest lingers as
-                // `initial` values.
+                // once the color and the image are cleared the rest lingers
+                // with the browser's default values.
                 const leftovers = [...element.style].filter(
                     (prop) =>
                         prop.startsWith("background-") &&
-                        element.style.getPropertyValue(prop) === "initial"
+                        element.style.getPropertyValue(prop) ===
+                            DEFAULT_BACKGROUND_STYLE.getPropertyValue(prop)
                 );
                 removeStyle(element, ...leftovers);
             }

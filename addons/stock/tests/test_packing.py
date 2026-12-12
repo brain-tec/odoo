@@ -1765,6 +1765,17 @@ class TestPacking(TestPackingCommon):
         # check that the package is now in the Customer location
         self.assertEqual(pack.location_id, delivery.location_dest_id)
 
+    def test_clear_package_name_batch_without_type(self):
+        """A package without a type must not use the sequence of another package's type."""
+        pack_box, pack_no_type = self.env['stock.package'].create([
+            {'name': 'Custom Box', 'package_type_id': self.pack_type_box.id},
+            {'name': 'Custom Package'},
+        ])
+        (pack_box | pack_no_type).write({'name': False})
+        self.assertTrue(pack_box.name.startswith('TBOX'))
+        self.assertTrue(pack_no_type.name)
+        self.assertFalse(pack_no_type.name.startswith('TBOX'))
+
 
 @tagged('post_install', '-at_install')
 class TestPackagePropagation(TestPackingCommon):
@@ -2581,3 +2592,13 @@ class TestPackagePropagation(TestPackingCommon):
         # check that picking shipping_volume is considering productA on the first package (not all its quant_ids)
         # as productA is the one in the picking + the volume of the second package (volume is now based on the package_type)
         self.assertEqual(delivery.shipping_volume, 2 + 42)
+
+    def test_create_package_type_as_stock_manager(self):
+        """Check that a stock manager without settings rights can create a package type and change its prefix."""
+        package_type = self.env['stock.package.type'].create({
+            'name': 'Custom Box',
+            'sequence_code': 'CBOX',
+        })
+        self.assertRecordValues(package_type.sequence_id, [{'code': 'CBOX', 'prefix': 'CBOX'}])
+        package_type.sequence_code = 'CUSTBOX'
+        self.assertRecordValues(package_type.sequence_id, [{'code': 'CUSTBOX', 'prefix': 'CUSTBOX'}])
