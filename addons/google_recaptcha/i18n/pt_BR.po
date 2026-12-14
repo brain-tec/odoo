@@ -8,17 +8,17 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 17.2alpha1\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:42+0000\n"
-"PO-Revision-Date: 2026-08-31 19:42+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
+"PO-Revision-Date: 2026-12-12 22:33+0000\n"
+"Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
-"s19-4/google_recaptcha/pt_BR/>\n"
+"s20-1/google_recaptcha/pt_BR/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: google_recaptcha
 #: model:ir.module.module,description:base.module_google_recaptcha
@@ -27,6 +27,9 @@ msgid ""
 "This module implements reCaptchaV3 so that you can prevent bot spam on your "
 "public modules.\n"
 msgstr ""
+"\n"
+"Este módulo implementa o reCaptchaV3 para que você possa evitar spam de "
+"robôs em seus módulos públicos.\n"
 
 #. module: google_recaptcha
 #: model_terms:ir.ui.view,arch_db:google_recaptcha.res_config_settings_view_form
@@ -61,7 +64,7 @@ msgstr "Ativar reCAPTCHA"
 #. module: google_recaptcha
 #: model:ir.module.module,shortdesc:base.module_google_recaptcha
 msgid "Google reCAPTCHA integration"
-msgstr ""
+msgstr "Integração com o Google reCAPTCHA"
 
 #. module: google_recaptcha
 #: model:ir.model,name:google_recaptcha.model_ir_http
@@ -113,8 +116,8 @@ msgstr "Chave do site"
 #. module: google_recaptcha
 #. odoo-python
 #: code:addons/google_recaptcha/models/ir_http.py:0
-msgid "Suspicious activity detected by google reCAPTCHA."
-msgstr "Atividade suspeita detectada pelo reCAPTCHA do Google."
+msgid "Suspicious activity detected by Google reCAPTCHA."
+msgstr "Atividade suspeita detectada pelo Google reCAPTCHA."
 
 #. module: google_recaptcha
 #. odoo-javascript
@@ -125,20 +128,20 @@ msgstr "Termos de serviço"
 #. module: google_recaptcha
 #. odoo-python
 #: code:addons/google_recaptcha/models/ir_http.py:0
-msgid "The reCaptcha private key is invalid."
-msgstr "A chave privada do reCaptcha é inválida."
-
-#. module: google_recaptcha
-#. odoo-python
-#: code:addons/google_recaptcha/models/ir_http.py:0
-msgid "The reCaptcha token is invalid."
-msgstr "O token reCaptcha é inválido."
+msgid "The reCAPTCHA private key is invalid."
+msgstr "A chave privada do reCAPTCHA é inválida."
 
 #. module: google_recaptcha
 #. odoo-javascript
 #: code:addons/google_recaptcha/static/src/js/recaptcha.js:0
-msgid "The recaptcha site key is invalid."
-msgstr "A chave do site recaptcha é inválida."
+msgid "The reCAPTCHA site key is invalid."
+msgstr "A chave do site do reCAPTCHA é inválida."
+
+#. module: google_recaptcha
+#. odoo-python
+#: code:addons/google_recaptcha/models/ir_http.py:0
+msgid "The reCAPTCHA token is invalid."
+msgstr "O token do reCAPTCHA é inválido."
 
 #. module: google_recaptcha
 #. odoo-python

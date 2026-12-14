@@ -12442,12 +12442,14 @@ test(`editable grouped list with handle widget (multiple group by)`, async () =>
     expect(`.o_field_handle:first span`).not.toBeEnabled();
 });
 
-test(`editable target, handle widget locks and unlocks on sort`, async () => {
-    // resequence makes sense on a sequence field, not on arbitrary fields
+test(`editable list with handle widget: resequence whatever the orderBy`, async () => {
     Foo._records[0].int_field = 0;
     Foo._records[1].int_field = 1;
     Foo._records[2].int_field = 2;
     Foo._records[3].int_field = 3;
+    onRpc("web_resequence", ({ args }) => {
+        expect.step(["web_resequence", args[0]]);
+    });
 
     await mountView({
         resModel: "foo",
@@ -12460,62 +12462,33 @@ test(`editable target, handle widget locks and unlocks on sort`, async () => {
         `,
     });
     expect(`.o_row_handle.o_disabled`).toHaveCount(0);
-    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual(
-        ["1,200.00", "500.00", "300.00", "0.00"],
-        {
-            message: "default should be sorted by int_field",
-        }
-    );
+    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual([
+        "1,200.00",
+        "500.00",
+        "300.00",
+        "0.00",
+    ]);
 
-    // Drag and drop the fourth line in second position
-    await contains(`tbody tr:eq(3) .o_row_handle`).dragAndDrop(`tbody tr:eq(1)`);
-    // Handle should be unlocked at this point
-    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual(
-        ["1,200.00", "0.00", "500.00", "300.00"],
-        {
-            message: "drag and drop should have succeeded, as the handle is unlocked",
-        }
-    );
-
-    // Sorting by a field different for int_field should lock the handle
+    // Sorting by another field doesn't prevent resequencing
     await contains(`.o_column_sortable:eq(1)`).click();
-    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual(
-        ["0.00", "300.00", "500.00", "1,200.00"],
-        {
-            message: "should have been sorted by amount",
-        }
-    );
-    expect(`.o_row_handle.o_disabled`).toHaveCount(4, {
-        message: "handle fields should now be readonly and therefore disabled",
-    });
-
-    // Drag and drop the fourth line in second position (not)
-    await contains(`tbody tr:eq(3) .o_row_handle`).dragAndDrop(`tbody tr:eq(1)`);
-    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual(
-        ["0.00", "300.00", "500.00", "1,200.00"],
-        {
-            message: "drag and drop should have failed as the handle is locked",
-        }
-    );
-
-    // Sorting by int_field should unlock the handle
-    await contains(`.o_column_sortable`).click();
-    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual(
-        ["1,200.00", "0.00", "500.00", "300.00"],
-        {
-            message: "records should be ordered as per the previous resequence",
-        }
-    );
+    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual([
+        "0.00",
+        "300.00",
+        "500.00",
+        "1,200.00",
+    ]);
     expect(`.o_row_handle.o_disabled`).toHaveCount(0);
+    expect(`.o_data_row.o_row_draggable`).toHaveCount(4);
 
     // Drag and drop the fourth line in second position
     await contains(`tbody tr:eq(3) .o_row_handle`).dragAndDrop(`tbody tr:eq(1)`);
-    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual(
-        ["1,200.00", "300.00", "0.00", "500.00"],
-        {
-            message: "drag and drop should have worked as the handle is unlocked",
-        }
-    );
+    expect(queryAllTexts(`tbody div[name=amount]`)).toEqual([
+        "0.00",
+        "1,200.00",
+        "300.00",
+        "500.00",
+    ]);
+    expect.verifySteps([["web_resequence", [4, 1, 3, 2]]]);
 });
 
 test.tags("desktop");
@@ -16044,6 +16017,118 @@ test(`cell-level keyboard navigation in non-editable list`, async () => {
     await press("Enter");
     await animationFrame();
     expect.verifySteps(["resId: 3"]);
+});
+
+test.tags("desktop");
+test(`keyboard navigation: reach and leave the optional fields column in rows`, async () => {
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `
+            <list>
+                <field name="foo"/>
+                <field name="int_field" optional="show"/>
+            </list>
+        `,
+    });
+
+    await press("ArrowDown");
+    await press("ArrowDown");
+    await press("ArrowRight");
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`tbody tr:eq(0) .o_field_cell[name=int_field]`).toBeFocused();
+
+    // the cell below the optional fields toggler is reachable...
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`tbody tr:eq(0) td:last-child`).toBeFocused();
+
+    // ...it is the last cell, so ArrowRight keeps the focus there...
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`tbody tr:eq(0) td:last-child`).toBeFocused();
+
+    // ...and the other arrows still move away from it
+    await press("ArrowDown");
+    await animationFrame();
+    expect(`tbody tr:eq(1) td:last-child`).toBeFocused();
+
+    await press("ArrowUp");
+    await animationFrame();
+    expect(`tbody tr:eq(0) td:last-child`).toBeFocused();
+
+    await press("ArrowLeft");
+    await animationFrame();
+    expect(`tbody tr:eq(0) .o_field_cell[name=int_field]`).toBeFocused();
+});
+
+test.tags("desktop");
+test(`keyboard navigation: reach and leave the optional fields toggler in header`, async () => {
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `
+            <list>
+                <field name="foo"/>
+                <field name="int_field" optional="show"/>
+            </list>
+        `,
+    });
+
+    await press("ArrowDown");
+    await animationFrame();
+    expect(`thead th.o_list_record_selector input`).toBeFocused();
+
+    await press("ArrowRight");
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`thead th[data-name=int_field]`).toBeFocused();
+
+    await press("ArrowRight");
+    await animationFrame();
+    expect(`thead th.o_list_actions_header`).toBeFocused();
+
+    await press("ArrowLeft");
+    await animationFrame();
+    expect(`thead th[data-name=int_field]`).toBeFocused();
+
+    await press("ArrowRight");
+    await press("ArrowDown");
+    await animationFrame();
+    expect(`tbody tr:eq(0) td:last-child`).toBeFocused();
+
+    await press("ArrowUp");
+    await animationFrame();
+    expect(`thead th.o_list_actions_header`).toBeFocused();
+});
+
+test.tags("desktop");
+test(`keyboard navigation: tab from the optional fields cell of the edited row`, async () => {
+    await mountView({
+        resModel: "foo",
+        type: "list",
+        arch: `
+            <list editable="bottom">
+                <field name="foo"/>
+                <field name="int_field" optional="show"/>
+            </list>
+        `,
+    });
+
+    // put the first row in edition
+    await contains(`.o_data_row:eq(0) [name=foo]`).click();
+    expect(`.o_data_row:eq(0)`).toHaveClass("o_selected_row");
+
+    // focus the empty cell below the optional fields toggler
+    await contains(`.o_data_row:eq(0) td:last-child`).click();
+    expect(`.o_data_row:eq(0) td:last-child`).toBeFocused();
+
+    // Tab behaves like on the last field: the next row is edited
+    await press("Tab");
+    await animationFrame();
+    expect(`.o_data_row:eq(1)`).toHaveClass("o_selected_row");
+    expect(`.o_data_row:eq(1) [name=foo] input`).toBeFocused();
 });
 
 test.tags("desktop");

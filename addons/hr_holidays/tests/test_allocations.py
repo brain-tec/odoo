@@ -392,6 +392,37 @@ class TestAllocations(TestHrHolidaysCommon):
 
         allocation_one.write({'number_of_days_display': 3, 'number_of_days': 3})
 
+    def test_leave_spanning_two_allocations_in_western_timezone(self):
+        """ A leave overlapping two consecutive allocations is split between
+            them. The working hours used to split it are read in the employee's
+            timezone, otherwise the parts do not add up to the duration of the
+            leave and the difference is reported as a missing allocation.
+        """
+        self.employee.tz = 'America/Chicago'
+        allocation_2025, allocation_2026 = self.env['hr.leave.allocation'].create([{
+            'name': 'Allocation %s' % year,
+            'work_entry_type_id': self.work_entry_type_paid.id,
+            'employee_id': self.employee.id,
+            'number_of_days': 10,
+            'date_from': date(year, 1, 1),
+            'date_to': date(year, 12, 31),
+        } for year in (2025, 2026)])
+        (allocation_2025 + allocation_2026).action_approve()
+
+        # 3 working days covered by the 2025 allocation, 2 by the 2026 one
+        leave = self.env['hr.leave'].create({
+            'name': 'Leave Spanning Allocations',
+            'work_entry_type_id': self.work_entry_type_paid.id,
+            'request_date_from': date(2025, 12, 29),
+            'request_date_to': date(2026, 1, 2),
+            'employee_id': self.employee.id,
+        })
+        leave.action_approve()
+
+        self.assertEqual(leave.number_of_days, 5)
+        self.assertEqual(allocation_2025.leaves_taken, 3)
+        self.assertEqual(allocation_2026.leaves_taken, 2)
+
     @users('admin')
     @freeze_time('2024-03-25')
     def test_allocation_dropdown_after_period(self):
@@ -444,7 +475,7 @@ class TestAllocations(TestHrHolidaysCommon):
         result = work_entry_type.name_search(domain=[['id', '=', work_entry_type.id]])
         display_country_name = not bool(self.env.companies and len(self.env.companies.mapped('country_id')) == 1)
         if display_country_name:
-            self.assertEqual(result[0][1], 'Compensatory Time Off (Generic)')
+            self.assertEqual(result[0][1], f'Compensatory Time Off ({work_entry_type.country_id.name})')
         else:
             self.assertEqual(result[0][1], 'Compensatory Time Off')
         self.assertEqual(work_entry_type.remaining_leaves_label, '9 days left')
@@ -675,6 +706,7 @@ class TestAllocations(TestHrHolidaysCommon):
 
         self.assertEqual(employee.allocation_display, '0')
 
+    @freeze_time('2024-03-25')
     def test_refuse_validated_allocation_with_leaves(self):
         """
         Test that an allocation can be refused after being validated only if the existing leave's taken days can be

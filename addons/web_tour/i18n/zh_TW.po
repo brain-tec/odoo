@@ -13,7 +13,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server saas~18.3\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-11 17:43+0000\n"
+"POT-Creation-Date: 2026-12-11 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 17:00+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Chinese (Traditional Han script) <https://translate.odoo.com/"
@@ -63,6 +63,11 @@ msgid "Active"
 msgstr ""
 
 #. module: web_tour
+#: model_terms:ir.ui.view,arch_db:web_tour.tour_form
+msgid "Archived"
+msgstr ""
+
+#. module: web_tour
 #. odoo-javascript
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder.js:0
 msgid ""
@@ -104,6 +109,12 @@ msgstr ""
 
 #. module: web_tour
 #. odoo-javascript
+#: code:addons/web_tour/static/src/tour_interactive/tour_action.js:0
+msgid "Click on element"
+msgstr ""
+
+#. module: web_tour
+#. odoo-javascript
 #: code:addons/web_tour/static/src/tour_utils.js:0
 msgid "Click the top left corner to navigate across apps."
 msgstr "按一下左上角，以在不同應用程式之間導航。"
@@ -133,13 +144,19 @@ msgstr "內容"
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
+msgid "Create a new %s."
+msgstr ""
+
+#. module: web_tour
+#. odoo-javascript
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Create and edit the %s."
 msgstr ""
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Create the %s."
 msgstr ""
 
@@ -167,6 +184,12 @@ msgid "Custom tour '%s' couldn't be saved!"
 msgstr "未能儲存自訂導覽「%s」。"
 
 #. module: web_tour
+#. odoo-javascript
+#: code:addons/web_tour/static/src/tour_recorder/tour_recorder.xml:0
+msgid "Delete step"
+msgstr ""
+
+#. module: web_tour
 #: model:ir.model.fields,field_description:web_tour.field_ir_http__display_name
 #: model:ir.model.fields,field_description:web_tour.field_res_users__display_name
 #: model:ir.model.fields,field_description:web_tour.field_web_tour_tour__display_name
@@ -176,25 +199,43 @@ msgstr "顯示名稱"
 
 #. module: web_tour
 #. odoo-javascript
+#: code:addons/web_tour/static/src/tour_interactive/tour_action.js:0
+msgid "Drag element"
+msgstr ""
+
+#. module: web_tour
+#. odoo-javascript
+#: code:addons/web_tour/static/src/tour_interactive/tour_action.js:0
+msgid "Edit element"
+msgstr ""
+
+#. module: web_tour
+#. odoo-javascript
 #: code:addons/web_tour/static/src/tour_recorder/tour_recorder_command_provider.js:0
 msgid "Enable the tour recorder"
 msgstr ""
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Enter the %s."
 msgstr ""
 
 #. module: web_tour
-#: model:ir.actions.server,name:web_tour.tour_export_js_action
-msgid "Export JS"
-msgstr "匯出 JS"
+#: model:ir.actions.server,name:web_tour.tour_export_xml_action
+msgid "Export XML"
+msgstr ""
 
 #. module: web_tour
 #: model:ir.model,name:web_tour.model_ir_http
 msgid "HTTP Routing"
 msgstr "HTTP 路由"
+
+#. module: web_tour
+#. odoo-javascript
+#: code:addons/web_tour/static/src/tour_interactive/tour_action.js:0
+msgid "Hover element"
+msgstr ""
 
 #. module: web_tour
 #: model:ir.model.fields,field_description:web_tour.field_ir_http__id
@@ -237,6 +278,12 @@ msgid "Onboarding"
 msgstr "新手簡介"
 
 #. module: web_tour
+#. odoo-javascript
+#: code:addons/web_tour/static/src/tour_interactive/tour_action.js:0
+msgid "Press %s"
+msgstr ""
+
+#. module: web_tour
 #: model:ir.model.fields,field_description:web_tour.field_web_tour_tour__rainbow_man_message
 msgid "Rainbow Man Message"
 msgstr "彩虹小精靈訊息"
@@ -277,7 +324,7 @@ msgstr "儲存"
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Save the %s."
 msgstr ""
 
@@ -307,13 +354,13 @@ msgstr "向上捲動，以進入下一步驟。"
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Search or create %s."
 msgstr ""
 
 #. module: web_tour
 #. odoo-javascript
-#: code:addons/web_tour/static/src/tour_utils.js:0
+#: code:addons/web_tour/static/src/tour_scenarios.js:0
 msgid "Select this %s."
 msgstr ""
 
