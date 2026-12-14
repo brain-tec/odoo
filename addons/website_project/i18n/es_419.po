@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
+"POT-Creation-Date: 2026-12-11 17:38+0000\n"
 "PO-Revision-Date: 2026-08-31 14:01+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish (Latin America) <https://translate.odoo.com/projects/"
@@ -29,16 +29,20 @@ msgid ""
 "module requires the use of the *Form Builder* module in order to build the "
 "form.\n"
 msgstr ""
+"\n"
+"Genera tareas en la aplicación Proyectos a partir de un formulario publicado "
+"en tu sitio web. Este módulo requiere el uso del módulo *Creador de "
+"formularios* para crear el formulario\n"
 
 #. module: website_project
 #: model:website.page,url:website_project.task_submitted_page
 msgid "/your-task-has-been-submitted"
-msgstr ""
+msgstr "/your-task-has-been-submitted"
 
 #. module: website_project
 #: model:ir.module.module,summary:base.module_website_project
 msgid "Add a task suggestion form to your website"
-msgstr ""
+msgstr "Agrega un formulario de sugerencias de tareas a tu sitio web"
 
 #. module: website_project
 #. odoo-javascript
@@ -71,7 +75,6 @@ msgstr "Nombre del cliente"
 
 #. module: website_project
 #: model:ir.model.fields,field_description:website_project.field_project_task__display_name
-#: model:ir.model.fields,field_description:website_project.field_website_page__display_name
 msgid "Display Name"
 msgstr "Mostrar nombre"
 
@@ -100,7 +103,6 @@ msgstr "Volver a la página principal"
 
 #. module: website_project
 #: model:ir.model.fields,field_description:website_project.field_project_task__id
-#: model:ir.model.fields,field_description:website_project.field_website_page__id
 msgid "ID"
 msgstr "ID"
 
@@ -113,7 +115,7 @@ msgstr "Asunto del mensaje"
 #. module: website_project
 #: model:ir.module.module,shortdesc:base.module_website_project
 msgid "Online Task Submission"
-msgstr ""
+msgstr "Envío de tareas en línea"
 
 #. module: website_project
 #. odoo-python
@@ -125,11 +127,6 @@ msgstr "Otra información"
 #: model_terms:ir.ui.view,arch_db:website_project.task_submitted
 msgid "Our team will get right on it."
 msgstr "Nuestro equipo trabajará en ello."
-
-#. module: website_project
-#: model:ir.model,name:website_project.model_website_page
-msgid "Page"
-msgstr "Página"
 
 #. module: website_project
 #. odoo-javascript
@@ -194,3 +191,6 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:website_project.task_submitted
 msgid "Your task has been sent."
 msgstr "Su tarea se envío."
+
+#~ msgid "Page"
+#~ msgstr "Página"

@@ -7,17 +7,18 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-28 17:43+0000\n"
-"PO-Revision-Date: 2026-08-31 13:57+0000\n"
-"Last-Translator: Anonymous <noreply@weblate.org>\n"
+"POT-Creation-Date: 2026-12-04 17:38+0000\n"
+"PO-Revision-Date: 2026-12-11 23:38+0000\n"
+"Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
+"memory@weblate.org>\n"
 "Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
-"s19-4/website_event_booth_sale/pt_BR/>\n"
+"s20-1/website_event_booth_sale/pt_BR/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: website_event_booth_sale
 #: model:ir.module.module,description:base.module_website_event_booth_sale
@@ -25,6 +26,8 @@ msgid ""
 "\n"
 "Use the e-commerce to sell your event booths.\n"
 msgstr ""
+"\n"
+"Use o e-commerce para vender seus estandes de eventos.\n"
 
 #. module: website_event_booth_sale
 #: model_terms:ir.ui.view,arch_db:website_event_booth_sale.event_booth_registration
@@ -44,13 +47,14 @@ msgstr "Confirmado"
 #. module: website_event_booth_sale
 #: model:ir.model.fields,field_description:website_event_booth_sale.field_product_template__display_name
 #: model:ir.model.fields,field_description:website_event_booth_sale.field_sale_order__display_name
+#: model:ir.model.fields,field_description:website_event_booth_sale.field_sale_order_line__display_name
 msgid "Display Name"
 msgstr "Nome exibido"
 
 #. module: website_event_booth_sale
 #: model:ir.module.module,summary:base.module_website_event_booth_sale
 msgid "Events, sell your booths online"
-msgstr ""
+msgstr "Eventos, venda seus estandes online"
 
 #. module: website_event_booth_sale
 #: model_terms:ir.ui.view,arch_db:website_event_booth_sale.event_booth_registration
@@ -65,13 +69,14 @@ msgstr "Ir para o pagamento"
 #. module: website_event_booth_sale
 #: model:ir.model.fields,field_description:website_event_booth_sale.field_product_template__id
 #: model:ir.model.fields,field_description:website_event_booth_sale.field_sale_order__id
+#: model:ir.model.fields,field_description:website_event_booth_sale.field_sale_order_line__id
 msgid "ID"
 msgstr "ID"
 
 #. module: website_event_booth_sale
 #: model:ir.module.module,shortdesc:base.module_website_event_booth_sale
 msgid "Online Event Booth Sale"
-msgstr ""
+msgstr "Venda de estandes de eventos online"
 
 #. module: website_event_booth_sale
 #: model_terms:ir.ui.view,arch_db:website_event_booth_sale.event_booth_order_progress
@@ -87,6 +92,17 @@ msgstr "Produto"
 #: model:ir.model,name:website_event_booth_sale.model_sale_order
 msgid "Sales Order"
 msgstr "Pedido de venda"
+
+#. module: website_event_booth_sale
+#: model:ir.model,name:website_event_booth_sale.model_sale_order_line
+msgid "Sales Order Line"
+msgstr "Linha de ordens de venda"
+
+#. module: website_event_booth_sale
+#. odoo-python
+#: code:addons/website_event_booth_sale/models/sale_order.py:0
+msgid "The booth doesn't match with this product."
+msgstr "O estande não corresponde a este produto."
 
 #. module: website_event_booth_sale
 #. odoo-python

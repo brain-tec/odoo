@@ -14,7 +14,7 @@ import {
 import { collectGarbageAndReport } from "@web/../lib/hoot/core/gc";
 
 import { disposeBootstrapInstances } from "./bootstrap.hoot";
-import { mockAssetsFactory } from "./mock_assets.hoot";
+import { mockAssetsFactory, mockEmojiLoaderFactory } from "./mock_assets.hoot";
 import { mockBrowserFactory } from "./mock_browser.hoot";
 import { mockCurrencyFactory } from "./mock_currency.hoot";
 import { mockFunctionsFactory } from "./mock_functions.hoot";
@@ -335,6 +335,34 @@ function resolveAddonDependencies(dependencies) {
 }
 
 /**
+ * @param {Map<string, OdooModuleFactory>} factories
+ */
+function sortModuleNames(factories) {
+    function findJob() {
+        for (const job of remainingJobs) {
+            if (factories.get(job).deps.every((dep) => sortedNames.has(dep))) {
+                return job;
+            }
+        }
+        return null;
+    }
+
+    /** @type {Set<string>} */
+    const remainingJobs = new Set();
+    /** @type {Set<string>} */
+    const sortedNames = new Set();
+    for (const name of factories.keys()) {
+        remainingJobs.add(name);
+        let job;
+        while ((job = findJob())) {
+            remainingJobs.delete(job);
+            sortedNames.add(job);
+        }
+    }
+    return sortedNames;
+}
+
+/**
  * @param {Record<string, unknown>>} model
  */
 function unfreezeModel(model) {
@@ -488,12 +516,12 @@ const CSRF_TOKEN = odoo.csrf_token;
 const DEFAULT_ADDONS = ["base", "web"];
 const MODULE_MOCKS_BY_NAME = new Map([
     // Fixed modules
-    ["@web/core/emoji_picker/emoji_loader", mockFixedFactory],
     ["@web/core/template_inheritance", mockFixedFactory],
     // Other mocks
     ["@web/core/assets", mockAssetsFactory],
     ["@web/core/browser/browser", mockBrowserFactory],
     ["@web/core/currency", mockCurrencyFactory],
+    ["@web/core/emoji_picker/emoji_loader", mockEmojiLoaderFactory],
     ["@web/core/templates", mockTemplatesFactory],
     ["@web/core/user", mockUserFactory],
     ["@web/core/utils/functions", mockFunctionsFactory],
@@ -616,28 +644,16 @@ export async function runTests(options) {
     }
 
     // Sort modules to accelerate loading time
-    /** @type {Record<string, PromiseWithResolvers>} */
-    const defs = {};
+    sortedModuleNames.push(...sortModuleNames(loader.factories));
+
+    // Register test modules
     /** @type {string[]} */
     const testModuleNames = [];
-    for (const [name, { deps }] of loader.factories) {
-        // Register test module
+    for (const name of loader.factories.keys()) {
         if (name.endsWith(fileSuffix)) {
-            const baseName = name.slice(0, -fileSuffix.length);
-            testModuleNames.push(baseName);
+            testModuleNames.push(name.slice(0, -fileSuffix.length));
         }
-
-        // Register module dependencies
-        const [modDef, ...depDefs] = [name, ...deps].map(
-            (dep) => (defs[dep] ||= Promise.withResolvers())
-        );
-        Promise.all(depDefs.map((d) => d.promise)).then(() => {
-            sortedModuleNames.push(name);
-            modDef.resolve();
-        });
     }
-
-    await Promise.all(Object.values(defs).map((d) => d.promise));
 
     // Dry run
     const { suites } = await dryRun(() => describeDrySuite(fileSuffix, testModuleNames));
