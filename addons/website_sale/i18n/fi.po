@@ -31,9 +31,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 17:38+0000\n"
-"PO-Revision-Date: 2026-11-19 15:33+0000\n"
-"Last-Translator: Saara Hakanen <sahak@odoo.com>\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-06 21:06+0000\n"
+"Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Finnish <https://translate.odoo.com/projects/odoo-20/"
 "website_sale/fi/>\n"
 "Language: fi\n"
@@ -91,8 +91,8 @@ msgid ""
 "                 -"
 msgstr ""
 "&amp;copy;\n"
-"                <span class=\"o_footer_copyright_name align-"
-"baseline\">Yrityksen nimi</span>\n"
+"                <span class=\"o_footer_copyright_name align-baseline\">"
+"Yrityksen nimi</span>\n"
 "                 -"
 
 #. module: website_sale
@@ -957,8 +957,8 @@ msgid ""
 "data-icon=\"local_shipping\"/> Fast Shipping\n"
 "                                </span>"
 msgstr ""
-"<span class=\"s_badge badge text-bg-primary o_animable\" data-"
-"name=\"Badge\">\n"
+"<span class=\"s_badge badge text-bg-primary o_animable\" data-name=\"Badge\">"
+"\n"
 "                                    <i class=\"oi oi-fw o_not-animable\" "
 "data-icon=\"attach_money\"/> Edulliset hinnat\n"
 "                               </span>\n"
@@ -1057,8 +1057,8 @@ msgid ""
 "<span name=\"o_wsale_cta_wrapper_boxed_price_label\" class=\"text-"
 "muted\">Price</span>"
 msgstr ""
-"<span name=\"o_wsale_cta_wrapper_boxed_price_label\" class=\"text-"
-"muted\">Hinta</span>"
+"<span name=\"o_wsale_cta_wrapper_boxed_price_label\" class=\"text-muted\">"
+"Hinta</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.billing_address_list
@@ -2052,7 +2052,7 @@ msgstr "Pääsykoodi"
 #. module: website_sale
 #: model:ir.model,name:website_sale.model_res_groups
 msgid "Access Groups"
-msgstr "Pääsyoikeusryhmät"
+msgstr "Käyttöoikeusryhmät"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_feed__access_token
@@ -2246,8 +2246,8 @@ msgid ""
 "Align the category content on the shop page. Corresponds to the 'Center "
 "Content' editor option."
 msgstr ""
-"Linjaa kategorioiden sisältö kauppasivulla. Vastaa 'Keskitä sisältö' "
-"-muokkausvaihtoehtoa."
+"Linjaa kategorioiden sisältö kauppasivulla. Vastaa 'Keskitä sisältö' -"
+"muokkausvaihtoehtoa."
 
 #. module: website_sale
 #. odoo-javascript
@@ -2648,9 +2648,9 @@ msgstr ""
 "Tehosta myyntiäsi useilla erilaisilla ohjelmilla: kupongit, "
 "tarjoukset,                            lahjakortit, kanta-asiakasohjelmat. "
 "Voit määrittää erityisehtoja (tuotteille, "
-"asiakkaille,                            vähimmäisostosummille, "
-"ajanjaksoille). Palkinnot voivat olla alennuksia (% tai "
-"määrä)                            tai ilmaistuotteita."
+"asiakkaille,                            vähimmäisostosummille, ajanjaksoille)"
+". Palkinnot voivat olla alennuksia (% tai määrä)                            "
+"tai ilmaistuotteita."
 
 #. module: website_sale
 #. odoo-javascript
@@ -3756,8 +3756,8 @@ msgid ""
 "Display the category description on the shop page. Corresponds to the 'Show "
 "Description' editor option."
 msgstr ""
-"Näytä kategorian kuvaus kauppasivulla. Vastaa 'Näytä kuvaus' "
-"-muokkausvaihtoehtoa."
+"Näytä kategorian kuvaus kauppasivulla. Vastaa 'Näytä kuvaus' -"
+"muokkausvaihtoehtoa."
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_website__show_category_title
@@ -3765,8 +3765,8 @@ msgid ""
 "Display the category title on the shop page. Corresponds to the 'Show Title' "
 "editor option."
 msgstr ""
-"Näytä kategorian otsikko kauppasivulla. Vastaa 'Näytä otsikko' "
-"-muokkausvaihtoehtoa."
+"Näytä kategorian otsikko kauppasivulla. Vastaa 'Näytä otsikko' -"
+"muokkausvaihtoehtoa."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
@@ -6893,8 +6893,6 @@ msgid "Remove image"
 msgstr "Poista kuva"
 
 #. module: website_sale
-#. odoo-javascript
-#: code:addons/website_sale/static/src/interactions/product_page.js:0
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_lines_quantity
 #: model_terms:ir.ui.view,arch_db:website_sale.product_quantity
 msgid "Remove one"
@@ -8061,12 +8059,6 @@ msgid "The minimum quantity to purchase for this product is %(min_qty)s."
 msgstr "Tämän tuotteen vähimmäisostomäärä on %(min_qty)s."
 
 #. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/product_template.py:0
-msgid "The minimum quantity to purchase this product is %(min_qty)s."
-msgstr "Tämän tuotteen vähimmäisostomäärä on %(min_qty)s."
-
-#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid ""
 "The mode selected here applies as invoicing policy of any new "
@@ -8310,10 +8302,10 @@ msgid ""
 "ones                            in list view and click on 'Portal Access "
 "Management' option in the                            dropdown menu *Action*."
 msgstr ""
-"Lähettääksesi kutsuja B2B-tilassa, avaa sopimus tai valitse "
-"useita                            luettelonäkymästä. Klikkaa 'Portaalin "
-"käyttöoikeuksien hallinta'                            *Toiminto* "
-"-pudotusvalikossa."
+"Lähettääksesi kutsuja B2B-tilassa, avaa sopimus tai valitse useita"
+"                            luettelonäkymästä. Klikkaa 'Portaalin "
+"käyttöoikeuksien hallinta'                            *Toiminto* -"
+"pudotusvalikossa."
 
 #. module: website_sale
 #. odoo-python
@@ -9411,6 +9403,9 @@ msgstr "youremail@gmail.com"
 #: model:mail.template,subject:website_sale.email_template_back_in_stock
 msgid "{{ object.name or 'Product' }} is back in stock"
 msgstr "{{ object.name or 'Product' }} on taas varastossa"
+
+#~ msgid "The minimum quantity to purchase this product is %(min_qty)s."
+#~ msgstr "Tämän tuotteen vähimmäisostomäärä on %(min_qty)s."
 
 #~ msgid "Page"
 #~ msgstr "Sivu"

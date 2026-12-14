@@ -19,8 +19,8 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-11 17:42+0000\n"
-"PO-Revision-Date: 2026-11-21 09:33+0000\n"
-"Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
+"PO-Revision-Date: 2026-12-07 01:06+0000\n"
+"Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "website_event/ro/>\n"
 "Language: ro\n"
@@ -146,7 +146,7 @@ msgid ""
 "Los Angeles, CA, United States"
 msgstr ""
 "<i class=\"oi me-2\" data-icon=\"location_on\" role=\"presentation\"/>Los "
-"Los Angeles, CA, Statele Unite"
+"Angeles, CA, Statele Unite"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_dynamic_snippet_events_single_card_preview_data
@@ -360,8 +360,7 @@ msgstr ""
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.registration_attendee_details
 msgid "<strong> You ordered more tickets than available seats</strong>"
-msgstr ""
-"<strong> Ai comandat mai multe bilete decât locuri disponibile</strong>"
+msgstr "<strong> Ai comandat mai multe bilete decât locuri disponibile</strong>"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.s_event_upcoming_snippet_card_preview_data
@@ -532,7 +531,7 @@ msgstr "Alergii"
 #: model:ir.model.fields,help:website_event.field_event_event__website_menu
 msgid "Allows to display and manage event-specific menus on website."
 msgstr ""
-"Permite afișarea și gestionarea meniurilor specifice evenimentului de pe site"
+"Permite afișarea și gestionarea meniurilor specifice evenimentului pe site."
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.registration_attendee_details
@@ -1331,7 +1330,7 @@ msgstr "Date următoare"
 #. odoo-python
 #: code:addons/website_event/models/website.py:0
 msgid "Next Events"
-msgstr "Evenimentele urmatoare"
+msgstr "Evenimentele următoare"
 
 #. module: website_event
 #: model_terms:ir.ui.view,arch_db:website_event.event_description_dates
@@ -1755,7 +1754,7 @@ msgstr "Publicat"
 #: model:ir.model.fields,field_description:website_event.field_event_tag__published_date
 #: model:ir.model.fields,field_description:website_event.field_event_tag_category__published_date
 msgid "Published date"
-msgstr "Dată pubicare"
+msgstr "Data publicării"
 
 #. module: website_event
 #. odoo-javascript
@@ -2111,8 +2110,7 @@ msgstr "Această comandă rapidă vă va aduce înapoi la formularul de evenimen
 #. module: website_event
 #: model_terms:ir.actions.act_window,help:website_event.website_event_menu_action
 msgid "This technical menu displays all event sub-menu items."
-msgstr ""
-"Acest meniu tehnic afișează toate elementele submeniului evenimentului."
+msgstr "Acest meniu tehnic afișează toate elementele submeniului evenimentului."
 
 #. module: website_event
 #. odoo-python

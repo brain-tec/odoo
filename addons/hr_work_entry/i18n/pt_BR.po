@@ -14,11 +14,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-11-23 19:33+0000\n"
+"POT-Creation-Date: 2026-12-11 17:37+0000\n"
+"PO-Revision-Date: 2026-12-13 00:33+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
-"Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/"
-"odoo-20/hr_work_entry/pt_BR/>\n"
+"Language-Team: Portuguese (Brazil) <https://translate.odoo.com/projects/odoo-"
+"20/hr_work_entry/pt_BR/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -211,6 +211,7 @@ msgstr "<span class=\"text-muted ms-2\">horas</span>"
 #: model:hr.work.entry.type,display_code:hr_work_entry.lt_work_entry_type_attendance
 #: model:hr.work.entry.type,display_code:hr_work_entry.lu_work_entry_type_attendance
 #: model:hr.work.entry.type,display_code:hr_work_entry.ma_work_entry_type_attendance
+#: model:hr.work.entry.type,display_code:hr_work_entry.mm_work_entry_type_attendance
 #: model:hr.work.entry.type,display_code:hr_work_entry.mx_work_entry_type_attendance
 #: model:hr.work.entry.type,display_code:hr_work_entry.my_work_entry_type_attendance
 #: model:hr.work.entry.type,display_code:hr_work_entry.nl_work_entry_type_attendance
@@ -590,12 +591,12 @@ msgstr "Licença por luto – Cônjuge/Filho"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_paternity_company
 msgid "Birth Leave (days 1-3)"
-msgstr ""
+msgstr "Licença de nascimento (dias 1-3)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_paternity_legal
 msgid "Birth Leave (days 4-20)"
-msgstr ""
+msgstr "Licença de nascimento (dias 4-20)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_breast_feeding
@@ -636,6 +637,11 @@ msgstr "CHU"
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_civic_duty_unpaid
 msgid "CIV"
 msgstr "CIV"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,display_code:hr_work_entry.l10n_mm_work_entry_type_casual_leave
+msgid "CL"
+msgstr "CL"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_common_law_illness_non_attributable_to_worker
@@ -699,6 +705,7 @@ msgstr "CSL"
 #: model:hr.work.entry.type,display_code:hr_work_entry.lt_work_entry_type_compensatory
 #: model:hr.work.entry.type,display_code:hr_work_entry.lu_work_entry_type_compensatory
 #: model:hr.work.entry.type,display_code:hr_work_entry.ma_work_entry_type_compensatory
+#: model:hr.work.entry.type,display_code:hr_work_entry.mm_work_entry_type_compensatory
 #: model:hr.work.entry.type,display_code:hr_work_entry.mx_work_entry_type_compensatory
 #: model:hr.work.entry.type,display_code:hr_work_entry.my_work_entry_type_compensatory
 #: model:hr.work.entry.type,display_code:hr_work_entry.nl_work_entry_type_compensatory
@@ -741,6 +748,11 @@ msgstr "Férias acumuladas (incapacidade)"
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_postponed_paid_time_off_n2
 msgid "Carried over leave (incapacity) - Counter Year-2"
 msgstr "Férias transitadas (incapacidade) – Ano de referência 2"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_mm_work_entry_type_casual_leave
+msgid "Casual Leave"
+msgstr "Licença eventual"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_uz_work_entry_type_child_support_leave
@@ -841,6 +853,7 @@ msgstr "Descanso compensatório"
 #: model:hr.work.entry.type,name:hr_work_entry.lt_work_entry_type_compensatory
 #: model:hr.work.entry.type,name:hr_work_entry.lu_work_entry_type_compensatory
 #: model:hr.work.entry.type,name:hr_work_entry.ma_work_entry_type_compensatory
+#: model:hr.work.entry.type,name:hr_work_entry.mm_work_entry_type_compensatory
 #: model:hr.work.entry.type,name:hr_work_entry.mx_work_entry_type_compensatory
 #: model:hr.work.entry.type,name:hr_work_entry.my_work_entry_type_compensatory
 #: model:hr.work.entry.type,name:hr_work_entry.nl_work_entry_type_compensatory
@@ -979,7 +992,7 @@ msgstr "Dezembro"
 #: model_terms:ir.ui.view,arch_db:hr_work_entry.resource_calendar_attendance_view_form
 #: model_terms:ir.ui.view,arch_db:hr_work_entry.resource_calendar_attendance_view_tree
 msgid "Default: Work"
-msgstr ""
+msgstr "Padrão: Trabalho"
 
 #. module: hr_work_entry
 #: model:ir.model.fields,help:hr_work_entry.field_hr_time_rule__working_hours_mode
@@ -1106,6 +1119,11 @@ msgid "EDU"
 msgstr "EDU"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,display_code:hr_work_entry.mm_work_entry_type_legal_leave
+msgid "EL"
+msgstr "EL"
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_european
 msgid "EUR"
 msgstr "EUR"
@@ -1115,6 +1133,11 @@ msgstr "EUR"
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_tr_work_entry_type_excuse_leave
 msgid "EXC"
 msgstr "EXC"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.mm_work_entry_type_legal_leave
+msgid "Earned Leave"
+msgstr "Licença adquirida"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_temporary_economic_unemployement_employee
@@ -1129,7 +1152,7 @@ msgstr "Desemprego econômico"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_training_time_off
 msgid "Educational leave"
-msgstr ""
+msgstr "Licença educacional"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_training_time_off_with_meal_voucher
@@ -1200,7 +1223,7 @@ msgstr "Tolerância do empregador"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_european
 msgid "European Leave"
-msgstr ""
+msgstr "Licença europeia"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_hk_work_entry_type_examination_leave
@@ -1295,6 +1318,11 @@ msgid "FED"
 msgstr "FED"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,display_code:hr_work_entry.l10n_mm_work_entry_type_funeral_leave
+msgid "FL"
+msgstr "FL"
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_us_work_entry_type_fmla_leave
 msgid "FMLA Leave"
 msgstr "Licença FMLA"
@@ -1337,7 +1365,7 @@ msgstr "Primeiro dia de ausência devido ao mau tempo no canteiro de obras"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_flemish_training_time_off
 msgid "Flemish Training Leave"
-msgstr ""
+msgstr "Licença de treinamento flamenga"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_flemish_training_time_off_with_meal_voucher
@@ -1357,7 +1385,7 @@ msgstr "Seguidores (usuários)"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_foster_care
 msgid "Foster Care Leave"
-msgstr ""
+msgstr "Licença de acolhimento familiar"
 
 #. module: hr_work_entry
 #: model_terms:ir.ui.view,arch_db:hr_work_entry.hr_time_rule_view_form
@@ -1373,6 +1401,11 @@ msgstr "Sexta-feira"
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_time_rule__timing_start
 msgid "From"
 msgstr "De"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_mm_work_entry_type_funeral_leave
+msgid "Funeral Leave"
+msgstr "Licença por falecimento"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.au_work_entry_type_leave
@@ -1393,6 +1426,7 @@ msgstr "De"
 #: model:hr.work.entry.type,display_code:hr_work_entry.lt_work_entry_type_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.lu_work_entry_type_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.ma_work_entry_type_leave
+#: model:hr.work.entry.type,display_code:hr_work_entry.mm_work_entry_type_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.mx_work_entry_type_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.my_work_entry_type_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.nl_work_entry_type_leave
@@ -1436,6 +1470,7 @@ msgstr "GWI"
 #: model:hr.work.entry.type,name:hr_work_entry.lt_work_entry_type_leave
 #: model:hr.work.entry.type,name:hr_work_entry.lu_work_entry_type_leave
 #: model:hr.work.entry.type,name:hr_work_entry.ma_work_entry_type_leave
+#: model:hr.work.entry.type,name:hr_work_entry.mm_work_entry_type_leave
 #: model:hr.work.entry.type,name:hr_work_entry.mx_work_entry_type_leave
 #: model:hr.work.entry.type,name:hr_work_entry.my_work_entry_type_leave
 #: model:hr.work.entry.type,name:hr_work_entry.nl_work_entry_type_leave
@@ -1532,6 +1567,7 @@ msgstr "Acidente de trabalho de salário semanal garantido"
 #: model:hr.work.entry.type,display_code:hr_work_entry.lt_work_entry_type_home_working
 #: model:hr.work.entry.type,display_code:hr_work_entry.lu_work_entry_type_home_working
 #: model:hr.work.entry.type,display_code:hr_work_entry.ma_work_entry_type_home_working
+#: model:hr.work.entry.type,display_code:hr_work_entry.mm_work_entry_type_home_working
 #: model:hr.work.entry.type,display_code:hr_work_entry.mx_work_entry_type_home_working
 #: model:hr.work.entry.type,display_code:hr_work_entry.my_work_entry_type_home_working
 #: model:hr.work.entry.type,display_code:hr_work_entry.nl_work_entry_type_home_working
@@ -1779,7 +1815,7 @@ msgstr ""
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_work_accident_unassimilated
 msgid "Industrial accident (31d-6m)"
-msgstr ""
+msgstr "Acidente de trabalho (31d-6m)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_work_accident_second_week
@@ -1916,6 +1952,7 @@ msgstr "Sair dos cuidados paliativos"
 #: model:hr.work.entry.type,name:hr_work_entry.lt_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,name:hr_work_entry.lu_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,name:hr_work_entry.ma_work_entry_type_unpaid_leave
+#: model:hr.work.entry.type,name:hr_work_entry.mm_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,name:hr_work_entry.mx_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,name:hr_work_entry.my_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,name:hr_work_entry.nl_work_entry_type_unpaid_leave
@@ -2007,6 +2044,7 @@ msgstr "Licença médica em Luxemburgo"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_maternity
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_jo_work_entry_type_maternity
+#: model:hr.work.entry.type,display_code:hr_work_entry.l10n_mm_work_entry_type_maternity_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_tr_work_entry_type_maternity_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.za_work_entry_type_maternity_leave
 msgid "MAT"
@@ -2025,6 +2063,7 @@ msgstr "MIL"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_ge_work_entry_type_maternity_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_lb_work_entry_type_maternity_leave
+#: model:hr.work.entry.type,display_code:hr_work_entry.mm_work_entry_type_sick_leave
 msgid "ML"
 msgstr "LM"
 
@@ -2032,6 +2071,11 @@ msgstr "LM"
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_maternity_time_off_converted
 msgid "MLC"
 msgstr "MLC"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,display_code:hr_work_entry.l10n_mm_work_entry_type_medical_waiting_days
+msgid "MLW"
+msgstr "MLW"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.iq_work_entry_type_maternity_leave
@@ -2095,6 +2139,11 @@ msgid "Maternity Leave (Social Insurance)"
 msgstr "Licença-maternidade (Seguridade Social)"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_mm_work_entry_type_maternity_leave
+msgid "Maternity Leave (Social Security)"
+msgstr "Licença-maternidade (Previdência Social)"
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_hk_work_entry_type_maternity_leave_80
 msgid "Maternity Leave 80%"
 msgstr "Licença maternidade 80%"
@@ -2119,6 +2168,16 @@ msgstr "Maio"
 #: model:ir.model.fields,field_description:hr_work_entry.field_hr_user_work_entry_employee__user_id
 msgid "Me"
 msgstr "Eu"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.mm_work_entry_type_sick_leave
+msgid "Medical Leave"
+msgstr "Licença médica"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_mm_work_entry_type_medical_waiting_days
+msgid "Medical Leave - Waiting Days (Half Pay)"
+msgstr "Licença médica - Dias de carência (meia remuneração)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_mx_work_entry_type_care_children_with_cancer_imss
@@ -2384,6 +2443,7 @@ msgstr "OSC"
 #: model:hr.work.entry.type,display_code:hr_work_entry.lt_work_entry_type_overtime
 #: model:hr.work.entry.type,display_code:hr_work_entry.lu_work_entry_type_overtime
 #: model:hr.work.entry.type,display_code:hr_work_entry.ma_work_entry_type_overtime
+#: model:hr.work.entry.type,display_code:hr_work_entry.mm_work_entry_type_overtime
 #: model:hr.work.entry.type,display_code:hr_work_entry.mx_work_entry_type_overtime
 #: model:hr.work.entry.type,display_code:hr_work_entry.my_work_entry_type_overtime
 #: model:hr.work.entry.type,display_code:hr_work_entry.nl_work_entry_type_overtime
@@ -2436,6 +2496,7 @@ msgstr "Outubro"
 #: model:hr.work.entry.type,display_code:hr_work_entry.lt_hr_work_entry_type_out_of_contract
 #: model:hr.work.entry.type,display_code:hr_work_entry.lu_hr_work_entry_type_out_of_contract
 #: model:hr.work.entry.type,display_code:hr_work_entry.ma_hr_work_entry_type_out_of_contract
+#: model:hr.work.entry.type,display_code:hr_work_entry.mm_hr_work_entry_type_out_of_contract
 #: model:hr.work.entry.type,display_code:hr_work_entry.mx_hr_work_entry_type_out_of_contract
 #: model:hr.work.entry.type,display_code:hr_work_entry.my_hr_work_entry_type_out_of_contract
 #: model:hr.work.entry.type,display_code:hr_work_entry.nl_hr_work_entry_type_out_of_contract
@@ -2480,6 +2541,7 @@ msgstr "Outros serviços não declarados sob outro código"
 #: model:hr.work.entry.type,name:hr_work_entry.lt_hr_work_entry_type_out_of_contract
 #: model:hr.work.entry.type,name:hr_work_entry.lu_hr_work_entry_type_out_of_contract
 #: model:hr.work.entry.type,name:hr_work_entry.ma_hr_work_entry_type_out_of_contract
+#: model:hr.work.entry.type,name:hr_work_entry.mm_hr_work_entry_type_out_of_contract
 #: model:hr.work.entry.type,name:hr_work_entry.mx_hr_work_entry_type_out_of_contract
 #: model:hr.work.entry.type,name:hr_work_entry.my_hr_work_entry_type_out_of_contract
 #: model:hr.work.entry.type,name:hr_work_entry.nl_hr_work_entry_type_out_of_contract
@@ -2505,6 +2567,7 @@ msgstr "Fora de contrato"
 #: model:hr.work.entry.type,name:hr_work_entry.ge_work_entry_type_overtime
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_sa_work_entry_type_overtime
 #: model:hr.work.entry.type,name:hr_work_entry.lb_work_entry_type_overtime
+#: model:hr.work.entry.type,name:hr_work_entry.mm_work_entry_type_overtime
 #: model:hr.work.entry.type,name:hr_work_entry.vn_work_entry_type_overtime
 msgid "Overtime"
 msgstr "Horas extras"
@@ -2711,6 +2774,7 @@ msgstr "PAR"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_jo_work_entry_type_paternity
+#: model:hr.work.entry.type,display_code:hr_work_entry.l10n_mm_work_entry_type_paternity_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_tr_work_entry_type_paternity_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.za_work_entry_type_paternity_leave
 msgid "PAT"
@@ -2744,6 +2808,7 @@ msgstr "PDU"
 #: model:hr.work.entry.type,display_code:hr_work_entry.lt_work_entry_type_public_holiday
 #: model:hr.work.entry.type,display_code:hr_work_entry.lu_work_entry_type_public_holiday
 #: model:hr.work.entry.type,display_code:hr_work_entry.ma_work_entry_type_public_holiday
+#: model:hr.work.entry.type,display_code:hr_work_entry.mm_work_entry_type_public_holiday
 #: model:hr.work.entry.type,display_code:hr_work_entry.mx_work_entry_type_public_holiday
 #: model:hr.work.entry.type,display_code:hr_work_entry.my_work_entry_type_public_holiday
 #: model:hr.work.entry.type,display_code:hr_work_entry.nl_work_entry_type_public_holiday
@@ -2945,6 +3010,11 @@ msgid "Paternity Leave (Social Insurance)"
 msgstr "Licença-paternidade (Seguro Social)"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_mm_work_entry_type_paternity_leave
+msgid "Paternity Leave (Social Security)"
+msgstr "Licença-paternidade (Previdência Social)"
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_hk_work_entry_type_paternity_leave_80
 msgid "Paternity Leave 80%"
 msgstr "Licença de paternidade 80%"
@@ -3009,6 +3079,7 @@ msgstr ""
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.ge_work_entry_type_public_holiday
 #: model:hr.work.entry.type,name:hr_work_entry.lb_work_entry_type_public_holiday
+#: model:hr.work.entry.type,name:hr_work_entry.mm_work_entry_type_public_holiday
 #: model:hr.work.entry.type,name:hr_work_entry.uz_work_entry_type_public_holiday
 #: model:hr.work.entry.type,name:hr_work_entry.vn_work_entry_type_public_holiday
 #: model:hr.work.entry.type,name:hr_work_entry.za_work_entry_type_public_holiday
@@ -3086,14 +3157,14 @@ msgid "Public holiday"
 msgstr "Feriados públicos"
 
 #. module: hr_work_entry
-#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment
-msgid "Public holiday & temp.unemployment (act of God)"
-msgstr "Feriados e desemprego temporário (força maior)"
-
-#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_upcomming_public_holiday
 msgid "Public holiday after termination"
 msgstr "Feriado após a rescisão"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment
+msgid "Public holiday during temp. unemployment"
+msgstr "Feriado durante desemprego temp."
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_public_holiday_temporary_unemployment_no_onss
@@ -3257,6 +3328,11 @@ msgstr "SOL"
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_be_work_entry_type_training_social_promotion
 msgid "SPT"
 msgstr "SPT"
+
+#. module: hr_work_entry
+#: model:hr.work.entry.type,display_code:hr_work_entry.l10n_mm_work_entry_type_ssb_sick_leave
+msgid "SSL"
+msgstr "SSL"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,display_code:hr_work_entry.l10n_uz_work_entry_type_study_leave
@@ -3482,6 +3558,11 @@ msgid "Sick Leave (Social Insurance)"
 msgstr "Licença por Doença (Seguro Social)"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.l10n_mm_work_entry_type_ssb_sick_leave
+msgid "Sick Leave (Social Security)"
+msgstr "Licença médica (Previdência Social)"
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_jo_work_entry_type_sick_leave_unpaid
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_lb_work_entry_type_sick_leave_unpaid
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_om_work_entry_type_sick_leave_0
@@ -3499,12 +3580,18 @@ msgid "Sick Time Off"
 msgstr "Folga por atestado médico"
 
 #. module: hr_work_entry
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_50
+msgid "Sick Time Off (50% Paid)"
+msgstr "Folgas por doença (50% Pago)"
+
+#. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_pl_work_entry_type_sick_leave
 msgid "Sick Time Off (Paid at 80%)"
 msgstr "Licença médica (remunerada a 80%)"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_sa_work_entry_type_sick_leave_0
+#: model:hr.work.entry.type,name:hr_work_entry.uae_work_entry_type_sick_leave_unpaid
 msgid "Sick Time Off (Unpaid)"
 msgstr "Licença médica (não remunerada)"
 
@@ -3590,7 +3677,7 @@ msgstr "Feriado estatutário"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_strike
 msgid "Strike Absence"
-msgstr ""
+msgstr "Ausência por greve"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_jo_work_entry_type_study
@@ -3842,7 +3929,7 @@ msgstr "Quinta-feira"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_credit_time
 msgid "Time Credit"
-msgstr ""
+msgstr "Crédito de tempo"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.ge_work_entry_type_compensatory
@@ -3969,6 +4056,7 @@ msgstr "UMU"
 #: model:hr.work.entry.type,display_code:hr_work_entry.lt_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.lu_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.ma_work_entry_type_unpaid_leave
+#: model:hr.work.entry.type,display_code:hr_work_entry.mm_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.mx_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.my_work_entry_type_unpaid_leave
 #: model:hr.work.entry.type,display_code:hr_work_entry.nl_work_entry_type_unpaid_leave
@@ -4041,12 +4129,12 @@ msgstr "Não pago"
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_be_work_entry_type_sectoral_compensatory_rest
 msgid "Unpaid Compensatory Rest"
-msgstr ""
+msgstr "Descanso compensatório não remunerado"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.be_work_entry_type_unpaid_leave
 msgid "Unpaid Leave"
-msgstr ""
+msgstr "Licença não remunerada"
 
 #. module: hr_work_entry
 #: model:hr.work.entry.type,name:hr_work_entry.l10n_ch_swissdec_unpaid_wt
@@ -4250,6 +4338,7 @@ msgstr "Qual cronograma usar como referência para as horas previstas."
 #: model:hr.work.entry.type,name:hr_work_entry.lt_work_entry_type_attendance
 #: model:hr.work.entry.type,name:hr_work_entry.lu_work_entry_type_attendance
 #: model:hr.work.entry.type,name:hr_work_entry.ma_work_entry_type_attendance
+#: model:hr.work.entry.type,name:hr_work_entry.mm_work_entry_type_attendance
 #: model:hr.work.entry.type,name:hr_work_entry.mx_work_entry_type_attendance
 #: model:hr.work.entry.type,name:hr_work_entry.my_work_entry_type_attendance
 #: model:hr.work.entry.type,name:hr_work_entry.nl_work_entry_type_attendance
@@ -4324,6 +4413,7 @@ msgstr ""
 #: model:hr.work.entry.type,name:hr_work_entry.lt_work_entry_type_home_working
 #: model:hr.work.entry.type,name:hr_work_entry.lu_work_entry_type_home_working
 #: model:hr.work.entry.type,name:hr_work_entry.ma_work_entry_type_home_working
+#: model:hr.work.entry.type,name:hr_work_entry.mm_work_entry_type_home_working
 #: model:hr.work.entry.type,name:hr_work_entry.mx_work_entry_type_home_working
 #: model:hr.work.entry.type,name:hr_work_entry.my_work_entry_type_home_working
 #: model:hr.work.entry.type,name:hr_work_entry.nl_work_entry_type_home_working
@@ -4507,6 +4597,9 @@ msgstr "workentries_"
 #: code:addons/hr_work_entry/models/hr_time_rule_source_mixin.py:0
 msgid "… and %d more"
 msgstr "… e %d mais"
+
+#~ msgid "Public holiday & temp.unemployment (act of God)"
+#~ msgstr "Feriados e desemprego temporário (força maior)"
 
 #~ msgid "Absence equated foster care (Days 1 - 6 / NES)"
 #~ msgstr "A ausência foi equiparada à acolhida familiar (Dias 1 a 6 / NES)"

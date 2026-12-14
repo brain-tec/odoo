@@ -26,8 +26,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-09-18 17:40+0000\n"
-"PO-Revision-Date: 2026-11-25 14:25+0000\n"
+"POT-Creation-Date: 2026-12-11 17:39+0000\n"
+"PO-Revision-Date: 2026-12-08 21:33+0000\n"
 "Last-Translator: Kalman Stipta <stiptak@tech-mobile.hu>\n"
 "Language-Team: Hungarian <https://translate.odoo.com/projects/odoo-20/portal/"
 "hu/>\n"
@@ -60,7 +60,7 @@ msgstr "\" az akció jóváhagyásához."
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "\"Authorization\": f\"bearer {mcp_key}\","
+msgid "\"Authorization\": f\"bearer {api_key}\","
 msgstr ""
 
 #. module: portal
@@ -148,6 +148,8 @@ msgid ""
 "<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-"
 "icon=\"grid_view\"/> Apps"
 msgstr ""
+"<i class=\"oi oi-fw me-1 small text-primary-emphasis\" data-"
+"icon=\"grid_view\"/> Alkalmazások"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.user_dropdown
@@ -155,6 +157,8 @@ msgid ""
 "<i class=\"oi oi-fw small text-primary-emphasis\" data-icon=\"logout\"/> "
 "Logout"
 msgstr ""
+"<i class=\"oi oi-fw small text-primary-emphasis\" data-icon=\"logout\"/> "
+"Kijelentkezés"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.record_pager
@@ -254,7 +258,7 @@ msgstr "Hozzáférés figyelmeztetés"
 #: model_terms:ir.ui.view,arch_db:portal.portal_breadcrumbs
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_details
 msgid "Account Details"
-msgstr ""
+msgstr "Fiókadatok"
 
 #. module: portal
 #. odoo-python
@@ -301,7 +305,7 @@ msgstr "Hozzáadva"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_management
 msgid "Address Management"
-msgstr ""
+msgstr "Címek kezelése"
 
 #. module: portal
 #: model:portal.entry,name:portal.portal_entry_addresses
@@ -329,7 +333,7 @@ msgstr ""
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Apartment, suite, etc."
-msgstr ""
+msgstr "Emelet, ajtó, megjegyzés"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_my_security
@@ -345,7 +349,7 @@ msgstr "Avatár"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
 msgid "Billing Address"
-msgstr ""
+msgstr "Számlázási cím"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_management
@@ -405,7 +409,7 @@ msgstr "Város"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "City..."
-msgstr ""
+msgstr "Város..."
 
 #. module: portal
 #. odoo-javascript
@@ -498,7 +502,7 @@ msgstr "Ország"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Country..."
-msgstr ""
+msgstr "Ország..."
 
 #. module: portal
 #. odoo-javascript
@@ -852,7 +856,7 @@ msgstr "Kijelentkezés az összes eszközről"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
 msgid "Main Address"
-msgstr ""
+msgstr "Fő cím"
 
 #. module: portal
 #: model:ir.model,name:portal.model_mail_message
@@ -1050,7 +1054,7 @@ msgstr "Vonatkozó dokumentum modell"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_card
 msgid "Remove this address"
-msgstr ""
+msgstr "Cím törlése"
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.wizard_view
@@ -1070,7 +1074,7 @@ msgstr "Megegyezik a szállítási címmel"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_footer
 msgid "Save Address"
-msgstr ""
+msgstr "Cím mentése"
 
 #. module: portal
 #. odoo-javascript
@@ -1179,7 +1183,7 @@ msgstr "Állam / Megye"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "State / Province..."
-msgstr ""
+msgstr "Megye / Tartomány..."
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_wizard_user__email_state
@@ -1189,7 +1193,7 @@ msgstr "Státusz"
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.address_form_fields
 msgid "Street and Number"
-msgstr ""
+msgstr "Utca és házszám"
 
 #. module: portal
 #: model:ir.model.fields,field_description:portal.field_portal_entry__url
@@ -1487,6 +1491,12 @@ msgstr "Irányítószám"
 #. module: portal
 #. odoo-javascript
 #: code:addons/portal/static/src/xml/portal_security.xml:0
+msgid "api_key = os.environ[\"ODOO_API_KEY\"]"
+msgstr ""
+
+#. module: portal
+#. odoo-javascript
+#: code:addons/portal/static/src/xml/portal_security.xml:0
 msgid "e.g. \"Odoo MCP\""
 msgstr ""
 
@@ -1512,12 +1522,6 @@ msgstr ""
 #: code:addons/portal/static/src/xml/portal_chatter.xml:0
 msgid "logged in"
 msgstr "bejelentkezve"
-
-#. module: portal
-#. odoo-javascript
-#: code:addons/portal/static/src/xml/portal_security.xml:0
-msgid "mcp_key = os.environ[\"ODOO_MCP_KEY\"]"
-msgstr ""
 
 #. module: portal
 #: model_terms:ir.ui.view,arch_db:portal.portal_record_sidebar

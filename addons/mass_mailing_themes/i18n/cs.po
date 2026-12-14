@@ -16,9 +16,9 @@ msgstr ""
 "Project-Id-Version: Odoo Server 15.5alpha1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-09-04 17:46+0000\n"
-"PO-Revision-Date: 2026-08-31 14:22+0000\n"
+"PO-Revision-Date: 2026-12-07 02:11+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Czech <https://translate.odoo.com/projects/odoo-s19-4/"
+"Language-Team: Czech <https://translate.odoo.com/projects/odoo-20/"
 "mass_mailing_themes/cs/>\n"
 "Language: cs\n"
 "MIME-Version: 1.0\n"
@@ -26,7 +26,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n "
 "<= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: mass_mailing_themes
 #: model:ir.module.module,description:base.module_mass_mailing_themes
@@ -34,6 +34,8 @@ msgid ""
 "\n"
 "Design gorgeous mails\n"
 msgstr ""
+"\n"
+"Navrhujte nádherné e-maily\n"
 
 #. module: mass_mailing_themes
 #: model_terms:ir.ui.view,arch_db:mass_mailing_themes.theme_newsletter_template
@@ -137,8 +139,8 @@ msgid ""
 "rgb(183, 191, 199);\">To unsubscribe, </font></span>"
 msgstr ""
 "<br/>\n"
-"                <span style=\"font-size: 12px;\"><font style=\"color: "
-"rgb(183, 191, 199);\">Chcete-li se odhlásit, </font></span>"
+"                <span style=\"font-size: 12px;\"><font style=\"color: rgb"
+"(183, 191, 199);\">Chcete-li se odhlásit, </font></span>"
 
 #. module: mass_mailing_themes
 #: model_terms:ir.ui.view,arch_db:mass_mailing_themes.theme_coupon_template
@@ -197,8 +199,7 @@ msgstr "<font style=\"background-color: rgb(231, 148, 57);\">CESTOVÁNÍ</font>"
 #. module: mass_mailing_themes
 #: model_terms:ir.ui.view,arch_db:mass_mailing_themes.theme_magazine_template
 msgid "<font style=\"background-color: rgb(231, 99, 99);\">LIFESTYLE</font>"
-msgstr ""
-"<font style=\"background-color: rgb(231, 99, 99);\">ŽIVOTNÍ STYL</font>"
+msgstr "<font style=\"background-color: rgb(231, 99, 99);\">ŽIVOTNÍ STYL</font>"
 
 #. module: mass_mailing_themes
 #: model_terms:ir.ui.view,arch_db:mass_mailing_themes.theme_magazine_template
@@ -448,8 +449,8 @@ msgid ""
 "<span style=\"font-size: 12px;\"><font style=\"color: rgb(183, 191, 199);\">."
 "</font></span>"
 msgstr ""
-"<span style=\"font-size: 12px;\"><font style=\"color: rgb(183, 191, 199);\">."
-"</font></span>"
+"<span style=\"font-size: 12px;\"><font style=\"color: rgb(183, 191, 199);\">"
+".</font></span>"
 
 #. module: mass_mailing_themes
 #: model_terms:ir.ui.view,arch_db:mass_mailing_themes.theme_newsletter_template
@@ -463,14 +464,14 @@ msgid ""
 "                <span style=\"font-size: 12px;\"><font style=\"color: "
 "rgb(183, 191, 199);\">You received this email from </font></span>"
 msgstr ""
-"<span style=\"font-size: 12px;\"><font style=\"color: rgb(183, 191, 199);"
-"\">8000 Marina Blvd, Suite 300</font></span>\n"
+"<span style=\"font-size: 12px;\"><font style=\"color: rgb(183, 191, 199);\">"
+"8000 Marina Blvd, Suite 300</font></span>\n"
 "               <br/>\n"
-"                <span style=\"font-size: 12px;\"> <font style=\"color: "
-"rgb(183, 191, 199);\"> Brisbane, Kalifornie 94005</font></span>\n"
+"                <span style=\"font-size: 12px;\"> <font style=\"color: rgb"
+"(183, 191, 199);\"> Brisbane, Kalifornie 94005</font></span>\n"
 "               <br/>\n"
-"                <span style=\"font-size: 12px;\"> <font style=\"color: "
-"rgb(183, 191, 199);\"> Tento e-mail jste obdrželi od </font></span>"
+"                <span style=\"font-size: 12px;\"> <font style=\"color: rgb"
+"(183, 191, 199);\"> Tento e-mail jste obdrželi od </font></span>"
 
 #. module: mass_mailing_themes
 #: model_terms:ir.ui.view,arch_db:mass_mailing_themes.theme_newsletter_template
@@ -478,8 +479,8 @@ msgid ""
 "<span style=\"font-size: 12px;\"><font style=\"color: rgb(183, 191, 199);"
 "\">click here</font></span>"
 msgstr ""
-"<span style=\"font-size: 12px;\"><font style=\"color: rgb(183, 191, 199);"
-"\">klikněte zde</font></span>"
+"<span style=\"font-size: 12px;\"><font style=\"color: rgb(183, 191, 199);\">"
+"klikněte zde</font></span>"
 
 #. module: mass_mailing_themes
 #: model_terms:ir.ui.view,arch_db:mass_mailing_themes.theme_newsletter_template
@@ -487,8 +488,8 @@ msgid ""
 "<span style=\"font-size: 12px;\"><font style=\"color: rgb(183, 191, 199);"
 "\">hello@musingsoftheweek.com</font></span>"
 msgstr ""
-"<span style=\"font-size: 12px;\"><font style=\"color: rgb(183, 191, 199);"
-"\">hello@musingsoftheweek.com</font></span>"
+"<span style=\"font-size: 12px;\"><font style=\"color: rgb(183, 191, 199);\">"
+"hello@musingsoftheweek.com</font></span>"
 
 #. module: mass_mailing_themes
 #: model_terms:ir.ui.view,arch_db:mass_mailing_themes.theme_terms_update_template
@@ -943,7 +944,7 @@ msgstr ""
 #. module: mass_mailing_themes
 #: model:ir.module.module,summary:base.module_mass_mailing_themes
 msgid "Design gorgeous mails"
-msgstr ""
+msgstr "Navrhnout nádherné maily"
 
 #. module: mass_mailing_themes
 #: model_terms:ir.ui.view,arch_db:mass_mailing_themes.theme_magazine_template
@@ -1049,8 +1050,8 @@ msgid ""
 "Find out more&amp;nbsp;<span class=\"oi\" data-icon=\"keyboard_arrow_right\"/"
 ">"
 msgstr ""
-"Zjistěte více&amp;nbsp;<span class=\"oi\" data-icon=\"keyboard_arrow_right\"/"
-">"
+"Zjistěte více&amp;nbsp;<span class=\"oi\" data-"
+"icon=\"keyboard_arrow_right\"/>"
 
 #. module: mass_mailing_themes
 #: model_terms:ir.ui.view,arch_db:mass_mailing_themes.theme_bignews_template
@@ -1344,7 +1345,7 @@ msgstr "Muž na skále pozorující hory v dálce"
 #. module: mass_mailing_themes
 #: model:ir.module.module,shortdesc:base.module_mass_mailing_themes
 msgid "Mass Mailing Themes"
-msgstr ""
+msgstr "Témata hromadné pošty"
 
 #. module: mass_mailing_themes
 #: model_terms:ir.ui.view,arch_db:mass_mailing_themes.theme_event_template

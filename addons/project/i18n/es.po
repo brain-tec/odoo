@@ -21,8 +21,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:38+0000\n"
-"PO-Revision-Date: 2026-11-24 10:33+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-10 20:33+0000\n"
 "Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/project/"
 "es/>\n"
@@ -104,19 +104,19 @@ msgstr "Tareas de %(partner_name)s"
 #. odoo-python
 #: code:addons/project/models/account_analytic_line.py:0
 msgid "%(sign)s%(hours)sh"
-msgstr ""
+msgstr "%(sign)s%(hours)s h"
 
 #. module: project
 #. odoo-python
 #: code:addons/project/models/account_analytic_line.py:0
 msgid "%(sign)s%(hours)sh %(minutes)sm"
-msgstr ""
+msgstr "%(sign)s%(hours)s h %(minutes)s min"
 
 #. module: project
 #. odoo-python
 #: code:addons/project/models/account_analytic_line.py:0
 msgid "%(sign)s%(minutes)sm"
-msgstr ""
+msgstr "%(sign)s%(minutes)s min"
 
 #. module: project
 #. odoo-python
@@ -542,6 +542,8 @@ msgid ""
 "<i class=\"d-none d-md-inline oi oi-fw me-2\" data-icon=\"label\" "
 "title=\"Tags\"/>"
 msgstr ""
+"<i class=\"d-none d-md-inline oi oi-fw me-2\" data-icon=\"label\" "
+"title=\"Etiquetas\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
@@ -549,6 +551,8 @@ msgid ""
 "<i class=\"d-none d-md-inline oi oi-fw oi-filled me-2\" data-icon=\"mail\" "
 "title=\"Email\"/>"
 msgstr ""
+"<i class=\"d-none d-md-inline oi oi-fw oi-filled me-2\" data-icon=\"mail\" "
+"title=\"Correo\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
@@ -556,6 +560,8 @@ msgid ""
 "<i class=\"d-none d-md-inline oi oi-fw oi-filled me-2\" data-icon=\"person\" "
 "title=\"Customer\" name=\"partner_id\"/>"
 msgstr ""
+"<i class=\"d-none d-md-inline oi oi-fw oi-filled me-2\" data-icon=\"person\" "
+"title=\"Cliente\" name=\"partner_id\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.edit_project
@@ -563,6 +569,8 @@ msgid ""
 "<i class=\"d-none d-md-inline oi oi-fw oi-filled me-2\" data-icon=\"phone\" "
 "title=\"Phone\"/>"
 msgstr ""
+"<i class=\"d-none d-md-inline oi oi-fw oi-filled me-2\" data-icon=\"phone\" "
+"title=\"Teléfono\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.project_sharing_project_task_view_form
@@ -589,6 +597,15 @@ msgid ""
 "icon=\"check\" invisible=\"next_milestone_status != 'off_track'\" "
 "title=\"Off Track\"/>"
 msgstr ""
+"<i class=\"oi o_button_icon\" data-icon=\"check\" "
+"invisible=\"next_milestone_status == False or next_milestone_status != "
+"'on_track'\" title=\"A tiempo\"/>\n"
+"                            <i class=\"oi o_button_icon text-success\" data-"
+"icon=\"check\" invisible=\"next_milestone_status != 'next_track'\" title=\"A "
+"tiempo\"/>\n"
+"                            <i class=\"oi o_button_icon text-danger\" data-"
+"icon=\"check\" invisible=\"next_milestone_status != 'off_track'\" "
+"title=\"Con retrasos\"/>"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_project_card
@@ -1244,8 +1261,7 @@ msgstr ""
 #: model_terms:ir.actions.act_window,help:project.action_project_time_by_stage_report
 msgid ""
 "Analyze the progress of your projects and the performance of your employees."
-msgstr ""
-"Analice el progreso de sus proyectos y el rendimiento de sus empleados."
+msgstr "Analice el progreso de sus proyectos y el rendimiento de sus empleados."
 
 #. module: project
 #: model:ir.model.fields.selection,name:project.selection__project_task__state__03_approved
@@ -3317,6 +3333,11 @@ msgid "Milestones"
 msgstr "Hitos"
 
 #. module: project
+#: model:ir.model.fields,field_description:project.field_project_project__milestone_progress
+msgid "Milestones Reached"
+msgstr ""
+
+#. module: project
 #. odoo-javascript
 #: code:addons/project/static/src/views/project_task_kanban/project_task_kanban_examples.js:0
 msgid "Mixing"
@@ -3491,6 +3512,11 @@ msgstr "Resumen de la siguiente actividad"
 #: model:ir.model.fields,field_description:project.field_project_update__activity_type_id
 msgid "Next Activity Type"
 msgstr "Tipo de la siguiente actividad"
+
+#. module: project
+#: model:ir.model.fields,field_description:project.field_project_project__next_milestone_id
+msgid "Next Milestone"
+msgstr ""
 
 #. module: project
 #: model:res.groups.privilege,placeholder:project.res_groups_privilege_project
@@ -3697,8 +3723,7 @@ msgstr "Una vez al mes"
 #. odoo-python
 #: code:addons/project/controllers/portal.py:0
 msgid "Only jpeg, png, bmp and tiff images are allowed as attachments."
-msgstr ""
-"Sólo se permiten imágenes jpeg, png, bmp y tiff como archivos adjuntos."
+msgstr "Sólo se permiten imágenes jpeg, png, bmp y tiff como archivos adjuntos."
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_task_burndown_chart_report__is_open
@@ -4794,8 +4819,8 @@ msgid ""
 "                    Standardize workflows and ensure consistency across "
 "projects."
 msgstr ""
-"Ahorra tiempo utilizando plantillas de proyecto con información predefinida."
-"<br>\n"
+"Ahorra tiempo utilizando plantillas de proyecto con información "
+"predefinida.<br>\n"
 "                    Estandariza los flujos de trabajo y garantiza la "
 "coherencia entre los proyectos."
 
@@ -5010,8 +5035,7 @@ msgstr "Mostrar tareas secundarias"
 #: model_terms:ir.ui.view,arch_db:project.view_project_project_filter
 #: model_terms:ir.ui.view,arch_db:project.view_task_search_form
 msgid "Show all records whose next activity date is past"
-msgstr ""
-"Mostrar todos los registros cuya próxima fecha de actividad haya pasado"
+msgstr "Mostrar todos los registros cuya próxima fecha de actividad haya pasado"
 
 #. module: project
 #. odoo-javascript
@@ -6262,8 +6286,8 @@ msgstr ""
 "        !! Asignar prioridad alta a la tarea\n"
 "        !!! Asignar prioridad urgente a la tarea\n"
 "\n"
-"        Asegúrate de utilizar el formato y el orden correcto, por ejemplo: "
-"¡Mejorar la pantalla de configuración 5 h #función #v16 @Mitchell!"
+"        Asegúrate de utilizar el formato y el orden correcto, por ejemplo: ¡"
+"Mejorar la pantalla de configuración 5 h #función #v16 @Mitchell!"
 
 #. module: project
 #: model:ir.model,name:project.model_res_users

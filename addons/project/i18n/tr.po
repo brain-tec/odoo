@@ -37,8 +37,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-06 17:38+0000\n"
-"PO-Revision-Date: 2026-11-09 15:25+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-06 21:44+0000\n"
 "Last-Translator: OpenAI <noreply-mt-openai@weblate.org>\n"
 "Language-Team: Turkish <https://translate.odoo.com/projects/odoo-20/project/"
 "tr/>\n"
@@ -47,7 +47,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_project__rating_count
@@ -1914,8 +1914,8 @@ msgstr "Kapak Resmi"
 msgid ""
 "Create <b>activities</b> to set yourself to-dos or to schedule meetings."
 msgstr ""
-"Kendinize yapılacaklar ayarlamak veya toplantılar planlamak için "
-"<b>etkinlikler</b> oluşturun."
+"Kendinize yapılacaklar ayarlamak veya toplantılar planlamak için <b>"
+"etkinlikler</b> oluşturun."
 
 #. module: project
 #: model:ir.model.fields,field_description:project.field_project_task_stage_report__create_date
@@ -3389,6 +3389,11 @@ msgid "Milestones"
 msgstr "Dönüm Noktaları"
 
 #. module: project
+#: model:ir.model.fields,field_description:project.field_project_project__milestone_progress
+msgid "Milestones Reached"
+msgstr ""
+
+#. module: project
 #. odoo-javascript
 #: code:addons/project/static/src/views/project_task_kanban/project_task_kanban_examples.js:0
 msgid "Mixing"
@@ -3563,6 +3568,11 @@ msgstr "Sonraki Aktivite Özeti"
 #: model:ir.model.fields,field_description:project.field_project_update__activity_type_id
 msgid "Next Activity Type"
 msgstr "Sonraki Aktivitie Türü"
+
+#. module: project
+#: model:ir.model.fields,field_description:project.field_project_project__next_milestone_id
+msgid "Next Milestone"
+msgstr ""
 
 #. module: project
 #: model:res.groups.privilege,placeholder:project.res_groups_privilege_project
@@ -6084,8 +6094,8 @@ msgid ""
 "To get things done, use activities and status on tasks.<br>\n"
 "                Chat in real time or by email to collaborate efficiently."
 msgstr ""
-"İşleri halletmek için görevler üzerindeki aktiviteleri ve durumu kullanın."
-"<br>\n"
+"İşleri halletmek için görevler üzerindeki aktiviteleri ve durumu "
+"kullanın.<br>\n"
 "Verimli bir şekilde işbirliği yapmak için chat veya e-posta ile sohbet edin."
 
 #. module: project
@@ -6519,8 +6529,7 @@ msgstr "Kapatmak İçin Çalışma Süresi"
 msgid ""
 "Would you like to unarchive all of the projects contained in these stages as "
 "well?"
-msgstr ""
-"Bu aşamalarda bulunan tüm projeleri de arşivden çıkarmak ister misiniz?"
+msgstr "Bu aşamalarda bulunan tüm projeleri de arşivden çıkarmak ister misiniz?"
 
 #. module: project
 #: model_terms:ir.ui.view,arch_db:project.view_project_task_type_unarchive_wizard

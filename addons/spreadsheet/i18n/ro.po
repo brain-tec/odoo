@@ -11,9 +11,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-30 17:40+0000\n"
-"PO-Revision-Date: 2026-11-21 21:12+0000\n"
-"Last-Translator: Iulian Tanasa <iulian.tanasa@qbsretail.ro>\n"
+"POT-Creation-Date: 2026-12-11 17:38+0000\n"
+"PO-Revision-Date: 2026-12-07 03:24+0000\n"
+"Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "spreadsheet/ro/>\n"
 "Language: ro\n"
@@ -70,7 +70,7 @@ msgstr "% din totalul rândului părinte"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "% of parent total"
-msgstr "% din totalul părinte"
+msgstr "% din totalul elementului părinte"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -256,13 +256,13 @@ msgstr "%s (pozițional)"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%s Columns left"
-msgstr "%s Coloane Stânga"
+msgstr "%s coloane la stânga"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%s Columns right"
-msgstr "%s Coloane dreapta"
+msgstr "%s coloane la dreapta"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -274,7 +274,7 @@ msgstr "%s Rânduri deasupra"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%s Rows below"
-msgstr "%s Rânduri dedesupt"
+msgstr "%s rânduri mai jos"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -296,7 +296,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "%s is not a valid day of month (it should be a number between 1 and 31)"
-msgstr "%s nu este o zi validă din lună (trebuie să fie un număr între 1 și 31)"
+msgstr ""
+"%s nu este o zi validă din lună (trebuie să fie un număr între 1 și 31)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -387,7 +388,7 @@ msgstr "+ Adaugă un interval denumit nou"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "+ Add another rule"
-msgstr "+ Adăugă altă regulă"
+msgstr "+ Adaugă altă regulă"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -563,7 +564,7 @@ msgstr "Un număr condiționat într-un interval."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A conditional sum across a range."
-msgstr "Un număr condiționat într-un interval."
+msgstr "O sumă condiționată într-un interval."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -642,7 +643,8 @@ msgstr "Un număr ridicat la o putere."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A number representing the day that a week starts on. Sunday = 1."
-msgstr "Un număr care reprezintă ziua în care începe o săptămână. Duminică = 1."
+msgstr ""
+"Un număr care reprezintă ziua în care începe o săptămână. Duminică = 1."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -679,8 +681,8 @@ msgid ""
 "A range containing the income or payments associated with the investment. "
 "The array should contain bot payments and incomes."
 msgstr ""
-"Un interval care conține veniturile sau plățile asociate investiției. Șirul "
-"de caractere trebuie să conțină atât plăți, cât și venituri."
+"Un interval care conține veniturile sau plățile asociate investiției. "
+"Matricea trebuie să conțină atât plăți, cât și venituri."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -695,23 +697,23 @@ msgid ""
 "A range or array constant containing the date serial numbers to consider "
 "holidays."
 msgstr ""
-"Un interval sau o constantă de tip șir care conține numerele seriale ale "
-"datelor considerare sărbători."
+"Un interval sau o constantă de tip matrice care conține numerele seriale ale "
+"datelor considerate sărbători."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A range or array constant containing the dates to consider as holidays."
 msgstr ""
-"Un interval sau o constantă de tip șir care conține datele considerate ca "
-"fiind sărbători."
+"Un interval sau o constantă de tip matrice care conține datele considerate "
+"sărbători."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A range or array constant containing the dates to consider holidays."
 msgstr ""
-"Un interval sau o constantă de tip șir care conține datele considerate "
+"Un interval sau o constantă de tip matrice care conține datele considerate "
 "sărbători."
 
 #. module: spreadsheet
@@ -730,8 +732,7 @@ msgstr "Un segment al unui șir de caractere."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A series of interest rates to compound against the principal."
-msgstr ""
-"O serie de rate ale dobânzii care se capitalizează împotriva principalului."
+msgstr "O serie de rate ale dobânzii aplicate capitalului inițial."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -750,7 +751,8 @@ msgstr "Un număr specificat, neschimbat."
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid ""
 "A string indicating the name of the sheet into which the address points."
-msgstr "Un șir de caractere care indică numele foii în care indică adresa."
+msgstr ""
+"Un șir de caractere care indică numele foii către care face trimitere adresa."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -766,7 +768,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "A substring from the end of a specified string."
-msgstr "O subcadere de la capătul unui șir specificat."
+msgstr "Un subșir extras de la sfârșitul șirului specificat."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -878,7 +880,7 @@ msgstr "Format contabil"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Accrued interest of security paying at maturity."
-msgstr "Dobânda acumulată pentru plata garanției la scadență."
+msgstr "Dobânda acumulată pentru titlul de valoare cu plată la scadență."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1008,7 +1010,7 @@ msgstr "Adăugați coloane noi pentru a evita suprascrierea celulelor"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Add range"
-msgstr "Adăugă interval"
+msgstr "Adaugă interval"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1105,7 +1107,7 @@ msgstr "Alfa trebuie să fie între 0 și 1."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Amount received at maturity for a security."
-msgstr "Suma primită la scadență pentru o garanție."
+msgstr "Sumă încasată la scadență pentru un titlu de valoare."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1282,19 +1284,21 @@ msgstr "Rata anuală nominală a dobânzii."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Annual yield of a discount security."
-msgstr "Randamentul anual al unei garanții cu discount."
+msgstr "Randamentul anual al unui titlu cu discont."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Annual yield of a security paying interest at maturity."
-msgstr "Randamentul anual al unei garanții care plătește dobândă la scadență."
+msgstr ""
+"Randamentul anual al unui titlu de valoare care plătește dobânda la scadență."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Annual yield of a security paying periodic interest."
-msgstr "Randamentul anual al unei garanții care plătește dobânzi periodice."
+msgstr ""
+"Randamentul anual al unui titlu de valoare care plătește dobânzi periodice."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1306,7 +1310,7 @@ msgstr "Anonim"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Any real value to calculate the hyperbolic cosecant of."
-msgstr "Orice valoare reală pentru a calcula cosecanta hiperbolică."
+msgstr "Orice valoare reală pentru calcularea cosecantei hiperbolice."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1343,8 +1347,8 @@ msgstr "Orice valoare reală pentru a calcula tangenta hiperbolică."
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Appends ranges horizontally and in sequence to return a larger array."
 msgstr ""
-"Concatenează intervalele orizontal și în secvență pentru a returna un șir "
-"mai mare."
+"Concatenează intervalele pe orizontală și în ordine pentru a obține o "
+"matrice mai mare."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1361,7 +1365,7 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Appends ranges vertically and in sequence to return a larger array."
 msgstr ""
-"Concatenează intervalele pe vertical și în secvență pentru a returna un șir "
+"Concatenează intervalele pe verticală și în ordine pentru a obține o matrice "
 "mai mare."
 
 #. module: spreadsheet
@@ -1378,7 +1382,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Appends strings to one another."
-msgstr "Aplică șiruri unul la altul."
+msgstr "Concatenează șirurile între ele."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1445,7 +1449,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Array"
-msgstr "Șir"
+msgstr "Matrice"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1457,7 +1461,8 @@ msgstr "Argumentele matrice pentru [[FUNCTION_NAME]] au dimensiuni diferite."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Array or range containing the dataset to consider."
-msgstr "Șir sau interval care conține setul de date de luat în considerare."
+msgstr ""
+"Matrice sau interval care conține setul de date de luat în considerare."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1898,8 +1903,8 @@ msgid ""
 "Calculates the price of a security paying interest at maturity, based on "
 "expected yield."
 msgstr ""
-"Calculează prețul unei garanții care plătește dobândă la scadență, pe baza "
-"randamentului preconizat."
+"Calculează prețul unui titlu de valoare care plătește dobânda la scadență, "
+"pe baza randamentului preconizat."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1916,7 +1921,7 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid ""
 "Calculates the sum of squares of the differences of values in two array."
-msgstr "Calculează suma pătratelor diferențelor valorilor din două șiruri."
+msgstr "Calculează suma pătratelor diferențelor valorilor din două matrici."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1924,7 +1929,7 @@ msgstr "Calculează suma pătratelor diferențelor valorilor din două șiruri."
 msgid ""
 "Calculates the sum of the difference of the squares of the values in two "
 "array."
-msgstr "Calculează suma diferențelor pătratelor valorilor din două șiruri."
+msgstr "Calculează suma diferențelor pătratelor valorilor din două matrici."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -1941,7 +1946,7 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid ""
 "Calculates the sum of the sum of the squares of the values in two array."
-msgstr "Calculează suma sumelor pătratelor valorilor din două șiruri."
+msgstr "Calculează suma sumelor pătratelor valorilor din două matrici."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2355,7 +2360,7 @@ msgstr "Golește"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Clear column %s"
-msgstr "Ștergeți coloana%s"
+msgstr "Șterge coloana %s"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2457,7 +2462,7 @@ msgstr "Restrângeți grupul de rânduri"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Color"
-msgstr "Color"
+msgstr "Culoare"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2604,7 +2609,7 @@ msgstr "Coloane de analizat"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Combines text from multiple strings and/or arrays."
-msgstr "Combină text din mai multe șiruri și / sau tablouri."
+msgstr "Combină text din mai multe șiruri și/sau matrici."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2743,7 +2748,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Concatenates elements of arrays with delimiter."
-msgstr "Concatenează elemente ale tablelor cu delimitator."
+msgstr "Concatenează elementele matricelor folosind separatorul."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -2923,7 +2928,7 @@ msgstr "Corelația dintre cei doi indicatori numerici pentru entități."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Cosecant of an angle provided in radians."
-msgstr "Coecant al unghiului prevăzut în radiani."
+msgstr "Cosecantă a unui unghi exprimat în radiani."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3018,13 +3023,13 @@ msgstr "Creează un hyperlink într-o celulă."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Creates a new array from the selected columns in the existing range."
-msgstr "Creează un nou șir din coloanele selectate în intervalul existent."
+msgstr "Creează o matrice nouă din coloanele selectate în intervalul existent."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Creates a new array from the selected rows in the existing range."
-msgstr "Creează un nou șir din rândurile selectate în intervalul existent."
+msgstr "Creează o matrice nouă din rândurile selectate în intervalul existent."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3236,7 +3241,7 @@ msgstr "Bară de date"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Data cleanup"
-msgstr "Curăţare date"
+msgstr "Curățare date"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3388,25 +3393,25 @@ msgstr "Data nu este între %s și %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Date is on or after"
-msgstr "Data este pe sau dupa"
+msgstr "Data este începând cu"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Date is on or after %s"
-msgstr "Data este pe sau după %s"
+msgstr "Data este începând cu %s"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Date is on or before"
-msgstr "Data este pe sau inainte"
+msgstr "Data este cel târziu la"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Date is on or before %s"
-msgstr "Data este pe sau înainte de %s"
+msgstr "Data este cel târziu la %s"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3605,7 +3610,7 @@ msgstr "Șterge intervalul definit"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Delete row %s"
-msgstr "Ștergere Rând%s"
+msgstr "Șterge rândul %s"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3708,7 +3713,7 @@ msgstr "Detectare automată"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Did not find value '%s' in [[FUNCTION_NAME]] evaluation."
-msgstr "Nu a fost găsită valoarea '%s' în [[FUNCTION_NAME]] evaluare."
+msgstr "Valoarea '%s' nu a fost găsită la evaluarea [[FUNCTION_NAME]]."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3756,7 +3761,7 @@ msgstr "Renunță la toate modificările"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Discount rate of a security based on price."
-msgstr "Rata de reducere a unei garanții în funcție de preț."
+msgstr "Rata de actualizare a unui titlu de valoare în funcție de preț."
 
 #. module: spreadsheet
 #: model:ir.model.fields,field_description:spreadsheet.field_ir_http__display_name
@@ -3826,7 +3831,7 @@ msgstr "Afișat ca procent din totalul general"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % of next \"%s\""
-msgstr "Afișat ca procent din următorul \"%s\""
+msgstr "Afișat ca procent din elementul următor „%s”"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3850,7 +3855,7 @@ msgstr "Afișat ca procent din totalul rândului părinte"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % of previous \"%s\""
-msgstr "Afișat ca procent din precedentul \"%s\""
+msgstr "Afișat ca procent din elementul precedent „%s”"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -3862,7 +3867,7 @@ msgstr "Afișat ca procent din totalul rândului"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Displayed as % running total based on \"%s\""
-msgstr "Afișat ca total cumulativ procentual pe baza \"%s\""
+msgstr "Afișat ca total cumulativ procentual pe baza „%s”"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -4370,8 +4375,8 @@ msgstr "Extinde/Restrânge"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Expands or pads an array to specified row and column dimensions."
 msgstr ""
-"Extinde sau fixează un șir la dimensiunile specificate ale rândului și "
-"coloanei."
+"Extinde o matrice sau o completează până la dimensiunile specificate pentru "
+"rânduri și coloane."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5693,13 +5698,13 @@ msgstr "Inserare %s coloane"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Insert %s columns left"
-msgstr "Inserare %s coloane stânga"
+msgstr "Inserează %s coloane la stânga"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Insert %s columns right"
-msgstr "Inserare %s coloane dreapta"
+msgstr "Inserează %s coloane la dreapta"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5717,7 +5722,7 @@ msgstr "Inserare %s rânduri deasupra"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Insert %s rows below"
-msgstr "Inserare %s rânduri dedesupt"
+msgstr "Inserează %s rânduri mai jos"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5777,7 +5782,7 @@ msgstr "Introduceți rând deasupra"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Insert row below"
-msgstr "Introduceți rând dedesupt"
+msgstr "Inserează un rând mai jos"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5828,7 +5833,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Invalid"
-msgstr "Invalid"
+msgstr "Nevalid"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -5979,7 +5984,7 @@ msgstr "Sinus hiperbolic invers al unui număr."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Inverse hyperbolic tangent of a number."
-msgstr "Tangenta hiperbolica inversa a unui numar."
+msgstr "Tangenta hiperbolică inversă a unui număr."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6220,7 +6225,7 @@ msgstr "Ultima zi a lunii în care cade o dată."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Last day of the quarter of the year a specific date falls in."
-msgstr "În ultima zi a trimestrului al anului se încadrează o anumită dată."
+msgstr "Ultima zi a trimestrului în care se încadrează o anumită dată."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6329,7 +6334,7 @@ msgstr "Link"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Link URL"
-msgstr "Link URL"
+msgstr "Adresă URL"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -6916,7 +6921,7 @@ msgstr "Mai multe formate"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "More than one match found in DGET evaluation."
-msgstr "S-a găsit mai mult de o potrivire in DGET evaluation."
+msgstr "S-a găsit mai mult de o potrivire la evaluarea funcției DGET."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7008,7 +7013,7 @@ msgstr "Negativ:"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Net present value given to non-periodic cash flows.."
-msgstr "Valoarea actualizată netă pentru fluxuri de numerar neperiodice.."
+msgstr "Valoarea actualizată netă pentru fluxuri de numerar neperiodice."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7072,15 +7077,11 @@ msgstr "Nu s-au găsit grupuri de capturare."
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid ""
 "No chart suggestions available for the selected data. Note that the order of "
-"selected\n"
-"        columns can impact chart suggestions."
+"selected columns can impact chart suggestions."
 msgstr ""
-"Nu există sugestii de grafice pentru datele selectate. Reține că ordinea "
-"coloanelor selectate\n"
-"        poate influența sugestiile de grafice."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7251,7 +7252,7 @@ msgstr "Număr"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Number formatting"
-msgstr "Number formatting"
+msgstr "Formatarea numerelor"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7625,7 +7626,8 @@ msgstr "Testul t pentru eșantioane pereche necesită cel puțin 2 perechi."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Paired t-test requires equal-length ranges."
-msgstr "Testul t pentru eșantioane pereche necesită intervale de lungime egală."
+msgstr ""
+"Testul t pentru eșantioane pereche necesită intervale de lungime egală."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -7957,7 +7959,7 @@ msgstr "Prețul unei obligațiuni de trezorerie SUA."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Price of a discount security."
-msgstr "Prețul unei garanții cu reducere."
+msgstr "Prețul unui titlu cu discont."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8223,7 +8225,7 @@ msgstr "Acces doar în citire"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Red"
-msgstr "Rosu"
+msgstr "Roșu"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -8877,7 +8879,7 @@ msgstr "Sâmbăta este singura zi de weekend"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Saturday/Sunday are weekends"
-msgstr "Sâmbăta/Duminica sunt zile de weekend"
+msgstr "Sâmbăta și duminica sunt zile de weekend"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9046,15 +9048,11 @@ msgstr "Selectează tot"
 
 #. module: spreadsheet
 #. odoo-javascript
-#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid ""
 "Select cells containing data to see chart suggestions. Note that the order "
-"of selected\n"
-"        columns can impact chart suggestions."
+"of selected columns can impact chart suggestions."
 msgstr ""
-"Selectează celule care conțin date pentru a vedea sugestii de grafice. "
-"Reține că ordinea coloanelor\n"
-"        selectate poate influența sugestiile de grafice."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9138,7 +9136,8 @@ msgstr "Comparație bazată pe formă între elemente etichetate."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Shape-based comparison when rows represent named entities."
-msgstr "Comparație bazată pe formă când rândurile reprezintă entități denumite."
+msgstr ""
+"Comparație bazată pe formă când rândurile reprezintă entități denumite."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9415,7 +9414,8 @@ msgstr "Comparație alăturată a două serii numerice."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Side-by-side per entity — works well for long labels."
-msgstr "Alăturat pentru fiecare entitate — funcționează bine cu etichete lungi."
+msgstr ""
+"Alăturat pentru fiecare entitate — funcționează bine cu etichete lungi."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9427,7 +9427,7 @@ msgstr "Începând cu %(from)s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Sine of an angle provided in radians."
-msgstr "Sinus al unui unghi prevăzut in radiani."
+msgstr "Sinusul unui unghi exprimat în radiani."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9894,7 +9894,7 @@ msgstr "Însumează un interval în funcție de mai multe criterii."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Sunburst"
-msgstr "Sunburst"
+msgstr "Diagramă radială"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -9976,7 +9976,7 @@ msgstr "Numărul de cozi trebuie să fie 1 sau 2."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Tangent of an angle provided in radians."
-msgstr "Tangetă a unui unghi prevăzut in radiani."
+msgstr "Tangenta unui unghi exprimat în radiani."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10122,13 +10122,14 @@ msgstr "Perioada de amortizare, din punct de vedere al numărului de perioade."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The amount invested (irrespective of face value of each security)."
-msgstr "Suma investită (indiferent de valoarea nominală a fiecărei garanții)."
+msgstr ""
+"Suma investită, indiferent de valoarea nominală a fiecărui titlu de valoare."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The amount invested in the security."
-msgstr "Suma investită în garanție."
+msgstr "Suma investită în titlul de valoare."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10170,7 +10171,7 @@ msgstr "Unghiul de conversie de la radiani la grade."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The angle to find the cosecant of, in radians."
-msgstr "Unghiul pentru a găsi cosecantul lui, în radiani."
+msgstr "Unghiul exprimat în radiani pentru care se calculează cosecanta."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10277,7 +10278,7 @@ msgstr "Matricea din care se preiau rânduri sau coloane."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The array of ranges containing the values to be counted."
-msgstr "Gama de intervale care conține valorile care urmează să fie numărate."
+msgstr "Matricea de intervale care conține valorile de numărat."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10809,7 +10810,7 @@ msgstr "Data la care s-a încheiat prima perioadă."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The date the security was initially issued."
-msgstr "Data emiterii inițiale a garanției."
+msgstr "Data emiterii inițiale a titlului de valoare."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -10913,13 +10914,13 @@ msgstr "Rata de actualizare a investiției pe o perioadă."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The discount rate of the security at time of purchase."
-msgstr "Rata de actualizare a garanției la momentul achiziției."
+msgstr "Rata de actualizare a titlului de valoare la momentul achiziției."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The discount rate of the security invested in."
-msgstr "Rata de actualizare a garanției în care s-a investit."
+msgstr "Rata de actualizare a titlului de valoare în care s-a investit."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11013,7 +11014,7 @@ msgstr "end_period (%s) trebuie să fie pozitiv sau nul."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The expected annual yield of the security."
-msgstr "Randamentul anual preconizat al garanției."
+msgstr "Randamentul anual preconizat al titlului de valoare."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11156,7 +11157,7 @@ msgstr "Primul șir de comparat."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The first value must be a number"
-msgstr "Valoarea trebuie sa fie un numar"
+msgstr "Prima valoare trebuie să fie un număr"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11294,8 +11295,8 @@ msgid ""
 "The function [[FUNCTION_NAME]] result must be greater than or equal "
 "01/01/1900."
 msgstr ""
-"Rezultatul funcției [[FUNCTION_NAME]] trebuie să fie mai mare sau egal cu 01/"
-"01/1900."
+"Rezultatul funcției [[FUNCTION_NAME]] trebuie să fie mai mare sau egal cu "
+"01/01/1900."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11555,7 +11556,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The maturity date of the security."
-msgstr "Data scadenței garanției."
+msgstr "Data scadenței titlului de valoare."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -11564,8 +11565,8 @@ msgid ""
 "The maturity or end date of the security, when it can be redeemed at face, "
 "or par value."
 msgstr ""
-"Scadența sau data de încheiere a garanției, când poate fi răscumpărată la "
-"valoarea nominală sau nominală."
+"Data scadenței titlului de valoare, când acesta poate fi răscumpărat la "
+"valoarea nominală."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12030,7 +12031,8 @@ msgstr ""
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid ""
 "The number of significant digits to the right of the decimal point to retain."
-msgstr "Numărul de cifre semnificative la dreapta punctului zecimal de reținut."
+msgstr ""
+"Numărul de cifre semnificative la dreapta punctului zecimal de reținut."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12261,7 +12263,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The period (%(period)s) must be less than or equal life (%(life)s)."
-msgstr "period (%(period)s) trebuie să fie mai mic sau egal cu life (%(life)s)."
+msgstr ""
+"period (%(period)s) trebuie să fie mai mic sau egal cu life (%(life)s)."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12364,13 +12367,13 @@ msgstr "Prețul (%s) trebuie să fie strict pozitiv."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The price at which the security is bought per 100 face value."
-msgstr "Prețul la care garanția este cumpărată la valoarea nominală de 100."
+msgstr "Prețul titlului de valoare pentru o valoare nominală de 100."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The price at which the security is bought."
-msgstr "Prețul la care este cumpărată garanția."
+msgstr "Prețul de cumpărare al titlului de valoare."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12495,7 +12498,8 @@ msgstr "Gama de celule din care se va determina minimul."
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid ""
 "The range of cells from which the number of unique values will be counted."
-msgstr "Intervalul de celule din care va fi contorizat numărul de valori unice."
+msgstr ""
+"Intervalul de celule din care va fi contorizat numărul de valori unice."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12507,25 +12511,25 @@ msgstr "Intervalul de celule din care sunt returnate valorile."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The range representing the array or matrix of dependent data."
-msgstr "Intervalul care reprezintă matricea sau matricea datelor dependente."
+msgstr "Intervalul care reprezintă tabloul sau matricea datelor dependente."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The range representing the array or matrix of independent data."
-msgstr "Intervalul care reprezintă matricea sau matricea datelor independente."
+msgstr "Intervalul care reprezintă tabloul sau matricea datelor independente."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The range representing the array or matrix of observed data."
-msgstr "Intervalul care reprezintă matricea sau matricea datelor observate."
+msgstr "Intervalul care reprezintă tabloul sau matricea datelor observate."
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The range representing the array or matrix of predicted data."
-msgstr "Intervalul care reprezintă matricea sau matricea datelor prezise."
+msgstr "Intervalul care reprezintă tabloul sau matricea datelor prezise."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12937,13 +12941,21 @@ msgstr "Al doilea șir de comparat."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The second value must be a number"
-msgstr "Valoarea trebuie sa fie un numar"
+msgstr "A doua valoare trebuie să fie un număr"
 
 #. module: spreadsheet
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The second value."
 msgstr "A doua valoare."
+
+#. module: spreadsheet
+#. odoo-javascript
+#: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
+msgid ""
+"The selected columns don't cover the same rows. Select the same rows in each "
+"column to see chart suggestions."
+msgstr ""
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -12982,8 +12994,8 @@ msgid ""
 "The settlement date of the security, the date after issuance when the "
 "security is delivered to the buyer."
 msgstr ""
-"Data decontării garanției, data de după emitere când garanția este livrată "
-"cumpărătorului."
+"Data decontării titlului de valoare, adică data de după emitere la care "
+"acesta este livrat cumpărătorului."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13115,7 +13127,7 @@ msgstr "Șirul din care va fi returnată porțiunea stângă."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The string from which the right portion will be returned."
-msgstr "Șirul din care va fi returnată porțiunea corectă."
+msgstr "Șirul din care va fi returnată partea din dreapta."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13556,7 +13568,7 @@ msgstr "Valoarea trebuie să fie o dată la sau după %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The value must be a date on or before %s"
-msgstr "Valoarea trebuie să fie o dată la sau înainte de %s"
+msgstr "Valoarea trebuie să fie o dată anterioară sau egală cu %s"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13568,7 +13580,7 @@ msgstr "Valoarea trebuie să fie o formulă"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The value must be a number"
-msgstr "Valoarea trebuie sa fie un numar"
+msgstr "Valoarea trebuie să fie un număr"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13622,7 +13634,7 @@ msgstr "Valoarea trebuie să fie un link valid"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The value must be a valid range"
-msgstr "Valoarea trebuie să fie un intreval valid"
+msgstr "Valoarea trebuie să fie un interval valid"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13850,7 +13862,8 @@ msgstr "Valoarea de returnat dacă valoarea în sine nu este o eroare."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The value to round down to the nearest integer multiple of factor."
-msgstr "Valoarea de rotunjit la cel mai apropiat multiplu întreg al factorului."
+msgstr ""
+"Valoarea de rotunjit la cel mai apropiat multiplu întreg al factorului."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -13890,7 +13903,8 @@ msgstr "Valoarea de rotunjit la următorul cel mai mare număr impar."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "The value to round up to the nearest integer multiple of factor."
-msgstr "Valoarea de rotunjit la cel mai apropiat multiplu întreg al factorului."
+msgstr ""
+"Valoarea de rotunjit la cel mai apropiat multiplu întreg al factorului."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14004,8 +14018,8 @@ msgstr "Intervalul valorilor axei verticale nu este valid"
 msgid ""
 "The weekend (%s) must be a string or a number in the range 1-7 or 11-17."
 msgstr ""
-"Weekendul (%s) trebuie să fie un șir sau un număr din intervalul 1-7 sau 11-"
-"17."
+"Weekendul (%s) trebuie să fie un șir sau un număr din intervalul 1-7 sau "
+"11-17."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14132,8 +14146,8 @@ msgid ""
 "This formula has over 1000 parts. It can't be processed properly, consider "
 "splitting it into multiple cells"
 msgstr ""
-"Această formulă are peste 1000 de părți. Nu poate fi procesată corect; ia în "
-"considerare împărțirea ei în mai multe celule"
+"Această formulă are peste 1.000 de componente și nu poate fi procesată "
+"corect. Împărțiți-o în mai multe celule"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14431,7 +14445,7 @@ msgstr "Spațiu alb decupat din %s celule."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Truncates a number."
-msgstr "Trunchează un număr."
+msgstr "Trunchiază un număr."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14588,7 +14602,7 @@ msgstr "Reafișați coloanele"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Unhide rows"
-msgstr "Reafişați rândurile"
+msgstr "Reafișați rândurile"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14684,7 +14698,7 @@ msgstr "Până la rândul curent"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.xml:0
 msgid "Update"
-msgstr "Actualizare"
+msgstr "Actualizează"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14781,7 +14795,8 @@ msgstr "Valoare dacă nu este o eroare #N/A, în caz contrar al doilea argument.
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value if it is not an error, otherwise 2nd argument."
-msgstr "Valorați dacă nu este o eroare, altfel al 2-lea argument."
+msgstr ""
+"Valoarea returnată dacă nu este o eroare; în caz contrar, al doilea argument."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -14829,9 +14844,7 @@ msgstr "Valoarea este egală cu %s"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Value is greater or equal to %s"
-msgstr ""
-"|||UNTRANSLATED_CONTENT_START|||Value is greater or equal to "
-"%s|||UNTRANSLATED_CONTENT_END|||"
+msgstr "Valoarea este mai mare sau egală cu %s"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15170,7 +15183,7 @@ msgid ""
 "We found data next to your selection. Since this data was not selected, it "
 "will not be sorted. Do you want to extend your selection?"
 msgstr ""
-"Am găsit date lângă selecția ta. Deoarece aceste date nu au fost selectate, "
+"Am găsit date lângă selecția dvs. Deoarece aceste date nu au fost selectate, "
 "nu vor fi sortate. Doriți să extindeți selecția?"
 
 #. module: spreadsheet
@@ -15266,8 +15279,8 @@ msgstr "Când valoarea este"
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "When weekend is a string (%s) it must be composed of \"0\" or \"1\"."
 msgstr ""
-"Când weekend-ul este un șir (%s), acesta trebuie să fie compus din „0” sau „1"
-"”."
+"Când weekend-ul este un șir (%s), acesta trebuie să fie compus din „0” sau "
+"„1”."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15554,7 +15567,7 @@ msgstr "An"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "Year specified by a given date."
-msgstr "Anul specificat de o dată dată."
+msgstr "Anul corespunzător unei date specificate."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15599,8 +15612,8 @@ msgid ""
 "You copied content from a different version of the application. Only text "
 "and image content will be pasted."
 msgstr ""
-"Ai copiat conținut dintr-o altă versiune a aplicației. Se va lipi doar "
-"conținutul text și imagine."
+"Ați copiat conținut dintr-o altă versiune a aplicației. Se vor lipi doar "
+"textul și imaginile."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15608,7 +15621,7 @@ msgstr ""
 msgid ""
 "You don't have the rights to export data. Please contact an Administrator."
 msgstr ""
-"Nu ai drepturile necesare pentru a exporta date. Contactează un "
+"Nu aveți drepturile necesare pentru a exporta date. Contactați un "
 "administrator."
 
 #. module: spreadsheet
@@ -15635,8 +15648,7 @@ msgstr "[[FUNCTION_NAME]] evaluează la un interval în afara limitelor."
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "[[FUNCTION_NAME]] evaluates to an out of range column value %s."
 msgstr ""
-"se [[FUNCTION_NAME]] evaluează la o valoare a coloanei în afara "
-"intervalului%s."
+"[[FUNCTION_NAME]] returnează o valoare de coloană în afara intervalului: %s."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15692,7 +15704,7 @@ msgstr "[[FUNCTION_NAME]] are dimensiuni de gamă nepotrivite."
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "[[FUNCTION_NAME]] has no valid input data."
-msgstr "nu [[FUNCTION_NAME]] nu are date de intrare valide."
+msgstr "[[FUNCTION_NAME]] nu are date de intrare valide."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15884,7 +15896,7 @@ msgstr "acum o luna"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "one week ago"
-msgstr "acum o saptamana"
+msgstr "acum o săptămână"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15932,7 +15944,7 @@ msgstr "ordinul 4 (cuartic)"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "order 5 (Quintic)"
-msgstr "ordinul 5 (cuantic)"
+msgstr "ordinul 5 (quintic)"
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -15956,7 +15968,7 @@ msgstr "returnează statistici suplimentare de regresie"
 #. odoo-javascript
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "return_range should have the same dimensions as lookup_range."
-msgstr "return_range ar trebui să aibă aceleași dimensiuni ca și lookup_range."
+msgstr "return_range ar trebui să aibă aceleași dimensiuni ca lookup_range."
 
 #. module: spreadsheet
 #. odoo-javascript
@@ -16062,6 +16074,24 @@ msgstr "x trebuie să fie nenegativ."
 #: code:addons/spreadsheet/static/src/o_spreadsheet/o_spreadsheet.js:0
 msgid "yesterday"
 msgstr "Ieri"
+
+#~ msgid ""
+#~ "No chart suggestions available for the selected data. Note that the order "
+#~ "of selected\n"
+#~ "        columns can impact chart suggestions."
+#~ msgstr ""
+#~ "Nu există sugestii de grafice pentru datele selectate. Reține că ordinea "
+#~ "coloanelor selectate\n"
+#~ "        poate influența sugestiile de grafice."
+
+#~ msgid ""
+#~ "Select cells containing data to see chart suggestions. Note that the "
+#~ "order of selected\n"
+#~ "        columns can impact chart suggestions."
+#~ msgstr ""
+#~ "Selectează celule care conțin date pentru a vedea sugestii de grafice. "
+#~ "Reține că ordinea coloanelor\n"
+#~ "        selectate poate influența sugestiile de grafice."
 
 #~ msgid "Currency not available for this company."
 #~ msgstr "Moneda nu este disponibilă pentru această companie."

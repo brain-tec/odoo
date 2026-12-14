@@ -24,9 +24,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 17:39+0000\n"
-"PO-Revision-Date: 2026-11-17 08:26+0000\n"
-"Last-Translator: Lukáš Matějovský <lukas.matejovsky.71@gmail.com>\n"
+"POT-Creation-Date: 2026-12-11 17:38+0000\n"
+"PO-Revision-Date: 2026-12-06 22:14+0000\n"
+"Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Czech <https://translate.odoo.com/projects/odoo-20/web/cs/>\n"
 "Language: cs\n"
 "MIME-Version: 1.0\n"
@@ -45,6 +45,11 @@ msgid ""
 "\n"
 "This module provides the core of the Odoo Web Client.\n"
 msgstr ""
+"\n"
+"Základní modul webu Odoo.\n"
+"========================\n"
+"\n"
+"Tento modul poskytuje jádro webového klienta Odoo.\n"
 
 #. module: web
 #. odoo-python
@@ -1006,7 +1011,7 @@ msgstr "Aktivujte režim vývojáře (s aktivy testů)"
 #. odoo-javascript
 #: code:addons/web/static/src/core/session/check_identity.xml:0
 msgid "Active"
-msgstr ""
+msgstr "Aktivní"
 
 #. module: web
 #. odoo-javascript
@@ -1186,7 +1191,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/web/static/src/core/debug/debug_menu_items.xml:0
 msgid "All users"
-msgstr ""
+msgstr "Všichni uživatelé"
 
 #. module: web
 #. odoo-javascript
@@ -1368,7 +1373,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/clickbot/clickbot_overlay.xml:0
 msgid "Apps"
-msgstr ""
+msgstr "Aplikace"
 
 #. module: web
 #. odoo-javascript
@@ -1398,7 +1403,7 @@ msgstr "Archivovat"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/offline_systray/offline_systray.js:0
 msgid "Archived"
-msgstr ""
+msgstr "Archivováno"
 
 #. module: web
 #. odoo-javascript
@@ -1849,7 +1854,7 @@ msgstr ""
 #: code:addons/web/static/src/views/calendar/quick_create/calendar_quick_create.xml:0
 #: code:addons/web/static/src/webclient/share_target/share_target_dialog.xml:0
 msgid "Cancel"
-msgstr ""
+msgstr "Zrušit"
 
 #. module: web
 #. odoo-javascript
@@ -3433,7 +3438,7 @@ msgstr "Počet vstupů"
 #. odoo-javascript
 #: code:addons/web/static/src/core/offline/offline_plugin.js:0
 msgid "Error"
-msgstr ""
+msgstr "Chyba"
 
 #. module: web
 #. odoo-javascript
@@ -3607,7 +3612,7 @@ msgstr "Selektor polí"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/properties/property_definition.xml:0
 msgid "Field Type"
-msgstr ""
+msgstr "Typ pole"
 
 #. module: web
 #. odoo-javascript
@@ -3773,13 +3778,13 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/web/static/src/core/session/check_identity.xml:0
 msgid "Forgot password?"
-msgstr ""
+msgstr "Zapomenuté heslo?"
 
 #. module: web
 #. odoo-javascript
 #: code:addons/web/static/src/views/view_dialogs/export_data_dialog.xml:0
 msgid "Format"
-msgstr ""
+msgstr "Formát"
 
 #. module: web
 #. odoo-javascript
@@ -4074,7 +4079,7 @@ msgstr "Hodina"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/float_time/float_time_field.js:0
 msgid "Hours"
-msgstr ""
+msgstr "Hodiny"
 
 #. module: web
 #. odoo-python
@@ -4723,7 +4728,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/web/static/src/views/view_dialogs/export_data_dialog.xml:0
 msgid "Languages"
-msgstr ""
+msgstr "Jazyky"
 
 #. module: web
 #. odoo-javascript
@@ -5134,7 +5139,7 @@ msgstr "Menu"
 #. odoo-javascript
 #: code:addons/web/static/src/webclient/clickbot/clickbot_overlay.xml:0
 msgid "Menus"
-msgstr ""
+msgstr "Položky menu"
 
 #. module: web
 #. odoo-javascript
@@ -5189,7 +5194,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/float_time/float_time_field.js:0
 msgid "Minutes"
-msgstr ""
+msgstr "Minut"
 
 #. module: web
 #. odoo-javascript
@@ -5465,7 +5470,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/web/static/src/views/calendar/quick_create/calendar_quick_create.xml:0
 msgid "Name:"
-msgstr ""
+msgstr "Název:"
 
 #. module: web
 #. odoo-python
@@ -6650,6 +6655,12 @@ msgid ""
 "    \n"
 "Think twice before you click that 'Delete' button!"
 msgstr ""
+"Chcete nechat záznam zmizet jako pára nad hrncem? Opravdu? Bude navždy "
+"pryč!\n"
+"\n"
+"    \n"
+"\n"
+"Než kliknete na tlačítko „Smazat“, dobře si to rozmyslete!"
 
 #. module: web
 #. odoo-javascript
@@ -7971,7 +7982,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/web/models/models.py:0
 msgid "The operation cannot be completed: %s"
-msgstr ""
+msgstr "Operaci nelze dokončit: %s"
 
 #. module: web
 #. odoo-javascript
@@ -8317,7 +8328,7 @@ msgstr "Věž"
 #. odoo-javascript
 #: code:addons/web/static/src/views/fields/translation/translation_components.js:0
 msgid "Translate"
-msgstr ""
+msgstr "přeložit"
 
 #. module: web
 #. odoo-javascript
@@ -8585,7 +8596,7 @@ msgstr ""
 #: code:addons/web/static/src/views/fields/properties/property_definition.js:0
 #: code:addons/web/static/src/views/list/list_confirmation_dialog.xml:0
 msgid "Update"
-msgstr ""
+msgstr "Aktualizace"
 
 #. module: web
 #. odoo-javascript
@@ -8844,7 +8855,7 @@ msgstr "Zobrazení"
 #. odoo-javascript
 #: code:addons/web/static/src/views/list/list_renderer.xml:0
 msgid "View Button"
-msgstr ""
+msgstr "Tlačítko „Zobrazení“"
 
 #. module: web
 #. odoo-javascript
@@ -8961,7 +8972,7 @@ msgstr "Cesta"
 #. module: web
 #: model:ir.module.module,shortdesc:base.module_web
 msgid "Web"
-msgstr ""
+msgstr "Web"
 
 #. module: web
 #: model:ir.model.fields,field_description:web.field_res_config_settings__web_app_name
@@ -10788,16 +10799,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/web/icons.py:0
 msgid ""
-"add|anniversary|baked|baked goods|bakery|birthday|cake|candle|candles|"
-"celebration|confection|delicious|dessert|edible|event|festive|food|frosting|"
-"happy birthday|holiday|new|occasion|party|pastries|pastry|patisserie|plus|"
-"slice|snack|social|special occasion|sugar|sweet|symbol|treat"
-msgstr ""
-
-#. module: web
-#. odoo-python
-#: code:addons/web/icons.py:0
-msgid ""
 "add|append|attach|attachment|binding|chain|choose|clip|communication|connect|"
 "correspondence|data|document|email|fastener|file|input|insert|link|mail|"
 "media|message|office|paper|paperclip|record|report|secure|select|send|share|"
@@ -10928,17 +10929,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/web/icons.py:0
 msgid ""
-"adjust|adjustments|area|aspect ratio|border|crop|crop landscape|dimensions|"
-"edit|edit tool|editing|frame|framing|horizontal|image|image editing|images|"
-"landscape|landscape mode|media|media editing|modify|orientation|outline|"
-"photo|photo editing|photos|picture|picture editing|rectangle|rectangular|"
-"reframe|resize|settings|shape|size|tool|visual|wide ratio|wide screen"
-msgstr ""
-
-#. module: web
-#. odoo-python
-#: code:addons/web/icons.py:0
-msgid ""
 "adjust|adjustments|area|boundary|clip|corners|crop|cropping|cut|edit|editing|"
 "editor|format|frame|graphic|image|images|media|modify|outline|photo|photos|"
 "picture|proportion|rectangle|reframe|resize|selection|settings|shape|size|"
@@ -10949,10 +10939,19 @@ msgstr ""
 #. odoo-python
 #: code:addons/web/icons.py:0
 msgid ""
+"adjust|adjustments|area|crop|edit|editing|frame|image|images|landscape|photo|"
+"photos|settings|size"
+msgstr ""
+
+#. module: web
+#. odoo-python
+#: code:addons/web/icons.py:0
+msgid ""
 "adjust|adjustments|audio|balance|bars|bass|configure|control|controls|custom|"
-"customize|edit|editing|equalizer|filter|filters|instant|levels|lines|mix|"
-"modify|music|options|preferences|setting|settings|setup|slider|sliders|sound|"
-"switches|three lines|tone|treble|tune|volume"
+"customize|edit|editing|equalizer|fader|faders|filter|filters|instant|level|"
+"levels|lever|levers|lines|mix|modify|music|options|preferences|setting|"
+"settings|setup|slider|sliders|sound|switches|three lines|tone|treble|tune|"
+"volume"
 msgstr ""
 
 #. module: web
@@ -11560,6 +11559,16 @@ msgstr ""
 #. odoo-python
 #: code:addons/web/icons.py:0
 msgid ""
+"air|air travel|aircraft|airplane|airplanes|airport|arrival|arrow|departure|"
+"direction|flight|flight mode|flights|fly|flying|flying mode|forward|icon|jet|"
+"mode|move|navigation|on|plane|planes|point|settings|signal|silhouette|sky|"
+"speed|symbol|transport|transportation|travel|trip|vehicle"
+msgstr ""
+
+#. module: web
+#. odoo-python
+#: code:addons/web/icons.py:0
+msgid ""
 "air|atmosphere|climate|cloud|cloudy|connection|environment|filled|forecast|"
 "graphic|icon|internet|meteorology|minimal|nature|network|outline|overcast|"
 "queue|rain|round|rounded|shape|simple|sky|snow|solid|symbol|temperature|ui|"
@@ -11570,12 +11579,10 @@ msgstr ""
 #. odoo-python
 #: code:addons/web/icons.py:0
 msgid ""
-"ai|air|air travel|aircraft|airplane|airplanes|airport|arrival|arrow|"
-"artificial intelligence|automation|clover|departure|direction|flight|flight "
-"mode|flights|fly|flying|flying mode|forward|genai|icon|intelligence|jet|"
-"magic|mode|move|navigation|on|plane|planes|point|settings|signal|silhouette|"
-"sky|spark|sparkle|speed|star|symbol|transport|transportation|travel|trip|"
-"vehicle"
+"ai|android|artificial intelligence|assistant|automation|bot|character|"
+"chatbot|companion|computing|digital|droid|future|futuristic|games|head|icon|"
+"innovation|intelligence|interaction|interface|machine learning|mechanical|"
+"playful|robot|round eyes|smart|smart toy|square|symbol|technology|toy|virtual"
 msgstr ""
 
 #. module: web
@@ -12472,6 +12479,16 @@ msgstr "trápící se"
 #: code:addons/web/static/src/core/emoji_picker/emoji_data.js:0
 msgid "anguished face"
 msgstr "trápící se obličej"
+
+#. module: web
+#. odoo-python
+#: code:addons/web/icons.py:0
+msgid ""
+"anniversary|baked|baked goods|bakery|birthday|cake|candle|candles|"
+"celebration|confection|delicious|dessert|edible|event|festive|food|frosting|"
+"happy birthday|holiday|occasion|party|pastries|pastry|patisserie|slice|snack|"
+"social|special occasion|sugar|sweet|treat"
+msgstr ""
 
 #. module: web
 #. odoo-python
@@ -18336,7 +18353,7 @@ msgstr "date"
 #. odoo-javascript
 #: code:addons/web/static/src/core/tree_editor/tree_editor_components.js:0
 msgid "day"
-msgstr ""
+msgstr "den"
 
 #. module: web
 #. odoo-javascript
@@ -24893,7 +24910,7 @@ msgstr "příšera"
 #. odoo-javascript
 #: code:addons/web/static/src/core/tree_editor/tree_editor_components.js:0
 msgid "month"
-msgstr ""
+msgstr "měsíc"
 
 #. module: web
 #. odoo-javascript
@@ -25777,7 +25794,7 @@ msgstr "óm"
 #. odoo-javascript
 #: code:addons/web/static/src/views/view_components/multi_currency_popover.xml:0
 msgid "on"
-msgstr ""
+msgstr "na"
 
 #. module: web
 #. odoo-javascript
@@ -32419,7 +32436,7 @@ msgstr "svatba"
 #. odoo-javascript
 #: code:addons/web/static/src/core/tree_editor/tree_editor_components.js:0
 msgid "week"
-msgstr ""
+msgstr "týden"
 
 #. module: web
 #. odoo-javascript
@@ -33415,7 +33432,7 @@ msgstr "jej"
 #. odoo-javascript
 #: code:addons/web/static/src/core/tree_editor/tree_editor_components.js:0
 msgid "year"
-msgstr ""
+msgstr "rok"
 
 #. module: web
 #. odoo-javascript

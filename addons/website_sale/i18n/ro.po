@@ -20,9 +20,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 17:38+0000\n"
-"PO-Revision-Date: 2026-11-21 09:31+0000\n"
-"Last-Translator: Dorin Hongu <dhongu@gmail.com>\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-06 21:07+0000\n"
+"Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Romanian <https://translate.odoo.com/projects/odoo-20/"
 "website_sale/ro/>\n"
 "Language: ro\n"
@@ -79,8 +79,8 @@ msgid ""
 "                 -"
 msgstr ""
 "&amp;copy;\n"
-"                <span class=\"o_footer_copyright_name align-"
-"baseline\">Numele companiei</span>\n"
+"                <span class=\"o_footer_copyright_name align-baseline\">"
+"Numele companiei</span>\n"
 "                 -"
 
 #. module: website_sale
@@ -942,8 +942,8 @@ msgid ""
 "data-icon=\"local_shipping\"/> Fast Shipping\n"
 "                                </span>"
 msgstr ""
-"<span class=\"s_badge badge text-bg-primary o_animable\" data-"
-"name=\"Badge\">\n"
+"<span class=\"s_badge badge text-bg-primary o_animable\" data-name=\"Badge\">"
+"\n"
 "                                    <i class=\"oi oi-fw o_not-animable\" "
 "data-icon=\"attach_money\"/> Prețuri mici\n"
 "                                </span>\n"
@@ -1045,8 +1045,8 @@ msgid ""
 "<span name=\"o_wsale_cta_wrapper_boxed_price_label\" class=\"text-"
 "muted\">Price</span>"
 msgstr ""
-"<span name=\"o_wsale_cta_wrapper_boxed_price_label\" class=\"text-"
-"muted\">Preț</span>"
+"<span name=\"o_wsale_cta_wrapper_boxed_price_label\" class=\"text-muted\">"
+"Preț</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.billing_address_list
@@ -1980,8 +1980,8 @@ msgid ""
 "A single feed cannot contain more than %(limit)s products. Please separate "
 "products with Categories."
 msgstr ""
-"A single feed cannot contain more than %(limit)s products. Please separate "
-"products with Categories."
+"Un singur flux nu poate conține mai mult de %(limit)s produse. Vă rugăm să "
+"separați produsele pe categorii."
 
 #. module: website_sale
 #: model:ir.model.constraint,message:website_sale.constraint_product_stock_notification_rel_product_stock_notificat_a3552ee5
@@ -2880,7 +2880,7 @@ msgstr "Candelabre"
 #: code:addons/website_sale/static/src/website_builder/website_sale_options.xml:0
 #: model:website.checkout.step,main_button_label:website_sale.checkout_step_delivery
 msgid "Checkout"
-msgstr "Finalizare comanda"
+msgstr "Finalizare comandă"
 
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_product_public_category__child_id
@@ -2938,7 +2938,7 @@ msgstr "Căutare clară pentru această categorie"
 #. module: website_sale
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__module_website_sale_collect
 msgid "Click & Collect"
-msgstr "Click & Collect"
+msgstr "Comandă și ridică"
 
 #. module: website_sale
 #. odoo-javascript
@@ -3345,7 +3345,7 @@ msgstr "Conturi client"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.template_footer_website_sale
 msgid "Customer Care"
-msgstr "Customer Care"
+msgstr "Serviciul de relații cu clienții"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.sale_report_view_search_website
@@ -3950,7 +3950,7 @@ msgstr "Instrumente educaționale"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Email"
-msgstr "Email"
+msgstr "E-mail"
 
 #. module: website_sale
 #. odoo-javascript
@@ -4123,7 +4123,7 @@ msgstr "Fix 33%"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Fixed 33% width"
-msgstr "Fix 33% lățime"
+msgstr "Lățime fixă de 33%"
 
 #. module: website_sale
 #. odoo-javascript
@@ -4135,7 +4135,7 @@ msgstr "Fix 50%"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/product_page_option.xml:0
 msgid "Fixed 50% width"
-msgstr "Fix 50% lățime"
+msgstr "Lățime fixă de 50%"
 
 #. module: website_sale
 #. odoo-javascript
@@ -4153,7 +4153,7 @@ msgstr "Mobil"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_list_page_option.xml:0
 msgid "Floating sticky Toolbar"
-msgstr "Bara de instrumente plutitoare lipicioasă"
+msgstr "Bară de instrumente flotantă, fixată la derulare"
 
 #. module: website_sale
 #. odoo-python
@@ -4657,7 +4657,7 @@ msgstr "Moștenește setările desktop"
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/products_design_panel.xml:0
 msgid "Inline"
-msgstr "In linie"
+msgstr "În linie"
 
 #. module: website_sale
 #. odoo-javascript
@@ -5871,7 +5871,7 @@ msgstr "Deschide pagina Magazin"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.brand_promotion
 msgid "Open Source eCommerce"
-msgstr "Open Source eCommerce"
+msgstr "Platformă de comerț electronic cu sursă deschisă"
 
 #. module: website_sale
 #: model:ir.model.fields.selection,name:website_sale.selection__res_config_settings__account_on_checkout__optional
@@ -6648,7 +6648,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:website_sale.field_product_product__publish_date
 #: model:ir.model.fields,field_description:website_sale.field_product_template__publish_date
 msgid "Publish Date"
-msgstr "Dată Publicare"
+msgstr "Data publicării"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.product_template_form_view
@@ -6668,7 +6668,7 @@ msgstr "Publicat"
 #: model:ir.model.fields,field_description:website_sale.field_product_template__published_date
 #: model:ir.model.fields,field_description:website_sale.field_website_checkout_step__published_date
 msgid "Published date"
-msgstr "Dată pubicare"
+msgstr "Data publicării"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6889,8 +6889,6 @@ msgid "Remove image"
 msgstr "Eliminați imaginea"
 
 #. module: website_sale
-#. odoo-javascript
-#: code:addons/website_sale/static/src/interactions/product_page.js:0
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_lines_quantity
 #: model_terms:ir.ui.view,arch_db:website_sale.product_quantity
 msgid "Remove one"
@@ -8061,12 +8059,6 @@ msgid "The minimum quantity to purchase for this product is %(min_qty)s."
 msgstr "Cantitatea minimă de cumpărare pentru acest produs este %(min_qty)s."
 
 #. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/product_template.py:0
-msgid "The minimum quantity to purchase this product is %(min_qty)s."
-msgstr "Cantitatea minimă de cumpărare a acestui produs este %(min_qty)s."
-
-#. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid ""
 "The mode selected here applies as invoicing policy of any new "
@@ -9045,13 +9037,13 @@ msgstr "YouTube"
 #: code:addons/website_sale/static/src/website_builder/website_sale_form_editor.edit.js:0
 #: model:ir.model.fields,field_description:website_sale.field_withdrawal_request__email
 msgid "Your Email"
-msgstr "Email dvs."
+msgstr "Adresa de e-mail"
 
 #. module: website_sale
 #. odoo-javascript
 #: code:addons/website_sale/static/src/website_builder/website_sale_form_editor.edit.js:0
 msgid "Your Name"
-msgstr "Nume dvs."
+msgstr "Nume"
 
 #. module: website_sale
 #. odoo-python
@@ -9180,7 +9172,7 @@ msgstr "ex. lampă,coș"
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 #: model_terms:ir.ui.view,arch_db:website_sale.view_delivery_carrier_form_website_delivery
 msgid "eCommerce"
-msgstr "eCommerce"
+msgstr "Comerț electronic"
 
 #. module: website_sale
 #: model:ir.actions.act_window,name:website_sale.product_public_category_action
@@ -9416,6 +9408,9 @@ msgstr "youremail@gmail.com"
 #: model:mail.template,subject:website_sale.email_template_back_in_stock
 msgid "{{ object.name or 'Product' }} is back in stock"
 msgstr "{{ object.name or 'Product' }} este din nou în stoc"
+
+#~ msgid "The minimum quantity to purchase this product is %(min_qty)s."
+#~ msgstr "Cantitatea minimă de cumpărare a acestui produs este %(min_qty)s."
 
 #~ msgid "Page"
 #~ msgstr "Pagină"

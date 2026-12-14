@@ -14,8 +14,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0beta\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-09 17:40+0000\n"
-"PO-Revision-Date: 2026-10-11 11:46+0000\n"
+"POT-Creation-Date: 2026-12-04 17:40+0000\n"
+"PO-Revision-Date: 2026-12-07 00:48+0000\n"
 "Last-Translator: 张飞虎 <feihu.zhang@live.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://translate.odoo.com/"
 "projects/odoo-20/resource/zh_Hans/>\n"
@@ -24,7 +24,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=1; plural=0;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_calendar__calendar_type
@@ -454,8 +454,7 @@ msgstr "ID"
 msgid ""
 "If empty, this is a generic time off for the company. If a resource is set, "
 "the time off is only for this resource"
-msgstr ""
-"如果为空，表示公司的一个通用假期，如果设置了一个资源，假期/休假只适用于该资源"
+msgstr "如果为空，表示公司的一个通用假期，如果设置了一个资源，假期/休假只适用于该资源"
 
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_resource__active
@@ -999,9 +998,9 @@ msgstr "工作起始"
 #. module: resource
 #: model:ir.model.fields,help:resource.field_resource_calendar__work_time_rate
 msgid ""
-"Work time rate versus full time working schedule, should be between 0 and "
-"100 %."
-msgstr "工作时间率与全职工作时间表的比率应在0到100％之间。"
+"Work time rate versus the full time working schedule: above 100 % when "
+"working more than the full time."
+msgstr ""
 
 #. module: resource
 #: model:ir.model.fields,field_description:resource.field_resource_calendar_attendance__hour_to
@@ -1064,6 +1063,11 @@ msgstr "如果没有日历，就无法计算时间间隔。"
 #: model_terms:ir.ui.view,arch_db:resource.resource_calendar_form
 msgid "from company"
 msgstr "来自公司"
+
+#~ msgid ""
+#~ "Work time rate versus full time working schedule, should be between 0 and "
+#~ "100 %."
+#~ msgstr "工作时间率与全职工作时间表的比率应在0到100％之间。"
 
 #~ msgid ""
 #~ "Define the working schedule of the resource. If not set, the resource "

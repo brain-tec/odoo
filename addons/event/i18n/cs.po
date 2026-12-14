@@ -21,17 +21,17 @@ msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-06 17:39+0000\n"
-"PO-Revision-Date: 2026-08-31 14:37+0000\n"
+"PO-Revision-Date: 2026-12-06 23:53+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Czech <https://translate.odoo.com/projects/odoo-s19-4/event/"
-"cs/>\n"
+"Language-Team: Czech <https://translate.odoo.com/projects/odoo-20/event/cs/>"
+"\n"
 "Language: cs\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=4; plural=(n == 1 && n % 1 == 0) ? 0 : (n >= 2 && n "
 "<= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: event
 #: model:ir.module.module,description:base.module_event
@@ -50,6 +50,18 @@ msgid ""
 "* Use emails to automatically confirm and send acknowledgments for any event "
 "registration\n"
 msgstr ""
+"\n"
+"Organizace a řízení akcí.\n"
+"======================================\n"
+"\n"
+"Modul události umožňuje efektivně organizovat události a všechny související "
+"úkoly: plánování, sledování registrace, docházky atd.\n"
+"\n"
+"Klíčové vlastnosti\n"
+"------------\n"
+"* Spravujte své události a registrace\n"
+"* Použijte e-maily k automatickému potvrzení a odeslání potvrzení o "
+"registraci jakékoli události\n"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_question__event_count
@@ -148,8 +160,8 @@ msgid ""
 "'Full Page Ticket - %s - %s' % ((object.event_id.name or "
 "'Event').replace('/',''), (object.name or '').replace('/',''))"
 msgstr ""
-"'Celostránkový tiket - %s - %s ' % ((object.event_id.name or "
-"'Event').replace('/',''), (object.name or '').replace('/',''))"
+"'Celostránkový tiket - %s - %s ' % ((object.event_id.name or 'Event').replace"
+"('/',''), (object.name or '').replace('/',''))"
 
 #. module: event
 #: model:ir.actions.report,print_report_name:event.action_report_event_event_full_page_ticket
@@ -324,8 +336,7 @@ msgstr ""
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_registration_view_kanban
 msgid "<i class=\"oi oi-filled\" data-icon=\"calendar_today\" title=\"Slot\"/>"
-msgstr ""
-"<i class=\"oi oi-filled\" data-icon=\"calendar_today\" title=\"Slot\"/>"
+msgstr "<i class=\"oi oi-filled\" data-icon=\"calendar_today\" title=\"Slot\"/>"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.portal_my_events
@@ -1820,7 +1831,7 @@ msgstr "Věk"
 #. odoo-python
 #: code:addons/event/controllers/portal.py:0
 msgid "All"
-msgstr ""
+msgstr "Vše"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_event_ticket_form_view
@@ -2222,7 +2233,7 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/event/static/src/client_action/event_registration_summary_dialog.xml:0
 msgid "Close"
-msgstr ""
+msgstr "Zavřít"
 
 #. module: event
 #: model:ir.model.fields,field_description:event.field_event_event_ticket__color
@@ -2832,8 +2843,8 @@ msgid ""
 "                \"Roadshow\", \"Online Webinar\", etc)."
 msgstr ""
 "Šablony událostí kombinují nastavení, které často používáte a jsou\n"
-"                obvykle na základě typů akcí, které pořádáte (např. "
-"„Workshop“,\n"
+"                obvykle na základě typů akcí, které pořádáte (např. „Workshop"
+"“,\n"
 "                \"Roadshow\", \"Online webinář\" atd.)."
 
 #. module: event
@@ -2914,7 +2925,7 @@ msgstr "Plánovače poštovních událostí"
 #. module: event
 #: model:ir.module.module,shortdesc:base.module_event
 msgid "Events Organization"
-msgstr ""
+msgstr "Organizace událostí"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_stage_view_form
@@ -3013,8 +3024,8 @@ msgid ""
 "href=\"mailto:events@odoo.com\">events@odoo.com</a>"
 msgstr ""
 "Pro další informace nás prosím kontaktujte na adrese <a "
-"class=\"o_translate_inline\" "
-"href=\"mailto:events@odoo.com\">events@odoo.com</a>"
+"class=\"o_translate_inline\" href=\"mailto:events@odoo.com\">"
+"events@odoo.com</a>"
 
 #. module: event
 #: model_terms:event.event,description:event.event_7
@@ -3024,8 +3035,8 @@ msgid ""
 "href=\"mailto:events@openwood.example.com\">events@penwood.example.com</a>."
 msgstr ""
 "Pro další informace nás prosím kontaktujte na adrese <a "
-"class=\"o_translate_inline\" "
-"href=\"mailto:events@openwood.example.com\">events@penwood.example.com</a>."
+"class=\"o_translate_inline\" href=\"mailto:events@openwood.example.com\">"
+"events@penwood.example.com</a>."
 
 #. module: event
 #: model_terms:event.event,description:event.event_0
@@ -3038,8 +3049,8 @@ msgid ""
 "href=\"mailto:events@yourcompany.com\">events@yourcompany.com</a>."
 msgstr ""
 "Pro další informace nás prosím kontaktujte na adrese <a "
-"class=\"o_translate_inline\" "
-"href=\"mailto:events@yourcompany.com\">events@yourcompany.com</a>."
+"class=\"o_translate_inline\" href=\"mailto:events@yourcompany.com\">"
+"events@yourcompany.com</a>."
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
@@ -3350,8 +3361,7 @@ msgstr "Výchozí nastavení pro nové události."
 msgid ""
 "Indicates the timezone in which the event dates/times will be displayed on "
 "the website."
-msgstr ""
-"Označuje časové pásmo, ve kterém se na webu zobrazí data/časy událostí."
+msgstr "Označuje časové pásmo, ve kterém se na webu zobrazí data/časy událostí."
 
 #. module: event
 #: model:ir.model.fields,help:event.field_event_mail__interval_type
@@ -3887,7 +3897,7 @@ msgstr "Systém pojmenování"
 #. odoo-python
 #: code:addons/event/controllers/portal.py:0
 msgid "None"
-msgstr ""
+msgstr "Žádné"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.event_question_view_search
@@ -4955,8 +4965,8 @@ msgid ""
 "There is an issue with dynamic placeholder. Actual error received is: %"
 "(error)s."
 msgstr ""
-"Došlo k problému s dynamickým zástupným symbolem. Skutečná chyba je: %"
-"(error)s."
+"Došlo k problému s dynamickým zástupným symbolem. Skutečná chyba je: %(error)"
+"s."
 
 #. module: event
 #: model:ir.model.constraint,message:event.constraint_event_registration_answer_value_check
@@ -5198,7 +5208,7 @@ msgstr "Tréning"
 #. module: event
 #: model:ir.module.module,summary:base.module_event
 msgid "Trainings, Conferences, Meetings, Exhibitions, Registrations"
-msgstr ""
+msgstr "Školení, konference, schůzky, výstavy, registrace"
 
 #. module: event
 #: model_terms:ir.ui.view,arch_db:event.view_event_registration_form

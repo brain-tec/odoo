@@ -19,9 +19,9 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-13 17:38+0000\n"
-"PO-Revision-Date: 2026-11-19 15:32+0000\n"
-"Last-Translator: \"Noemi Pla Garcia (nopl)\" <nopl@odoo.com>\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-06 21:05+0000\n"
+"Last-Translator: Anonymous <noreply@weblate.org>\n"
 "Language-Team: Spanish <https://translate.odoo.com/projects/odoo-20/"
 "website_sale/es/>\n"
 "Language: es\n"
@@ -49,8 +49,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
 msgid "%(product_name)s was not added to your cart because it is unavailable."
-msgstr ""
-"%(product_name)s no se ha añadido a la cesta porque no está disponible."
+msgstr "%(product_name)s no se ha añadido a la cesta porque no está disponible."
 
 #. module: website_sale
 #. odoo-python
@@ -77,8 +76,8 @@ msgid ""
 "                 -"
 msgstr ""
 "&amp;copy;\n"
-"                <span class=\"o_footer_copyright_name align-"
-"baseline\">Nombre de la empresa</span>\n"
+"                <span class=\"o_footer_copyright_name align-baseline\">"
+"Nombre de la empresa</span>\n"
 "                 -"
 
 #. module: website_sale
@@ -888,8 +887,8 @@ msgid ""
 "data-icon=\"local_shipping\"/> Fast Shipping\n"
 "                                </span>"
 msgstr ""
-"<span class=\"s_badge badge text-bg-primary o_animable\" data-"
-"name=\"Badge\">\n"
+"<span class=\"s_badge badge text-bg-primary o_animable\" data-name=\"Badge\">"
+"\n"
 "                                    <i class=\"oi oi-fw o_not-animable\" "
 "data-icon=\"attach_money\"/> Precios bajos\n"
 "                                </span>\n"
@@ -987,8 +986,8 @@ msgid ""
 "<span name=\"o_wsale_cta_wrapper_boxed_price_label\" class=\"text-"
 "muted\">Price</span>"
 msgstr ""
-"<span name=\"o_wsale_cta_wrapper_boxed_price_label\" class=\"text-"
-"muted\">Precio</span>"
+"<span name=\"o_wsale_cta_wrapper_boxed_price_label\" class=\"text-muted\">"
+"Precio</span>"
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.billing_address_list
@@ -2332,8 +2331,7 @@ msgstr "Aplicar filtros"
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Apply specific prices or currency per country, customer, products, etc."
-msgstr ""
-"Aplica precios o monedas específicas por país, cliente, productos, etc."
+msgstr "Aplica precios o monedas específicas por país, cliente, productos, etc."
 
 #. module: website_sale
 #. odoo-javascript
@@ -2419,8 +2417,7 @@ msgstr "Añadir automáticamente productos opcionales, accesorios y alternativos
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.res_config_settings_view_form
 msgid "Automatically add optional, accessory, and alternative products."
-msgstr ""
-"Añadir automáticamente productos opcionales, accesorios y alternativos."
+msgstr "Añadir automáticamente productos opcionales, accesorios y alternativos."
 
 #. module: website_sale
 #: model:ir.model.fields,help:website_sale.field_delivery_carrier__publish_on
@@ -3304,8 +3301,7 @@ msgstr "Personalizar plantillas de correo electrónico"
 #: model:ir.model.fields,field_description:website_sale.field_res_config_settings__rating_email_delay
 #: model:ir.model.fields,field_description:website_sale.field_website__rating_email_delay
 msgid "Days After Order to Send Rating Email"
-msgstr ""
-"Días después del pedido para enviar el correo electrónico de valoración"
+msgstr "Días después del pedido para enviar el correo electrónico de valoración"
 
 #. module: website_sale
 #. odoo-javascript
@@ -6655,8 +6651,6 @@ msgid "Remove image"
 msgstr ""
 
 #. module: website_sale
-#. odoo-javascript
-#: code:addons/website_sale/static/src/interactions/product_page.js:0
 #: model_terms:ir.ui.view,arch_db:website_sale.cart_lines_quantity
 #: model_terms:ir.ui.view,arch_db:website_sale.product_quantity
 msgid "Remove one"
@@ -7790,8 +7784,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/website_sale/controllers/cart.py:0
 msgid "The given product does not exist therefore it cannot be added to cart."
-msgstr ""
-"El producto dado no existe, por lo tanto no se puede añadir a la cesta."
+msgstr "El producto dado no existe, por lo tanto no se puede añadir a la cesta."
 
 #. module: website_sale
 #. odoo-python
@@ -7825,12 +7818,6 @@ msgstr ""
 #. odoo-python
 #: code:addons/website_sale/models/sale_order_line.py:0
 msgid "The minimum quantity to purchase for this product is %(min_qty)s."
-msgstr ""
-
-#. module: website_sale
-#. odoo-python
-#: code:addons/website_sale/models/product_template.py:0
-msgid "The minimum quantity to purchase this product is %(min_qty)s."
 msgstr ""
 
 #. module: website_sale
@@ -8077,10 +8064,10 @@ msgid ""
 "ones                            in list view and click on 'Portal Access "
 "Management' option in the                            dropdown menu *Action*."
 msgstr ""
-"Para enviar invitaciones en modo B2B, abre un contacto o selecciona "
-"varios                              en la lista de vista y haz clic en la "
-"opción «Gestión de acceso al portal» del                            menú "
-"desplegable *Acción*."
+"Para enviar invitaciones en modo B2B, abre un contacto o selecciona varios"
+"                              en la lista de vista y haz clic en la opción «"
+"Gestión de acceso al portal» del                            menú desplegable "
+"*Acción*."
 
 #. module: website_sale
 #. odoo-python
@@ -8213,8 +8200,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/website_sale/models/sale_order.py:0
 msgid "Unfortunately, there is no longer enough stock to fulfill your order."
-msgstr ""
-"Lo sentimos, ya no hay existencias suficientes para tramitar tu pedido."
+msgstr "Lo sentimos, ya no hay existencias suficientes para tramitar tu pedido."
 
 #. module: website_sale
 #: model_terms:ir.ui.view,arch_db:website_sale.view_sales_order_filter_ecommerce

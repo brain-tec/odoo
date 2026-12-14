@@ -25,10 +25,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 18:23+0000\n"
-"PO-Revision-Date: 2026-08-31 15:58+0000\n"
+"POT-Creation-Date: 2026-12-04 17:39+0000\n"
+"PO-Revision-Date: 2026-12-06 23:05+0000\n"
 "Last-Translator: Anonymous <noreply@weblate.org>\n"
-"Language-Team: Slovenian <https://translate.odoo.com/projects/odoo-s19-4/"
+"Language-Team: Slovenian <https://translate.odoo.com/projects/odoo-20/"
 "account/sl/>\n"
 "Language: sl\n"
 "MIME-Version: 1.0\n"
@@ -36,7 +36,7 @@ msgstr ""
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=4; plural=n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || "
 "n%100==4 ? 2 : 3;\n"
-"X-Generator: Weblate 2026.8.1\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__type
@@ -919,8 +919,8 @@ msgid ""
 "<span class=\"o_form_label oe_inline\" invisible=\"amount_type == "
 "'fixed'\">%</span>"
 msgstr ""
-"<span class=\"o_form_label oe_inline\" invisible=\"amount_type == "
-"'fixed'\">%</span>"
+"<span class=\"o_form_label oe_inline\" invisible=\"amount_type == 'fixed'\">"
+"%</span>"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
@@ -1235,11 +1235,6 @@ msgstr "<span>Številka računa</span>"
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
 msgid "<span>New</span>"
 msgstr "<span>Nov</span>"
-
-#. module: account
-#: model_terms:ir.ui.view,arch_db:account.setup_financial_year_opening_form
-msgid "<span>Not Subject to VAT</span>"
-msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.account_journal_dashboard_kanban_view
@@ -1836,8 +1831,8 @@ msgid ""
 "A bank account with Account Number %(number)s already exists for Partner %"
 "(partner)s, but is archived. Please unarchive it instead."
 msgstr ""
-"Bančni račun s številko računa %(number)s že obstaja za partnerja %"
-"(partner)s, vendar je arhivirano. Prosimo, da ga raje razarhivirate."
+"Bančni račun s številko računa %(number)s že obstaja za partnerja %(partner)"
+"s, vendar je arhivirano. Prosimo, da ga raje razarhivirate."
 
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.action_bank_statement_tree
@@ -1945,8 +1940,7 @@ msgstr ""
 msgid ""
 "A payment with an outstanding account cannot be confirmed without having a "
 "journal entry."
-msgstr ""
-"Plačila z neporavnanim računom ni mogoče potrditi brez vpisa v dnevnik."
+msgstr "Plačila z neporavnanim računom ni mogoče potrditi brez vpisa v dnevnik."
 
 #. module: account
 #: model:ir.model.constraint,message:account.constraint_account_report_line_code_uniq
@@ -3906,9 +3900,8 @@ msgstr ""
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_move_form
-#, fuzzy
 msgid "Auto-Complete"
-msgstr "Samodejno dokončaj"
+msgstr "Samodejno dopolnjevanje"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_bank_statement_line__invoice_vendor_bill_id
@@ -4933,7 +4926,7 @@ msgstr "Preklican predračun"
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
 msgid "Cannot create a purchase document in a non purchase journal"
-msgstr "Nakupnega dokumenta ni mogoče ustvariti v dnevniku, ki ni nakupni."
+msgstr "Nabavnega dokumenta ni mogoče ustvariti v nenabavnem dnevniku"
 
 #. module: account
 #. odoo-python
@@ -5307,7 +5300,7 @@ msgid ""
 "credit notes made from this journal"
 msgstr ""
 "Označite to polje, če ne želite deliti istega zaporedja za račune in "
-"dobropise, izdelane iz tega dnevnika."
+"dobropise, izdelane iz tega dnevnika"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_journal__payment_sequence
@@ -5316,7 +5309,7 @@ msgid ""
 "bank transactions posted on this journal"
 msgstr ""
 "Označite to polje, če ne želite deliti istega zaporedja za plačila in bančne "
-"transakcije, knjižene v tem dnevniku."
+"transakcije, knjižene v tem dnevniku"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -5823,7 +5816,7 @@ msgstr "Prispevki"
 #. odoo-javascript
 #: code:addons/account/static/src/js/tours/account.js:0
 msgid "Continue with the default document layout."
-msgstr ""
+msgstr "Nadaljuj s privzeto postavitvijo dokumenta."
 
 #. module: account
 #: model:ir.ui.menu,name:account.account_audit_control_menu
@@ -7846,7 +7839,7 @@ msgstr "Domače"
 #. module: account
 #: model:ir.model.fields,field_description:account.field_res_company__domestic_fiscal_position_id
 msgid "Domestic Fiscal Position"
-msgstr ""
+msgstr "Domače davčno območje"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -8091,6 +8084,12 @@ msgstr "Oblika EDI"
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
 msgid "EU Intra-community Distance Selling"
 msgstr "Prodaja na daljavo znotraj skupnosti EU"
+
+#. module: account
+#. odoo-python
+#: code:addons/account/models/res_config_settings.py:0
+msgid "EU OSS tax mapping has been successfully activated and updated."
+msgstr ""
 
 #. module: account
 #: model:account.incoterms,name:account.incoterm_EXW
@@ -10030,7 +10029,7 @@ msgid ""
 "analytic account as the invoice line (if any)"
 msgstr ""
 "Če je nastavljeno, bo znesek, izračunan s tem davkom, dodeljen istemu "
-"analitičnemu računu kot vrstica računa (če obstaja)."
+"analitičnemu računu kot vrstica računa (če obstaja)"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_journal_form
@@ -10455,7 +10454,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/models/account_bank_statement.py:0
 msgid "Initial balance (%s) does not match previous statement"
-msgstr ""
+msgstr "začetni saldo (%s) se ne ujema s prejšnjim izpiskom"
 
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.res_config_settings_view_form
@@ -11234,7 +11233,7 @@ msgstr "Je dokončano"
 #: model:ir.model.fields,field_description:account.field_account_fiscal_position__is_domestic
 #: model:ir.model.fields,field_description:account.field_account_tax__is_domestic
 msgid "Is Domestic"
-msgstr ""
+msgstr "Je domače"
 
 #. module: account
 #: model:ir.model.fields,field_description:account.field_account_move_send_wizard__is_mail_template_editor
@@ -13304,7 +13303,7 @@ msgstr "Beležke"
 #. module: account
 #: model_terms:ir.ui.view,arch_db:account.view_account_reconcile_model_form
 msgid "Nothing to do"
-msgstr ""
+msgstr "Nič za storiti"
 
 #. module: account
 #: model:mail.template,description:account.mail_template_einvoice_notification
@@ -13405,7 +13404,7 @@ msgstr "Število sporočil, ki zahtevajo ukrepanje"
 #: model:ir.model.fields,help:account.field_res_company__message_has_error_counter
 #: model:ir.model.fields,help:account.field_res_partner_bank__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr "Število sporočil, ki niso bila pravilno dostavljena."
+msgstr "Število sporočil, ki niso bila pravilno dostavljena"
 
 #. module: account
 #: model:ir.model.fields.selection,name:account.selection__account_journal__invoice_reference_model__number
@@ -13439,6 +13438,8 @@ msgid ""
 "Odoo allows you to reconcile a transaction directly with\n"
 "                the related sale or purchase invoices."
 msgstr ""
+"Odoo dovoli usklajevanje transakcij neposredno s\n"
+"                sorodnimi nabavnimi ali prodajnimi računi."
 
 #. module: account
 #: model_terms:ir.actions.act_window,help:account.res_partner_action_customer
@@ -13550,8 +13551,8 @@ msgid ""
 "Once installed, set 'Bank Feeds' to 'File Import' in bank account "
 "settings.This adds a button to import from the Accounting dashboard."
 msgstr ""
-"Ko je nameščen, v nastavitvah bančnega računa nastavite »Bančne vire« na "
-"»Uvoz datotek«. S tem se doda gumb za uvoz iz nadzorne plošče za "
+"Ko je nameščen, v nastavitvah bančnega računa nastavite »Bančne vire« na »"
+"Uvoz datotek«. S tem se doda gumb za uvoz iz nadzorne plošče za "
 "računovodstvo."
 
 #. module: account
@@ -13753,8 +13754,7 @@ msgstr "Neobvezno"
 #. module: account
 #: model:ir.model.fields,help:account.field_account_account__tag_ids
 msgid "Optional tags you may want to assign for custom reporting"
-msgstr ""
-"Izbirne oznake, ki jih boste morda želeli dodeliti za poročanje po meri"
+msgstr "Izbirne oznake, ki jih boste morda želeli dodeliti za poročanje po meri"
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_move_send_wizard__lang
@@ -15759,8 +15759,8 @@ msgid ""
 "Reload accounting data (taxes, accounts, ...) if you notice inconsistencies. "
 "This action is irreversible."
 msgstr ""
-"Če opazite neskladja, ponovno naložite računovodske podatke (davke, "
-"račune ...). Tega dejanja ni mogoče preklicati."
+"Če opazite neskladja, ponovno naložite računovodske podatke (davke, račune "
+"...). Tega dejanja ni mogoče preklicati."
 
 #. module: account
 #: model:ir.model,name:account.model_account_resequence_wizard
@@ -17005,15 +17005,15 @@ msgstr ""
 #: model:ir.model.fields,help:account.field_account_journal__active
 msgid "Set active to false to hide the Journal without removing it."
 msgstr ""
-"Če želite skriti dnevnik, ne da bi ga odstranili, nastavite »active« na "
-"»false«."
+"Če želite skriti dnevnik, ne da bi ga odstranili, nastavite »active« na »"
+"false«."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_tax__active
 msgid "Set active to false to hide the tax without removing it."
 msgstr ""
-"Če želite skriti dnevnik, ne da bi ga odstranili, nastavite »aktiven« na "
-"»lažno«."
+"Če želite skriti dnevnik, ne da bi ga odstranili, nastavite »aktiven« na »"
+"lažno«."
 
 #. module: account
 #: model:onboarding.onboarding.step,button_text:account.onboarding_onboarding_step_sales_tax
@@ -18235,8 +18235,8 @@ msgid ""
 "related fields)."
 msgstr ""
 "Tehnično polje, ki vsebuje države, za katere to podjetje uporablja davčne "
-"funkcije (torej tiste, za katere morajo moduli l10n prikazovati davčna "
-"polja)."
+"funkcije (torej tiste, za katere morajo moduli l10n prikazovati davčna polja)"
+"."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_lock_exception__company_lock_date
@@ -18289,8 +18289,8 @@ msgstr ""
 "predpona1, leto, predpona2, mesec, predpona3, zaporedje, pripona.\n"
 "Skupine predpon* so ločila med letom, mesecem in dejansko naraščajočo "
 "zaporedno številko (zaporedje).\n"
-"e.g: ^(?P<prefix1>.*?)(?P<year>\\d{4})(?P<prefix2>\\D*?)(?P<month>\\d{2})(?"
-"P<prefix3>\\D+?)(?P<seq>\\d+)(?P<suffix>\\D*?)$"
+"e.g: ^(?P<prefix1>.*?)(?P<year>\\d{4})(?P<prefix2>\\D*?)(?P<month>\\d{2})"
+"(?P<prefix3>\\D+?)(?P<seq>\\d+)(?P<suffix>\\D*?)$"
 
 #. module: account
 #: model:account.account,description:account.22_account_account_us_technology
@@ -18460,6 +18460,8 @@ msgid ""
 "You probably don't want to explain to your auditor that you invoiced an "
 "invisible man :)"
 msgstr ""
+"Polje 'Stranka' je obvezno za validiranje tega računa.\n"
+"Verjetno ne želite razlagati revizorju, da ste zaračunali nevidnežu :)"
 
 #. module: account
 #. odoo-python
@@ -18474,7 +18476,6 @@ msgstr ""
 #. module: account
 #. odoo-python
 #: code:addons/account/models/account_move.py:0
-#, fuzzy
 msgid "The Bill/Refund date is required to validate this document."
 msgstr "Za validiranje tega dokumenta je potreben datum računa/vračila."
 
@@ -18749,6 +18750,9 @@ msgid ""
 "trusted. Go to the Bank Settings, double-check that it is yours or correct "
 "the number, and click on Trust Bank Account to trust it."
 msgstr ""
+"Bančni račun podjetja (%(account_number)s) povezanega s tem računom ni "
+"zaupanja vreden. Pojdite v bančne nastavitve, dvokliknite, da je to vaš "
+"račun ali pa popravite številko in kliknite na Zaupaj bančnemu računu."
 
 #. module: account
 #: model:ir.model.fields,help:account.field_account_tax_repartition_line__company_id
@@ -20450,7 +20454,7 @@ msgstr "Pravilno"
 #: model:ir.model.fields,field_description:account.field_account_setup_bank_manual_config__allow_out_payment
 #: model:ir.model.fields,field_description:account.field_res_partner_bank__allow_out_payment
 msgid "Trust Bank Account"
-msgstr ""
+msgstr "Zaupaj bančnemu računu"
 
 #. module: account
 #. odoo-javascript
@@ -21640,8 +21644,7 @@ msgstr ""
 #. odoo-python
 #: code:addons/account/wizard/account_payment_register.py:0
 msgid "You can't create payments for entries belonging to different companies."
-msgstr ""
-"Za vnose, ki pripadajo različnim podjetjem, ni mogoče ustvariti plačil."
+msgstr "Za vnose, ki pripadajo različnim podjetjem, ni mogoče ustvariti plačil."
 
 #. module: account
 #. odoo-python
@@ -22004,8 +22007,7 @@ msgstr ""
 #: code:addons/account/models/account_account.py:0
 msgid ""
 "You cannot perform this action on an account that contains journal items."
-msgstr ""
-"Tega dejanja ni mogoče izvesti na računu, ki vsebuje postavke dnevnika."
+msgstr "Tega dejanja ni mogoče izvesti na računu, ki vsebuje postavke dnevnika."
 
 #. module: account
 #. odoo-python
@@ -22102,8 +22104,8 @@ msgstr ""
 msgid ""
 "You cannot revoke Lock Date Exceptions. Ask someone with the 'Adviser' role."
 msgstr ""
-"Izjem datuma zaklepanja ni mogoče preklicati. Vprašajte nekoga z vlogo "
-"»Svetovalec«."
+"Izjem datuma zaklepanja ni mogoče preklicati. Vprašajte nekoga z vlogo »"
+"Svetovalec«."
 
 #. module: account
 #. odoo-python
