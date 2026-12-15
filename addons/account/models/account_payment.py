@@ -14,6 +14,7 @@ class AccountPayment(models.Model):
 
     # == Business fields ==
     name = fields.Char(string="Number", compute='_compute_name', store=True)
+    has_name = fields.Boolean(compute='_compute_has_name')
     date = fields.Date(default=fields.Date.context_today, required=True, tracking=True)
     move_id = fields.Many2one(
         comodel_name='account.move',
@@ -455,6 +456,11 @@ class AccountPayment(models.Model):
                     )
                 )
 
+    @api.depends('name')
+    def _compute_has_name(self):
+        for payment in self:
+            payment.has_name = payment.name and payment.name != '/'
+
     @api.depends('partner_id')
     def _compute_commercial_partner_id(self):
         for payment in self:
@@ -510,7 +516,7 @@ class AccountPayment(models.Model):
             ):
                 payment.state = 'reconciled'
                 paid_payments_to_recompute |= payment
-        self.env.add_to_compute(self._fields['is_matched'], paid_payments_to_recompute)
+        paid_payments_to_recompute.mark_to_compute(['is_matched'])
 
     @api.depends('move_id.line_ids.amount_residual', 'move_id.line_ids.amount_residual_currency', 'move_id.line_ids.account_id', 'state')
     def _compute_reconciliation_status(self):
@@ -1031,7 +1037,7 @@ class AccountPayment(models.Model):
 
         linked_invoices = self.reconciled_invoice_ids
         res = super().unlink()
-        self.env.add_to_compute(linked_invoices._fields['payment_state'], linked_invoices)
+        linked_invoices.mark_to_compute(['payment_state'])
         return res
 
     @api.depends('move_id.name')

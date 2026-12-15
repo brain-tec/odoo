@@ -1128,6 +1128,7 @@ SERVICES_MAPPING = {
     "discuss.upgrade": ['DiscussUpgradePlugin', '@mail/core/common/upgrade/upgrade_plugin'],
     "documents_client_thumbnail": ['DocumentsClientThumbnailPlugin', '@documents/views/helper/documents_client_thumbnail_plugin'],
     "effect": ['EffectPlugin', '@web/core/effects/effect_plugin'],
+    "field_service_geolocation": ['FieldServiceGeolocationPlugin', '@planning_field_service/services/field_service_geolocation_plugin'],
     "frequent_emoji": ['FrequentEmojiPlugin', '@web/core/emoji_picker/frequent_emoji_plugin'],
     "fileViewer": ['FileViewerPlugin', '@web/core/file_viewer/file_viewer_plugin'],
     "home_menu": ['HomeMenuPlugin', '@web_enterprise/webclient/home_menu/home_menu_plugin'],
@@ -1148,9 +1149,11 @@ SERVICES_MAPPING = {
     "orm": ['ORM', '@web/core/orm_plugin'],
     "overlay": ['OverlayPlugin', '@web/core/overlay/overlay_plugin'],
     "partner_autocomplete.companyAutocomplete": ['CompanyAutocompletePlugin', '@partner_autocomplete/js/company_autocomplete_plugin'],
+    "peppol_auth_service": ['PeppolAuthPlugin', '@account_peppol/components/peppol_auth/peppol_auth_plugin'],
     "popover": ['PopoverPlugin', '@web/core/popover/popover_plugin'],
     "presence": ['PresencePlugin', '@bus/services/presence_plugin'],
     "reloadCompany": ['ReloadCompanyPlugin', '@web/webclient/reload_company_plugin'],
+    "rental_product_configure": ['RentalProductConfigurePlugin', '@sale_renting_planning/services/rental_product_configure_plugin'],
     "signInfo": ['SignInfoPlugin', '@sign/services/sign_info_plugin'],
     "sortable": ['SortablePlugin', '@web/core/utils/sortable_plugin'],
     "simple_notification": ['SimpleNotificationPlugin', '@bus/simple_notification_plugin'],
@@ -1163,6 +1166,7 @@ SERVICES_MAPPING = {
     "ui": ['UIPlugin', '@web/core/ui/ui_plugin'],
     "view": ['ViewPlugin', '@web/views/view_plugin'],
     "website_menus": ['WebsiteMenusPlugin', '@website/core/website_menus_plugin'],
+    "website_page": ['WebsitePagePlugin', '@website/core/website_page_plugin'],
     "worker_service": ['WorkerPlugin', '@bus/services/worker_plugin'],
 }
 
