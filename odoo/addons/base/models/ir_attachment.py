@@ -45,7 +45,7 @@ BINARY_FIELD_VALUE_FIELDS = frozenset(('res_model', 'res_id', 'res_field', 'raw'
 MAX_COMODELS_FOR_DOMAIN = 5
 MAX_SEARCH_LIMIT = IN_MAX * 10
 CREATE_FROM_STREAM_FLAG = object()  # sentinel that cannot be given over RPC
-DIRECTORY_MODE = 0o751
+DIRECTORY_MODE = 0o775
 GC_FILE_SUFFIX = '.__gc'
 GC_GRACE_PERIOD = 1800  # 30 minutes
 GC_GRACE_PERIOD_MAX = 604800  # 1 week
@@ -559,6 +559,8 @@ class IrAttachment(models.Model):
         raw = values.get('raw', raw) or b''
         # make sure we have a BinaryValue in raw (if we have data)
         raw = self._fields['raw'].convert_to_cache(raw, self) or EMPTY_BINARY
+        if hasattr(raw, 'attachment_id'):
+            raw = BinaryBytes(raw.content, filename=raw.filename)
         if raw or 'raw' in values:
             values['raw'] = raw
 
