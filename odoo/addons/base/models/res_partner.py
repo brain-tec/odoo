@@ -20,6 +20,7 @@ from odoo import api, fields, models, tools, _, Command
 from odoo.exceptions import RedirectWarning, UserError, ValidationError
 from odoo.tools import SQL, LazyTranslate, frozendict
 from odoo.tools.business_data import street_split, split_vat
+from odoo.tools.constants import BIG_RECORDSET_SIZE
 from odoo.tools.date_utils import all_timezones
 from odoo.tools.translate import LazyGettext
 from odoo.tools.partner_identifiers import (
@@ -353,6 +354,7 @@ class ResPartner(models.Model):
          ('delivery', 'Delivery'),
          ('other', 'Other'),
         ], string='Address Type',
+        required=True,
         default='contact')
     type_address_label = fields.Char('Address Type Description', compute='_compute_type_address_label')
     # address fields
@@ -1014,9 +1016,6 @@ class ResPartner(models.Model):
                                             'Linked active users :\n%(names)s', names=", ".join([u.display_name for u in users])))
         if vals.get('website'):
             vals['website'] = self._clean_website(vals['website'])
-        if 'type' in vals and not vals['type']:
-            # prevent to lose the contact type as we need one in most functional addons, but do not force reset to contact.
-            vals.pop('type')
         if vals.get('name'):
             for partner in self:
                 for bank in partner.bank_ids:
@@ -1047,6 +1046,9 @@ class ResPartner(models.Model):
                 if partner.child_ids:
                     partner.child_ids.write({'company_id': company_id})
         result = super().write(vals)
+        if len(self) >= BIG_RECORDSET_SIZE:
+            # no prefetch on big recordsets, load what _fields_sync() reads for all at once
+            self.fetch(['parent_id', 'type', 'commercial_partner_id'])
         for partner, pre_values in zip(self, pre_values_list, strict=True):
             if internal_users := partner.user_ids.filtered(lambda u: u._is_internal() and u != self.env.user):
                 internal_users.check_access('write')
@@ -1071,9 +1073,6 @@ class ResPartner(models.Model):
             self._clean_additional_identifiers(vals)
             if vals.get('website'):
                 vals['website'] = self._clean_website(vals['website'])
-            if 'type' in vals and not vals['type']:
-                # prevent to lose the contact type as we need one in most functional addons, but do not force reset to contact.
-                vals.pop('type')
         create_self = self
         if 'default_user_ids' in self.env.context:
             # default_user_ids targets other models (e.g. task assignees); as

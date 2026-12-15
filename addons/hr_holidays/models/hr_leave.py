@@ -567,7 +567,7 @@ class HrLeave(models.Model):
         is_officer = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
 
         for leave in self:
-            if is_officer or leave.user_id == self.env.user or leave.employee_id.leave_manager_id == self.env.user:
+            if is_officer or leave.user_id == self.env.user or leave.employee_id._is_acting_approver('leave_manager_id'):
                 leave.name = leave.sudo().private_name
             else:
                 leave.name = '*****'
@@ -576,7 +576,7 @@ class HrLeave(models.Model):
         is_officer = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
 
         for leave in self:
-            if is_officer or leave.user_id == self.env.user or leave.employee_id.leave_manager_id == self.env.user:
+            if is_officer or leave.user_id == self.env.user or leave.employee_id._is_acting_approver('leave_manager_id'):
                 leave.sudo().private_name = leave.name
 
     def _search_description(self, operator, value):
@@ -1257,9 +1257,7 @@ class HrLeave(models.Model):
             moved.write(dict(vals))
         # the datetimes are protected, so modified() propagates nothing
         all_moved = self.browse().union(*moved_per_vals.values())
-        for fname in ('date_from', 'date_to', 'number_of_days', 'number_of_hours'):
-            field = self._fields[fname]
-            self.env.add_to_compute(field, all_moved - self.env.protected(field))
+        all_moved.mark_to_compute(['date_from', 'date_to', 'number_of_days', 'number_of_hours'])
 
     @api.onchange('number_of_hours')
     def _onchange_number_of_hours(self):
@@ -1389,7 +1387,7 @@ class HrLeave(models.Model):
             elif holiday.state in ('confirm', 'validate', 'validate1'):
                 began_in_past = holiday.date_from and holiday.date_from.date() < today
                 holiday.can_reschedule = (
-                    (is_officer or not began_in_past or holiday.employee_id.leave_manager_id == self.env.user)
+                    (is_officer or not began_in_past or holiday.employee_id._is_acting_approver('leave_manager_id'))
                     and holiday.has_access('write')
                 )
             else:
@@ -1654,12 +1652,15 @@ class HrLeave(models.Model):
     )
     @api.depends_context('uid', 'short_name', 'hide_employee_name', 'group_by', 'scale')
     def _compute_display_name(self):
+        is_officer = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
         for leave in self:
+            # Same users as _compute_description, checked on the user because the name is also computed under sudo.
+            show_type = is_officer or self.env.user in (leave.user_id, leave.employee_id.leave_manager_id)
             leave.display_name = self._build_leave_display_name(
                 tz=leave.tz,
                 leave=leave,
                 employee_name=leave.employee_id.name or "",
-                work_entry_type_display=(
+                work_entry_type_display=show_type and (
                     leave.work_entry_type_id.display_code
                     or leave.work_entry_type_id.name
                 ),
@@ -1696,7 +1697,7 @@ class HrLeave(models.Model):
 
         is_leave_user = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
         if state == 'validate1':
-            employees = employees.filtered(lambda employee: employee.leave_manager_id != self.env.user)
+            employees = employees.filtered(lambda employee: not employee._is_acting_approver('leave_manager_id'))
             if employees and not is_leave_user:
                 raise AccessError(_('You cannot first approve a time off for %s, because you are not his time off manager', employees[0].name))
         elif state == 'validate' and not is_leave_user:
@@ -1814,7 +1815,7 @@ class HrLeave(models.Model):
         values = vals
         is_officer = self.env.user.has_group('hr_holidays.group_hr_holidays_user') or self.env.su
         if not is_officer and values.keys() - {'attachment_ids', 'supported_attachment_ids', 'message_main_attachment_id'}:
-            if any(hol.date_from.date() < fields.Date.today() and hol.employee_id.leave_manager_id != self.env.user
+            if any(hol.date_from.date() < fields.Date.today() and not hol.employee_id._is_acting_approver('leave_manager_id')
                    and hol.state not in ('confirm', 'draft') for hol in self):
                 raise UserError(_('You must have manager rights to modify/validate a time off that already begun'))
             if any(leave.state == 'cancel' for leave in self):
@@ -2563,7 +2564,7 @@ class HrLeave(models.Model):
         is_in_past = self.date_from and self.date_from.date() < fields.Date.context_today(self)
 
         is_officer = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
-        is_time_off_manager = self.employee_id.leave_manager_id == self.env.user
+        is_time_off_manager = self.employee_id._is_acting_approver('leave_manager_id')
 
         if is_own_leave and (not is_in_past or is_officer):
             state_result['validate1'].add('cancel')
@@ -2609,7 +2610,7 @@ class HrLeave(models.Model):
         is_officer = self.env.user.has_group('hr_holidays.group_hr_holidays_user')
 
         for holiday in self:
-            is_time_off_manager = holiday.employee_id.leave_manager_id == self.env.user
+            is_time_off_manager = holiday.employee_id._is_acting_approver('leave_manager_id')
             dict_all_possible_state = holiday._get_next_states_by_state()
             validation_type = holiday.validation_type
             error_message = ""

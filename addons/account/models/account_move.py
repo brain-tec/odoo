@@ -123,6 +123,7 @@ class AccountMove(models.Model):
         index='trigram',
     )
     name_placeholder = fields.Char(compute='_compute_name_placeholder')
+    has_name = fields.Boolean(compute='_compute_has_name')
     ref = fields.Char(
         string='Reference',
         copy=False,
@@ -896,8 +897,9 @@ class AccountMove(models.Model):
             if accounting_date and accounting_date != move.date:
                 move.date = accounting_date
                 # _affect_tax_report may trigger premature recompute of line_ids.date
-                self.env.add_to_compute(move.line_ids._fields['date'], move.line_ids)
-                # might be protected because `_get_accounting_date` requires the `name`
+                move.line_ids.mark_to_compute(['date'])
+                # might be protected because `_get_accounting_date` requires the `name`;
+                # not mark_to_compute(), which would skip it
                 self.env.add_to_compute(self._fields['name'], move)
 
     @api.depends('auto_post')
@@ -949,7 +951,7 @@ class AccountMove(models.Model):
         ]
 
         journal = None
-        # the currency is not a hard dependence, it triggers via manual add_to_compute
+        # the currency is not a hard dependency; it is triggered via a manual mark_to_compute()
         # avoid computing the currency before all it's dependences are set (like the journal...)
         if self.id in self._fields['currency_id']._get_cache(self.env):
             currency_id = self.currency_id.id or self.env.context.get('default_currency_id')
@@ -1004,6 +1006,11 @@ class AccountMove(models.Model):
                 move.name_placeholder = sequence_format_string.format(**sequence_format_values)
             else:
                 move.name_placeholder = False
+
+    @api.depends('name')
+    def _compute_has_name(self):
+        for move in self:
+            move.has_name = move.name and move.name != '/'
 
     @api.depends('journal_id', 'date')
     def _compute_highest_name(self):
@@ -1079,6 +1086,12 @@ class AccountMove(models.Model):
 
     @api.depends('bank_partner_id', 'currency_id', 'preferred_payment_method_line_id')
     def _compute_partner_bank_id(self):
+        company_bank_journals = self.env['account.journal'].search([
+            ('type', '=', 'bank'),
+            *self.env['account.journal']._check_company_domain(self.company_id.ids),
+            ('currency_id', 'in', self.currency_id.ids),
+            ('bank_account_id', '!=', False),
+        ]).grouped(lambda journal: (journal.company_id, journal.currency_id))
         for move in self:
             if move.is_inbound() and (
                 payment_method := (
@@ -1089,10 +1102,13 @@ class AccountMove(models.Model):
                 move.partner_bank_id = payment_method.journal_id.bank_account_id
                 continue
 
-            move.partner_bank_id = move.bank_partner_id.bank_ids.filtered_domain([
-                *self.env['res.partner.bank']._check_company_domain(move.company_id),
-                ('active', '=', True),  # active_test could be False in the context
-            ]).sorted(lambda b: not b.allow_out_payment)[:1]
+            if (journal := company_bank_journals.get((move.company_id, move.currency_id))) and move.is_inbound():
+                move.partner_bank_id = journal[0].bank_account_id
+            else:
+                move.partner_bank_id = move.bank_partner_id.bank_ids.filtered_domain([
+                    *self.env['res.partner.bank']._check_company_domain(move.company_id),
+                    ('active', '=', True),  # active_test could be False in the context
+                ]).sorted(lambda b: not b.allow_out_payment)[:1]
 
     @api.depends('partner_id')
     def _compute_invoice_payment_term_id(self):
@@ -2921,7 +2937,7 @@ class AccountMove(models.Model):
 
     @api.onchange('name', 'highest_name')
     def _onchange_name_warning(self):
-        if self.name and self.name != '/' and self.name <= (self.highest_name or '') and not self.document_sequence_editable:
+        if self.has_name and self.name <= (self.highest_name or '') and not self.document_sequence_editable:
             self.show_name_warning = True
         else:
             self.show_name_warning = False
@@ -2930,7 +2946,7 @@ class AccountMove(models.Model):
         if not origin_name or origin_name == '/':
             origin_name = self.highest_name
         if (
-            self.name and self.name != '/'
+            self.has_name
             and origin_name and origin_name != '/'
             and self.date == self._origin.date
             and self.journal_id == self._origin.journal_id
@@ -4137,11 +4153,11 @@ class AccountMove(models.Model):
             if (
                     move.posted_before
                     and 'journal_id' in vals and move.journal_id.id != vals['journal_id']
-                    and not (move.name == '/' or not move.name or ('name' in vals and (vals['name'] == '/' or not vals['name'])))
+                    and not (not move.has_name or ('name' in vals and (vals['name'] == '/' or not vals['name'])))
             ):
                 raise UserError(_('You cannot edit the journal of a journal entry if it has been posted once, unless the name is removed or set to "/". This might create a gap in the sequence.'))
             if (
-                    move.name and move.name != '/'
+                    move.has_name
                     and move.sequence_number not in (0, 1)
                     and 'journal_id' in vals and move.journal_id.id != vals['journal_id']
                     and not move.document_sequence_editable
@@ -4361,7 +4377,9 @@ class AccountMove(models.Model):
     def _flush(self):
         if self._fields['move_type'] in self.env._field_dirty:
             # `_flush` writes every dirty `move_type`, `_check_document_tax_mode_set` needs their tax mode computed first
-            self._recompute_model(['document_tax_mode'])
+            field = self._fields['document_tax_mode']
+            if moves := self.env.records_to_compute(field):
+                moves.mapped('document_tax_mode')
         return super()._flush()
 
     @api.depends('partner_id', 'date', 'state', 'move_type')
@@ -6622,7 +6640,7 @@ class AccountMove(models.Model):
         (e.g. '/'), which some localizations treat as an unexpected format.
         """
         self.ensure_one()
-        if not self.name or self.name == '/':
+        if not self.has_name:
             return ''
         return self._get_sequence_format_param(self.name)[1].get('suffix', '')
 
@@ -6651,7 +6669,7 @@ class AccountMove(models.Model):
 
         def is_computed_with_mixin(move):
             # if computed with the mixin we are guaranteed to not have gaps, need to bypass to avoid concurrency issues
-            if not move.name or move.name == '/':
+            if not move.has_name:
                 return False
             format_string, format_values = move._get_sequence_format_param(move.name)
             format_values.pop('seq')
@@ -7377,7 +7395,7 @@ class AccountMove(models.Model):
         self.ensure_one()
         if self.payment_state == 'blocked':
             self.payment_state = 'not_paid'
-            self.env.add_to_compute(self._fields['payment_state'], self)
+            self.mark_to_compute(['payment_state'])
         else:
             if self.payment_state in ('paid', 'in_payment'):
                 raise UserError(_("You can't block a paid invoice."))
@@ -8426,14 +8444,11 @@ class AccountMove(models.Model):
     # -------------------------------------------------------------------------
 
     def _conditional_add_to_compute(self, fname, condition):
-        field = self._fields[fname]
-        to_reset = self.filtered(lambda move:
+        # on a new record without origin, only fill in empty fields
+        self.filtered(lambda move:
             condition(move)
-            and not self.env.is_protected(field, move._origin)
             and (move._origin or not move[fname])
-        )
-        to_reset.invalidate_recordset([fname])
-        self.env.add_to_compute(field, to_reset)
+        ).mark_to_compute([fname])
 
     # -------------------------------------------------------------------------
     # HOOKS

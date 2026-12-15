@@ -1460,19 +1460,18 @@ class TestAccountMove(AccountTestInvoicingCommon):
         any recomputation on account.move or account.move.line fields
         """
         # Prepare patching
-        protected_models = ['account.move', 'account.move.line']
-        original_recompute = {model: self.env[model]._recompute_field for model in protected_models}
+        original_recompute = fields.Field.recompute
         fields_recomputed = []
 
-        def mock_recompute(self, field, ids=None):
-            ids_to_compute = self.env.transaction.tocompute.get(field, ())
-            ids = ids_to_compute if ids is None else [id_ for id_ in ids if id_ in ids_to_compute]
+        def mock_recompute(field, records):
+            ids_to_compute = records.env.transaction.tocompute.get(field, ())
+            ids = [id_ for id_ in records._ids if id_ in ids_to_compute]
             if field.store and (
-                (self._name == 'account.move' and invoice.id in ids)
-                or (self._name == 'account.move.line' and set(invoice.line_ids.ids) & set(ids))
+                (records._name == 'account.move' and invoice.id in ids)
+                or (records._name == 'account.move.line' and set(invoice.line_ids.ids) & set(ids))
             ):
                 fields_recomputed.append(str(field))
-            original_recompute[self._name](field, ids)
+            original_recompute(field, records)
 
         # Setup data
         invoice = self.env['account.move'].create({
@@ -1488,8 +1487,7 @@ class TestAccountMove(AccountTestInvoicingCommon):
         self.env.flush_all()
 
         # Check
-        for model in protected_models:
-            self.patch(self.env.registry[model], '_recompute_field', mock_recompute)
+        self.patch(fields.Field, 'recompute', mock_recompute)
 
         invoice.company_id.partner_id.write({
             'street': 'New Street',
@@ -1685,3 +1683,34 @@ class TestAccountMove(AccountTestInvoicingCommon):
 
         line = invoice.invoice_line_ids.filtered(lambda l: l.product_id == self.product_a)[:1]
         self.assertEqual(line.label, "product_a\nBouteille d'eau")
+
+    def test_invoice_bank_account_computation(self):
+        eur_currency = self.env.ref('base.EUR')
+        usd_currency = self.env.ref('base.USD')
+        eur_journal, usd_journal = self.env['account.journal'].create([{
+            'name': 'EUR Journal',
+            'currency_id': eur_currency.id,
+            'type': 'bank',
+            'company_id': self.company.id,
+            'bank_account_id': self.env['res.partner.bank'].create({
+                'account_number': 'BE15001559627230',
+                'partner_id': self.company.partner_id.id,
+            }).id,
+        }, {
+            'name': 'USD Journal',
+            'currency_id': usd_currency.id,
+            'type': 'bank',
+            'company_id': self.company.id,
+            'bank_account_id': self.env['res.partner.bank'].create({
+                'account_number': 'DE24500105171688544432',
+                'partner_id': self.company.partner_id.id,
+            }).id,
+        }])
+        invoice = self.env['account.move'].create({
+            'move_type': 'out_invoice',
+            'partner_id': self.partner_a.id,
+            'currency_id': eur_currency.id,
+        })
+        self.assertEqual(invoice.partner_bank_id, eur_journal.bank_account_id)
+        invoice.currency_id = usd_currency
+        self.assertEqual(invoice.partner_bank_id, usd_journal.bank_account_id)
