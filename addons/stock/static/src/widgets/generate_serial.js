@@ -48,12 +48,14 @@ export class GenerateDialog extends Component {
         });
         onMounted(() => {
             if (this.props.mode === "generate") {
-                this.nextSerialCount().value = this.props.move.data.product_uom_qty || 2;
                 if (this.nextCustomSerialNumber) {
                     this.nextSerial().value = this.nextCustomSerialNumber;
                 }
                 if (this.isLotTracking) {
                     this.totalReceived().value = this.props.move.data.quantity;
+                    this.nextSerialCount().value = this.props.move.data.product_uom_qty || 2;
+                } else {
+                    this.nextSerialCount().value = Math.ceil(this.props.move.data.product_qty) || 2;
                 }
             }
         });
@@ -64,27 +66,12 @@ export class GenerateDialog extends Component {
     }
 
     async _onGenerateCustomSerial() {
-        const product = (
-            await this.orm.searchRead(
-                "product.product",
-                [["id", "=", this.props.move.data.product_id.id]],
-                ["lot_sequence_id"]
-            )
-        )[0];
-        this.sequence = product.lot_sequence_id;
-        if (product.lot_sequence_id) {
-            this.sequence = (
-                await this.orm.searchRead(
-                    "ir.sequence",
-                    [["id", "=", this.sequence[0]]],
-                    ["number_next", "number_next_actual"]
-                )
-            )[0];
-            this.nextCustomSerialNumber = await this.orm.call("ir.sequence", "get_next_char", [
-                this.sequence.id,
-                this.sequence.number_next,
-            ]);
-        }
+        const productId = this.props.move.data.product_id.id;
+        this.nextCustomSerialNumber = (
+            await this.orm.read("product.product", [productId], ["next_serial"], {
+                context: { complete_next_serial: true },
+            })
+        )[0].next_serial;
     }
 
     async _onGenerate() {
