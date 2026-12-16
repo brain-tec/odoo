@@ -351,7 +351,7 @@ MAGIC_COLUMNS = ['id'] + LOG_ACCESS_COLUMNS
 # valid SQL aggregation functions
 READ_GROUP_AGGREGATE = {
     'sum': lambda table, expr: SQL('SUM(%s)', expr),
-    'avg': lambda table, expr: SQL('AVG(%s)', expr),
+    'avg': lambda table, expr: SQL('AVG(%s)::float', expr),
     'max': lambda table, expr: SQL('MAX(%s)', expr),
     'min': lambda table, expr: SQL('MIN(%s)', expr),
     'bool_and': lambda table, expr: SQL('BOOL_AND(%s)', expr),
@@ -1379,8 +1379,11 @@ class BaseModel(metaclass=MetaModel):
             if not field:
                 continue
 
+            # when a default should be discarded
+            discarded = field.inherited and not self.has_field_access(field, 'write')
+
             # 2. look up default for non-company_dependent fields
-            if not field.company_dependent and name in ir_defaults:
+            if not field.company_dependent and name in ir_defaults and not discarded:
                 defaults[name] = ir_defaults[name]
                 continue
 
@@ -1390,12 +1393,12 @@ class BaseModel(metaclass=MetaModel):
                 continue
 
             # 4. look up fallback for company_dependent fields
-            if field.company_dependent and name in ir_defaults:
+            if field.company_dependent and name in ir_defaults and not discarded:
                 defaults[name] = ir_defaults[name]
                 continue
 
             # 5. delegate to parent model
-            if field.inherited and self.has_field_access(field, 'write'):
+            if field.inherited and not discarded:
                 field = field.related_field
                 parent_fields[field.model_name].append(field.name)
 
@@ -2150,7 +2153,7 @@ class BaseModel(metaclass=MetaModel):
 
             currency_field_name = field.get_currency_field(self)
             rate_sql = self.env['res.currency']._current_rate_sql(table, currency_field_name)
-            return SQL("SUM(%s / %s)", table[fname], rate_sql)
+            return SQL("SUM(%s / %s)::float", table[fname], rate_sql)
 
         if func not in READ_GROUP_AGGREGATE:
             raise ValueError(f"Invalid aggregate method {func!r} for {aggregate_spec!r}.")
@@ -2159,7 +2162,14 @@ class BaseModel(metaclass=MetaModel):
             raise ValueError(f"Aggregate method {func!r} can be only used on relational field (or id) (for {aggregate_spec!r}).")
 
         sql_field = table[fname]
-        return READ_GROUP_AGGREGATE[func](table, sql_field)
+        sql_aggregate = READ_GROUP_AGGREGATE[func](table, sql_field)
+        if field.type in ('float', 'monetary') and field.is_decimal:
+            # Aggregate exactly in numeric, return floats like other numeric aggregates.
+            if func in ('sum', 'max', 'min'):
+                return SQL("(%s)::float", sql_aggregate)
+            if func.startswith('array_agg'):
+                return SQL("(%s)::float[]", sql_aggregate)
+        return sql_aggregate
 
     def _read_group_groupby(self, table: TableSQL, groupby_spec: str) -> SQL:
         """ Return <SQL expression> corresponding to the given groupby element.
@@ -2199,6 +2209,9 @@ class BaseModel(metaclass=MetaModel):
                 raise ValueError(f"Granularity not set on a date(time) field: {groupby_spec!r}")
             sql_expr = table[fname][granularity]
             granularity = None
+
+        elif field.type in ('float', 'monetary') and field.is_decimal:
+            sql_expr = SQL("%s::float", table[fname])
 
         elif field.type == 'boolean':
             sql_expr = SQL("COALESCE(%s, FALSE)", table[fname])
@@ -3939,7 +3952,7 @@ class BaseModel(metaclass=MetaModel):
         # use an inverse field to avoid a search query when possible
         if not self.env.registry.uninstalling_modules:
             for invf in self.env.registry.field_inverses[field]:
-                if invf.type in ('one2many', 'many2many') and invf.domain:
+                if not invf.store or (invf.type in ('one2many', 'many2many') and invf.domain):
                     continue
                 return self.with_env(env)[invf.name]
         return env[field.model_name].search(Domain(field.name, 'in', self.ids), order='id')
@@ -5860,7 +5873,7 @@ class BaseModel(metaclass=MetaModel):
             return vals if isinstance(vals, BaseModel) else []
 
     @api.private
-    def filtered(self, func: str | Callable[[Self], bool] | Domain) -> Self:
+    def filtered(self, func: str | Callable[[Self], object] | Domain) -> Self:
         """Return the records in ``self`` satisfying ``func``.
 
         :param func: a function, Domain or a dot-separated sequence of field names
@@ -5885,7 +5898,7 @@ class BaseModel(metaclass=MetaModel):
         return self.__class__(self.env, ids, self._prefetch_ids)
 
     @api.private
-    def partitioned(self, *predicates: str | Callable[[Self], bool] | Domain | None) -> tuple[Self, ...]:
+    def partitioned(self, *predicates: str | Callable[[Self], object] | Domain | None) -> tuple[Self, ...]:
         """Split the records of ``self`` according to ``predicates``, returning
         ``len(predicates) + 1`` recordsets. Each record is put in the recordset
         of the first predicate it satisfies, or in the last recordset if it
@@ -5914,9 +5927,9 @@ class BaseModel(metaclass=MetaModel):
         cls, env, prefetch_ids = self.__class__, self.env, self._prefetch_ids
         return tuple(cls(env, tuple(ids), prefetch_ids) for ids in partitions)
 
-    def _get_predicate(self, func: str | Callable[[Self], bool] | Domain | None) -> Callable[[Self], bool]:
-        """Return a function mapping a single record to a ``bool`` from anything
-        accepted by :meth:`filtered`.
+    def _get_predicate(self, func: str | Callable[[Self], object] | Domain | None) -> Callable[[Self], object]:
+        """Return a function mapping a single record to a value tested for
+        truthiness, from anything accepted by :meth:`filtered`.
         """
         if not func:
             # align with filtered()

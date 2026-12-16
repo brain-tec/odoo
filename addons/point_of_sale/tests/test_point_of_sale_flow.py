@@ -1020,6 +1020,16 @@ class TestPointOfSaleFlow(CommonPosTest):
             "Invoice should not use journal bank account when not allowed."
         )
 
+    def test_invoiced_order_keeps_preset_slot(self):
+        preset = self.env['pos.preset'].create({'name': 'Delivery'})
+        self.pos_config_usd.open_ui()
+        self.pos_config_usd.current_session_id.set_opening_control(0, None)
+        slot = '2026-01-01 12:00:00'
+        order = self._create_and_invoice_order().pos_order_ids
+        order.write({'preset_id': preset.id, 'preset_time': slot})
+        usage = preset.get_available_slots()['usage_utc']
+        self.assertEqual(usage[slot], [order.id])
+
     def test_invoice_rounding_overpaid_backend(self):
         rouding_method = self.env['account.cash.rounding'].create({
             'name': 'Rounding up',
@@ -1828,3 +1838,39 @@ class TestPointOfSaleFlow(CommonPosTest):
         self.pos_config_usd.close_session_snoozes()
 
         self.assertEqual(snoozes.exists().pos_config_id, self.pos_config_eur)
+
+    def test_pos_invoice_in_multiple_active_company(self):
+        """ Invoicing with another active company uses the order company's receivable and reconciles the reversal. """
+        company_a = self.env.company
+        company_b = self.setup_other_company(name='Company B')['company']
+        partner_a = self.env['res.partner'].create({'name': 'Partner A'})
+        receivable_account = partner_a.with_company(company_a).property_account_receivable_id
+
+        self.pos_config_usd.open_ui()
+        session = self.pos_config_usd.current_session_id
+        self.twenty_dollars_with_15_incl.taxes_id = [Command.set(self.tax_fiften_incl.ids)]
+        order, _ = self.create_backend_pos_order({
+            'order_data': {
+                'partner_id': partner_a.id,
+            },
+            'line_data': [
+                {'product_id': self.twenty_dollars_with_15_incl.product_variant_id.id},
+            ],
+            'payment_data': [
+                {'payment_method_id': self.credit_payment_method.id, 'amount': 20},
+            ],
+        })
+        self.assertEqual(order.state, 'paid')
+        session.close_session_from_ui()
+        self.assertEqual(session.state, 'closed')
+
+        order.with_context(allowed_company_ids=[company_b.id, company_a.id]).action_pos_order_invoice()
+
+        reversal_line = order.reversed_move_ids.line_ids.filtered(lambda l: l.account_id == receivable_account)
+        transfer_line = reversal_line.reconciled_lines_ids
+        invoice_line = order.account_move.line_ids.filtered(lambda l: l.display_type == 'payment_term')
+        self.assertRecordValues(transfer_line + reversal_line + invoice_line, [
+            {'account_id': receivable_account.id, 'reconciled': True, 'reconciled_lines_ids': reversal_line.ids, 'amount_residual': 0.0},
+            {'account_id': receivable_account.id, 'reconciled': True, 'reconciled_lines_ids': transfer_line.ids, 'amount_residual': 0.0},
+            {'account_id': receivable_account.id, 'reconciled': False, 'reconciled_lines_ids': [], 'amount_residual': 20.0},
+        ])
