@@ -2127,6 +2127,13 @@ class TestBoM(TestMrpCommon):
         with self.assertRaises(exceptions.ValidationError):
             self.bom_1.bom_line_ids = [(1, lines[0].id, {'product_id': bom_2_finished_product.id})]
 
+    def test_bom_constraints_on_catalog_line_creation(self):
+        finished_product = self.bom_1.product_id
+        with self.assertRaises(exceptions.ValidationError):
+            self.bom_1._update_order_line_info(finished_product, 1, finished_product.uom_id, child_field='bom_line_ids')
+        with self.assertRaises(exceptions.ValidationError):
+            self.bom_1._update_order_line_info(finished_product, 1, finished_product.uom_id, child_field='byproduct_ids')
+
     def test_cycle_on_bom_unarchive(self):
         finished_product = self.bom_1.product_id
         component = self.bom_1.bom_line_ids.product_id[0]
@@ -3067,6 +3074,21 @@ class TestBoM(TestMrpCommon):
             {'product_id': self.product_2.id},
         ])
         self.assertEqual(bom_product_1.subassembly_count, 1)
+
+    def test_archive_product_without_bom_access(self):
+        """ A user who may edit products but not read the BoMs can archive them: the BoMs
+        of an archived product follow it, and archiving a component still warns that it is
+        used in an active BoM. """
+        user = new_test_user(self.env, login='product_editor', groups='base.group_user,base.group_system')
+        for component in (self.product_2.product_tmpl_id, self.product_1):
+            res = component.with_user(user).action_archive()
+            self.assertFalse(component.active)
+            self.assertEqual(res['params']['type'], 'warning')
+
+        self.product_4.product_tmpl_id.with_user(user).action_archive()
+        self.product_5.with_user(user).action_archive()
+        self.assertFalse(self.bom_1.active)
+        self.assertFalse(self.bom_2.active)
 
 
 class TestTourBoM(HttpCase):

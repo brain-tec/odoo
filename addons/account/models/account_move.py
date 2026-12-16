@@ -1086,12 +1086,6 @@ class AccountMove(models.Model):
 
     @api.depends('bank_partner_id', 'currency_id', 'preferred_payment_method_line_id')
     def _compute_partner_bank_id(self):
-        company_bank_journals = self.env['account.journal'].search([
-            ('type', '=', 'bank'),
-            *self.env['account.journal']._check_company_domain(self.company_id.ids),
-            ('currency_id', 'in', self.currency_id.ids),
-            ('bank_account_id', '!=', False),
-        ]).grouped(lambda journal: (journal.company_id, journal.currency_id))
         for move in self:
             if move.is_inbound() and (
                 payment_method := (
@@ -1102,13 +1096,10 @@ class AccountMove(models.Model):
                 move.partner_bank_id = payment_method.journal_id.bank_account_id
                 continue
 
-            if (journal := company_bank_journals.get((move.company_id, move.currency_id))) and move.is_inbound():
-                move.partner_bank_id = journal[0].bank_account_id
-            else:
-                move.partner_bank_id = move.bank_partner_id.bank_ids.filtered_domain([
-                    *self.env['res.partner.bank']._check_company_domain(move.company_id),
-                    ('active', '=', True),  # active_test could be False in the context
-                ]).sorted(lambda b: not b.allow_out_payment)[:1]
+            move.partner_bank_id = move.bank_partner_id.bank_ids.filtered_domain([
+                *self.env['res.partner.bank']._check_company_domain(move.company_id),
+                ('active', '=', True),  # active_test could be False in the context
+            ]).sorted(lambda b: not b.allow_out_payment)[:1]
 
     @api.depends('partner_id')
     def _compute_invoice_payment_term_id(self):
@@ -1741,7 +1732,7 @@ class AccountMove(models.Model):
                 all_values,
                 id=grouping_key,
                 tax_ids=self.env['account.tax'].browse(all_values['tax_ids'][0][2]),
-                price_unit=sign * values['amount_currency'],
+                price_unit=sign * float(values['amount_currency']),
                 quantity=1.0,
                 currency_id=self.currency_id,
                 sign=1,
@@ -2431,12 +2422,13 @@ class AccountMove(models.Model):
                   WINDOW invoice AS (PARTITION BY this.id ORDER BY other.invoice_date DESC)
             ), stats AS (
                   SELECT id,
-                         MAX(invoice_date)          OVER invoice AS last_invoice_date,
-                         AVG(date_diff)             OVER invoice AS date_diff_mean,
-                         STDDEV_SAMP(date_diff)     OVER invoice AS date_diff_deviation,
-                         AVG(amount_total)          OVER invoice AS amount_mean,
-                         STDDEV_SAMP(amount_total)  OVER invoice AS amount_deviation,
-                         ROW_NUMBER()               OVER invoice AS row_number
+                         MAX(invoice_date)                OVER invoice AS last_invoice_date,
+                         AVG(date_diff)                   OVER invoice AS date_diff_mean,
+                         STDDEV_SAMP(date_diff)           OVER invoice AS date_diff_deviation,
+                         -- cast before aggregating: float8 statistics are much faster than numeric, precision is irrelevant here
+                         AVG(amount_total::float)         OVER invoice AS amount_mean,
+                         STDDEV_SAMP(amount_total::float) OVER invoice AS amount_deviation,
+                         ROW_NUMBER()                     OVER invoice AS row_number
                     FROM previous_invoices
                   WINDOW invoice AS (PARTITION BY id ORDER BY invoice_date DESC)
             )
@@ -2562,7 +2554,8 @@ class AccountMove(models.Model):
             invoice_ids=tuple(self.ids),
         ))) if self.ids else {}
         for move in self:
-            move.reconciled_payment_ids = self.env['account.payment'].browse(invoice_payment_links.get(move.id))._filtered_access('read') | move.matched_payment_ids
+            payments = self.env['account.payment'].browse(invoice_payment_links.get(move.id)) | move.sudo().matched_payment_ids
+            move.sudo().reconciled_payment_ids = payments._filtered_access('read')
 
     def _search_next_payment_date(self, operator, value):
         if operator not in ('in', '<', '<='):
@@ -5735,8 +5728,8 @@ class AccountMove(models.Model):
                             'undefined' AS is_exchange,
                             FALSE AS is_caba,
                             part.exchange_move_id,
-                            part.amount AS part_amount,
-                            part.debit_amount_currency AS part_amount_currency,
+                            part.amount::float AS part_amount,
+                            part.debit_amount_currency::float AS part_amount_currency,
                             part.debit_currency_id AS part_currency_id,
                             counterpart_line.company_currency_id AS part_company_currency_id
                         FROM account_partial_reconcile part
@@ -5752,8 +5745,8 @@ class AccountMove(models.Model):
                             'undefined' AS is_exchange,
                             FALSE AS is_caba,
                             part.exchange_move_id,
-                            part.amount AS part_amount,
-                            part.credit_amount_currency AS part_amount_currency,
+                            part.amount::float AS part_amount,
+                            part.credit_amount_currency::float AS part_amount_currency,
                             part.credit_currency_id AS part_currency_id,
                             counterpart_line.company_currency_id AS part_company_currency_id
                         FROM account_partial_reconcile part
@@ -5769,8 +5762,8 @@ class AccountMove(models.Model):
                             'true' AS is_exchange,
                             FALSE AS is_caba,
                             NULL AS exchange_move_id,
-                            part2.amount AS part_amount,
-                            part2.debit_amount_currency AS part_amount_currency,
+                            part2.amount::float AS part_amount,
+                            part2.debit_amount_currency::float AS part_amount_currency,
                             part2.debit_currency_id AS part_currency_id,
                             counterpart_line.company_currency_id AS part_company_currency_id
                         FROM account_partial_reconcile part
@@ -5792,8 +5785,8 @@ class AccountMove(models.Model):
                             'true' AS is_exchange,
                             FALSE AS is_caba,
                             NULL AS exchange_move_id,
-                            part2.amount AS part_amount,
-                            part2.credit_amount_currency AS part_amount_currency,
+                            part2.amount::float AS part_amount,
+                            part2.credit_amount_currency::float AS part_amount_currency,
                             part2.credit_currency_id AS part_currency_id,
                             counterpart_line.company_currency_id AS part_company_currency_id
                         FROM account_partial_reconcile part
@@ -5821,8 +5814,8 @@ class AccountMove(models.Model):
                             'undefined' AS is_exchange,
                             TRUE AS is_caba,
                             part.exchange_move_id,
-                            part.amount AS part_amount,
-                            part.debit_amount_currency AS part_amount_currency,
+                            part.amount::float AS part_amount,
+                            part.debit_amount_currency::float AS part_amount_currency,
                             part.debit_currency_id AS part_currency_id,
                             counterpart_line.company_currency_id AS part_company_currency_id
                         FROM account_partial_reconcile part
@@ -5838,8 +5831,8 @@ class AccountMove(models.Model):
                             'undefined' AS is_exchange,
                             TRUE AS is_caba,
                             part.exchange_move_id,
-                            part.amount AS part_amount,
-                            part.credit_amount_currency AS part_amount_currency,
+                            part.amount::float AS part_amount,
+                            part.credit_amount_currency::float AS part_amount_currency,
                             part.credit_currency_id AS part_currency_id,
                             counterpart_line.company_currency_id AS part_company_currency_id
                         FROM account_partial_reconcile part
@@ -5855,8 +5848,8 @@ class AccountMove(models.Model):
                             'true' AS is_exchange,
                             TRUE AS is_caba,
                             NULL AS exchange_move_id,
-                            part2.amount AS part_amount,
-                            part2.debit_amount_currency AS part_amount_currency,
+                            part2.amount::float AS part_amount,
+                            part2.debit_amount_currency::float AS part_amount_currency,
                             part2.debit_currency_id AS part_currency_id,
                             counterpart_line.company_currency_id AS part_company_currency_id
                         FROM account_partial_reconcile part
@@ -5878,8 +5871,8 @@ class AccountMove(models.Model):
                             'true' AS is_exchange,
                             TRUE AS is_caba,
                             NULL AS exchange_move_id,
-                            part2.amount AS part_amount,
-                            part2.credit_amount_currency AS part_amount_currency,
+                            part2.amount::float AS part_amount,
+                            part2.credit_amount_currency::float AS part_amount_currency,
                             part2.credit_currency_id AS part_currency_id,
                             counterpart_line.company_currency_id AS part_company_currency_id
                         FROM account_partial_reconcile part
@@ -8161,7 +8154,9 @@ class AccountMove(models.Model):
         if field.type == 'one2many':
             return True
         if field.type == 'monetary' and record[field.get_currency_field(record)]:
-            return not record[field.get_currency_field(record)].is_zero(record[field_name] - vals[field_name])
+            record_value = field.convert_to_cache(record[field_name], record)
+            to_write_value = field.convert_to_cache(vals[field_name], record)
+            return not record[field.get_currency_field(record)].is_zero(record_value - to_write_value)
         if field.type == 'float':
             record_value = field.convert_to_cache(record[field_name], record)
             to_write_value = field.convert_to_cache(vals[field_name], record)
