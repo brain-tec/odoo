@@ -386,9 +386,11 @@ export class LinkPlugin extends Plugin {
                 const clickedInsideNonEditableLink =
                     !linkEl.isContentEditable &&
                     !isContentEditable(closestElement(selection.anchorNode));
+                const selectionEntirelyInLink =
+                    linkEl.contains(selection.anchorNode) && linkEl.contains(selection.focusNode);
                 if (ev.ctrlKey || ev.metaKey) {
                     window.open(linkEl.href, "_blank");
-                } else if (clickedInsideNonEditableLink) {
+                } else if (clickedInsideNonEditableLink && !selectionEntirelyInLink) {
                     this.dependencies.selection.setSelection({
                         anchorNode: linkEl,
                         anchorOffset: 0,
@@ -689,7 +691,7 @@ export class LinkPlugin extends Plugin {
                         this.linkInDocument.childElementCount == 0 &&
                         cleanZWChars(this.linkInDocument.innerText) !== label
                     ) {
-                        this.linkInDocument.innerText = label;
+                        this.linkInDocument.textContent = label;
                         cursorsToRestore = null;
                     }
                 }
