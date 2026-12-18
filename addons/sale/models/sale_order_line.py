@@ -1,3 +1,4 @@
+import uuid
 from collections import defaultdict
 from datetime import timedelta
 
@@ -715,14 +716,10 @@ class SaleOrderLine(models.Model):
 
     @api.depends("product_id", "company_id")
     def _compute_tax_ids(self):
-        lines_by_company = defaultdict(lambda: self.env["sale.order.line"])
         cached_taxes = {}
-        for line in self:
-            if line.product_type == "combo":
-                line.tax_ids = False
-                continue
-            lines_by_company[line.company_id] += line
-        for company, lines in lines_by_company.items():
+        combo_lines = self.filtered(lambda line: line.product_type == "combo")
+        combo_lines.tax_ids = False
+        for company, lines in (self - combo_lines).grouped('company_id').items():
             for line in lines.with_company(company):
                 taxes = None
                 if line.product_id:
@@ -1871,6 +1868,22 @@ class SaleOrderLine(models.Model):
             if "price_unit" in vals and "technical_price_unit" not in vals:
                 vals["technical_price_unit"] = vals["price_unit"]
 
+    def copy_data(self, default=None):
+        vals_list = super().copy_data(default=default)
+        # `linked_line_id` isn't copied: relink combo item lines to their
+        # copied combo line through virtual ids instead.
+        vals_by_line = dict(zip(self, vals_list))
+        for line, vals in vals_by_line.items():
+            if not line.combo_item_id or line.linked_virtual_id:
+                continue
+            combo_line_vals = vals_by_line.get(line.linked_line_id)
+            if combo_line_vals:
+                # Keep an existing virtual id, other item lines may use it.
+                if not combo_line_vals.get('virtual_id'):
+                    combo_line_vals['virtual_id'] = str(uuid.uuid4())
+                vals['linked_virtual_id'] = combo_line_vals['virtual_id']
+        return vals_list
+
     def write(self, vals):
         values = vals
         if "display_type" in values:
@@ -1959,9 +1972,7 @@ class SaleOrderLine(models.Model):
         ]
 
     def _update_line_quantity(self, values):
-        orders = self.mapped("order_id")
-        for order in orders:
-            order_lines = self.filtered(lambda x: x.order_id == order)
+        for order, order_lines in self.grouped('order_id').items():
             msg = Markup("<b>%s</b><ul>") % self.env._("The ordered quantity has been updated.")
             for line in order_lines:
                 if "product_id" in values and values["product_id"] != line.product_id.id:
@@ -2329,13 +2340,10 @@ class SaleOrderLine(models.Model):
         Note: we can't rely on `linked_line_ids` as it will only be populated when both this line
         and its linked lines are saved in the DB, which we can't ensure.
         """
-        lines_by_origin = defaultdict(lambda: self.env["sale.order.line"])
-        lines_by_virtual = defaultdict(lambda: self.env["sale.order.line"])
-        for line in self:
-            if line.linked_line_id._origin:
-                lines_by_origin[line.linked_line_id._origin] |= line
-            if line.linked_virtual_id:
-                lines_by_virtual[line.linked_virtual_id] |= line
+        lines_by_origin = self.filtered(lambda line: line.linked_line_id._origin).grouped(
+            lambda line: line.linked_line_id._origin
+        )
+        lines_by_virtual = self.filtered('linked_virtual_id').grouped('linked_virtual_id')
 
         SaleOrderLine = self.env["sale.order.line"]
         linked_lines_by_line = {}
