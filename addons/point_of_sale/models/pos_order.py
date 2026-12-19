@@ -1401,7 +1401,7 @@ class PosOrder(models.Model):
             elif line.product_id.type != 'combo':
                 to_create.append({
                     'account.move.line': {
-                        'name': product.description_sale,
+                        'name': line._get_invoice_line_name(),
                         'display_type': 'product',
                         'quantity': base_line['quantity'],
                         'discount': base_line['discount'],
@@ -1796,7 +1796,7 @@ class PosOrder(models.Model):
         else:
             order.defer_invoice_pdf = True
 
-        statement = self.session_id.bank_statement_id
+        statement = self.session_id.sudo().bank_statement_id
         if statement:
             statement._compute_balance_end_real()
 
