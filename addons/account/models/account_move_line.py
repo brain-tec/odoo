@@ -1210,7 +1210,15 @@ class AccountMoveLine(models.Model):
             else:
                 line.discount_allocation_key = False
 
-    @api.depends('account_id', 'company_id', 'currency_rate', 'move_id.line_ids.account_id', 'move_id.line_ids.discount', 'move_id.line_ids.analytic_distribution')
+    @api.depends(
+        'account_id', 'company_id', 'currency_rate',
+        'move_id.line_ids.account_id',
+        'move_id.line_ids.discount',
+        'move_id.line_ids.quantity',
+        'move_id.line_ids.price_unit',
+        'move_id.line_ids.tax_ids',
+        'move_id.line_ids.analytic_distribution',
+    )
     def _compute_discount_allocation_needed(self):
         def _get_discount_before_rounding(line):
             base_line = line.move_id._prepare_product_base_line_for_taxes_computation(line)
@@ -1628,6 +1636,8 @@ class AccountMoveLine(models.Model):
 
     @api.onchange('product_id')
     def _inverse_product_id(self):
+        if self.env.context.get('first_onchange_call') and self.account_id:
+            return
         if self.product_id or not self.account_id:
             self._conditional_add_to_compute('account_id', lambda line: (
                 line.display_type == 'product' and line.move_id.is_invoice(True)
