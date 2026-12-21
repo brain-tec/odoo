@@ -673,10 +673,48 @@ class HrEmployee(models.Model):
             ):
                 version.fixed_term = True
 
+    @api.model
+    def default_get(self, fields):
+        defaults = super().default_get(fields)
+        # a department or job given by the context (e.g. New from a department) brings its company, not the current one
+        if 'company_id' in fields and 'default_company_id' not in self.env.context:
+            for field_name in ('department_id', 'job_id'):
+                company = self.env[self._fields[field_name].comodel_name].browse(defaults.get(field_name)).company_id
+                if company in self.env.companies:
+                    defaults['company_id'] = company.id
+                    break
+        return defaults
+
+    @api.onchange('department_id')
+    def _onchange_department_id(self):
+        if not self.company_id and self.department_id.company_id:
+            self.company_id = self.department_id.company_id
+        if self.department_id and self.job_id.department_id and self.job_id.department_id != self.department_id:
+            self.job_id = False
+
+    @api.onchange('company_id')
+    def _onchange_company_id_department_job(self):
+        if self.company_id:
+            for field_name in ('department_id', 'job_id'):
+                if self[field_name].company_id and self[field_name].company_id != self.company_id:
+                    self[field_name] = False
+
+    @api.onchange('job_id')
+    def _onchange_job_id(self):
+        if not self.department_id and self.job_id.department_id:
+            self.department_id = self.job_id.department_id
+        if not self.company_id and self.job_id.company_id:
+            self.company_id = self.job_id.company_id
+
     @api.onchange("private_state_id")
     def _onchange_private_state_id(self):
         if self.private_state_id:
             self.private_country_id = self.private_state_id.country_id
+
+    @api.onchange("private_country_id")
+    def _onchange_private_country_id_reset_state(self):
+        if self.private_state_id.country_id != self.private_country_id:
+            self.private_state_id = False
 
     @api.model
     def _get_new_hire_field(self):
@@ -3705,7 +3743,8 @@ class HrEmployee(models.Model):
                     eff_end = versions[index + 1].date_version - relativedelta(days=1)
                 else:
                     eff_end = contract_end or date.max
-                if eff_start <= date_to and eff_end >= date_from:
+                # a version starting after its contract end (the contract was shortened) is in effect on no day
+                if eff_start <= min(eff_end, date_to) and eff_end >= date_from:
                     result += version
         return result.sorted('date_version')
 
