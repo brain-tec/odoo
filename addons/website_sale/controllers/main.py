@@ -141,7 +141,11 @@ class WebsiteSale(payment_portal.PaymentPortal):
         # OrderBy will be parsed in orm and so no direct sql injection
         # id is added to be sure that order is a unique sort key
         order = post.get("order") or self.env.website.shop_default_sort
-        return "is_published desc, %s, id desc" % order
+        if request.env.user._is_internal():
+            # Only internal users see unpublished products: show the published ones first
+            return "is_published desc, %s, id desc" % order
+        # Leading with `is_published` would prevent the use of an index for the sort
+        return "%s, id desc" % order
 
     def _add_search_subdomains_hook(self, _search):
         return []
@@ -462,7 +466,8 @@ class WebsiteSale(payment_portal.PaymentPortal):
         IN_MAX = 10_000
         if search_term and product_count <= IN_MAX:
             filters_ids = (
-                self.env["product.template"]
+                self
+                .env["product.template"]
                 ._search(filters_domain, limit=IN_MAX + 1)
                 .get_result_ids()
             )
@@ -1903,7 +1908,8 @@ class WebsiteSale(payment_portal.PaymentPortal):
         sale_order_id = request.session.get("sale_last_order_id")
         if sale_order_id:
             sale_order = self.env["sale.order"].sudo().browse(sale_order_id)
-            filename = "%s.pdf" % (f"Order - {sale_order.name}" or "Order")
+            order_name = sale_order.name
+            filename = "%s.pdf" % (f"Order - {order_name}" if order_name else "Order")
             pdf, _ = (
                 self
                 .env["ir.actions.report"]
@@ -2039,12 +2045,9 @@ class WebsiteSale(payment_portal.PaymentPortal):
     def order_lines_2_google_api(self, order_lines):
         """Transform a list of order lines into a dict for google analytics."""
         ret = []
-        for line in order_lines.filtered(lambda line: not line.is_delivery):
-            product = line.product_id
+        for line in order_lines.filtered(lambda line: line.product_id and not line.is_delivery):
             ret.append({
-                "item_id": product.default_code or product.id,
-                "item_name": product.name or "-",
-                "item_category": product.categ_id.name or "-",
+                **line.product_id._get_google_analytics_item(),
                 "price": line.price_unit,
                 "quantity": line.product_uom_qty,
             })
