@@ -338,6 +338,21 @@ class MailActivity(models.Model):
     # ORM overrides
     # ------------------------------------------------------
 
+    def _get_todo_activities_by_user(self, timestamp=None):
+        """Return active and due activities per responsible, in their own timezone."""
+        timestamp = fields.Datetime.now() if timestamp is None else timestamp
+        todo_activities_by_user = {}
+        for user, user_activities in self.grouped('user_id').items():
+            if not user:
+                continue
+            today = fields.Date.context_today(
+                self.with_context(tz=user.tz or 'UTC'), timestamp=timestamp,
+            )
+            todo_activities_by_user[user] = user_activities.filtered(
+                lambda activity: activity.active and activity.date_deadline <= today
+            )
+        return todo_activities_by_user
+
     @api.model_create_multi
     def create(self, vals_list):
         activities = super(MailActivity, self).create(vals_list)
@@ -369,21 +384,18 @@ class MailActivity(models.Model):
                 self.env[model].browse(res_ids).message_subscribe(partner_ids=pids)
 
         # send notifications about activity creation
-        today = fields.Date.context_today(activities)
-        todo_activities = activities.filtered(lambda act: act.active and act.date_deadline <= today and act.user_id)
-        if todo_activities:
-            for user, user_activities in todo_activities.grouped('user_id').items():
+        for user, user_activities in activities._get_todo_activities_by_user().items():
+            if user_activities:
                 user._bus_send("mail.activity/updated", {"activity_created": True, "count_diff": len(user_activities)})
         return activities
 
     def write(self, vals):
-        today = fields.Date.context_today(self)
+        timestamp = fields.Datetime.now()
 
         def get_user_todo_activity_count(activities):
             return {
-                user: len(user_activities.filtered(lambda a: a.active and a.date_deadline <= today))
-                for user, user_activities in activities.grouped('user_id').items()
-                if user
+                user: len(user_activities)
+                for user, user_activities in activities._get_todo_activities_by_user(timestamp).items()
             }
 
         original_user_todo_activity_count = None
@@ -424,9 +436,8 @@ class MailActivity(models.Model):
 
     @api.ondelete(at_uninstall=False)
     def _unlink_notify_activities(self):
-        todo_activities = self.filtered(lambda act: act.active and act.date_deadline <= fields.Date.today() and act.user_id)
-        if todo_activities:
-            for user, user_activities in todo_activities.grouped('user_id').items():
+        for user, user_activities in self._get_todo_activities_by_user().items():
+            if user_activities:
                 user._bus_send("mail.activity/updated", {"activity_deleted": True, "count_diff": -len(user_activities)})
 
     @api.model
@@ -564,51 +575,7 @@ class MailActivity(models.Model):
             return Domain('id', 'any!', records._as_query(ordered=False))
 
         # search by model and res_id
-        sec_domain = Domain.FALSE
-        inverse_field = self.env.context.get('search_from_field')
-        if self._fields['res_id'] not in self.env.registry.field_inverses.get(inverse_field, ()):
-            inverse_field = None
-        for res_model_name in res_model_names:
-            if res_model_name not in env:
-                continue
-            comodel = env[res_model_name]
-            codomain = Domain('res_model', '=', comodel._name)
-            comodel_res_ids = condition_values(self, 'res_id', domain.map_conditions(
-                lambda cond: codomain & cond if cond.field_expr == 'res_model' else cond
-            ))
-            # similar implementation to what is in mail.message._search
-            comodel_domain = Domain.FALSE
-            comodel_domain_remaining = Domain.TRUE
-            only_read = bool(inverse_field)
-            for domain_operation, doc_operation in comodel._mail_get_operation_for_mail_message_operation('read'):
-                domain_operation, comodel_domain_remaining = (
-                    comodel_domain_remaining & domain_operation,
-                    comodel_domain_remaining & ~domain_operation,
-                )
-                comodel_rule = comodel._access_domain(doc_operation)
-                if comodel_rule.is_false():
-                    only_read = False
-                    continue
-                if doc_operation == 'read':
-                    comodel_rule = Domain.TRUE  # covered by the search below
-                else:
-                    only_read = False
-                comodel_domain |= (domain_operation & comodel_rule)
-            if comodel_res_ids is not None:
-                comodel_domain &= Domain('id', 'in', comodel_res_ids)
-            if not (only_read and inverse_field.model_name == res_model_name):
-                # if we only read and we have access
-                comodel_domain &= comodel._access_domain('read')
-            comodel = comodel.sudo()
-            comodel_domain = comodel_domain.optimize_full(comodel)
-            query = comodel._search(comodel_domain)
-            if query.is_empty():
-                continue
-            if query.where_clause:
-                codomain &= Domain('res_id', 'any!', query)
-            sec_domain |= codomain
-
-        return sec_domain
+        return self._mail_search_res_access_domain(domain, res_model_names, 'res_model')
 
     @api.depends('summary', 'activity_type_id')
     def _compute_display_name(self):
@@ -715,11 +682,6 @@ class MailActivity(models.Model):
             clean_context(self.env.context)
         )._action_done(feedback=feedback, attachment_ids=attachment_ids)
         return messages[0].id if messages else False
-
-    def action_done_schedule_next(self):
-        """ Wrapper without feedback because web button add context as
-        parameter, therefore setting context to feedback """
-        return self.action_feedback_schedule_next()
 
     def action_feedback_schedule_next(self, feedback=False, attachment_ids=None):
         ctx = dict(

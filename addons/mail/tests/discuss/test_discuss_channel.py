@@ -1101,7 +1101,7 @@ class TestChannelInternals(MailCommon, HttpCase):
         ])
         self.assertEqual(len(all_notif), 1, "all + mention message = needaction")
         self.assertEqual(len(mentions_notif), 1, "mentions + mention message = needaction")
-        self.assertEqual(len(nothing_notif), 1, "nothing + mention message = no needaction")
+        self.assertEqual(len(nothing_notif), 1, "nothing + mention message = needaction")
 
         # mute the channel
         now = datetime.now()
@@ -1128,7 +1128,7 @@ class TestChannelInternals(MailCommon, HttpCase):
         ])
         self.assertEqual(len(all_notif), 0, "mute + all + normal message = no needaction")
         self.assertEqual(len(mentions_notif), 0, "mute + mentions + normal message = no needaction")
-        self.assertEqual(len(nothing_notif), 0, "mute + nothing + normal message = needaction")
+        self.assertEqual(len(nothing_notif), 0, "mute + nothing + normal message = no needaction")
 
         # sending mention message
         with self.with_user("employee"):
@@ -1617,6 +1617,19 @@ class TestChannelInternals(MailCommon, HttpCase):
         result = self.make_jsonrpc_request("/discuss/search", {"term": "test"})
         channel_ids = [c["id"] for c in result.get("discuss.channel", [])]
         self.assertEqual(channel_ids[0], favorite.id, "Favorite channel should come first")
+
+    def test_search_skips_own_channel_of_other_group(self):
+        john = mail_new_test_user(self.env, groups="base.group_user", login="john")
+        allowed = self.env["discuss.channel"].create({"name": "test_allowed"})
+        restricted = self.env["discuss.channel"].create({"name": "test_restricted"})
+        (allowed | restricted)._add_members(users=john, post_joined_message=False)
+        restricted.channel_member_ids.filtered(lambda m: m.partner_id == john.partner_id).is_favorite = True
+        restricted.group_public_id = self.env.ref("base.group_system")
+        self.authenticate(john.login, john.login)
+        result = self.make_jsonrpc_request("/discuss/search", {"term": "test"})
+        channel_ids = [c["id"] for c in result.get("discuss.channel", [])]
+        self.assertIn(allowed.id, channel_ids)
+        self.assertNotIn(restricted.id, channel_ids)
 
     def test_channel_self_join_no_push_notification(self):
         """When a user joins a channel via the Join button themselves, they

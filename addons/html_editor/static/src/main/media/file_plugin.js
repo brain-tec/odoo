@@ -190,6 +190,15 @@ export class FilePlugin extends Plugin {
             this.editable.focus();
             return;
         }
+        if (!this.config.publicAttachments) {
+            const { id, resId, fieldName } = this.recordInfo;
+            this.config.pendingAttachmentPlugin?.addPendingAttachments(
+                id,
+                attachments.map((attachment) => attachment.id),
+                !resId,
+                fieldName
+            );
+        }
         if (this.config.onAttachmentChange) {
             attachments.forEach(this.config.onAttachmentChange);
         }
