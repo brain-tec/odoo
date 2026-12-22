@@ -184,8 +184,6 @@ test("a small screen keeps the microphone, the camera and a way out in its bar",
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    // The dropdown registers its click handler in a useEffect, so wait for it before clicking.
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Start Call'):count(1)").click();
     await waitFor(".o-discuss-Call:count(1)");
@@ -210,7 +208,6 @@ test("a small screen meeting has one More menu, not one per cluster", async () =
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Start Call'):count(1)").click();
     await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
@@ -785,7 +782,6 @@ test("Create a direct message channel when clicking on start a meeting", async (
     await waitFor(".o-mail-MeetingSideActions button:count(2)");
     await waitFor(".o-mail-MeetingSideActions button[title='Members']:count(1)");
     await waitFor(".o-mail-MeetingSideActions button[title='Chat']:count(1)");
-    await waitFor(".o-discuss-CallActionList button[title='More']:count(1)");
     await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
     await waitFor("[name='fullscreen']:count(1)");
     await waitFor("[name='change-layout']:count(1)");
@@ -863,7 +859,7 @@ test("Inset card removed while being dragged", async () => {
     );
     await manuallyDispatchProgrammaticEvent(document, "mousemove", { clientX: 10, clientY: 10 });
     expect.verifySteps(["drag 10,10"]);
-    await rtc.toggleVideo("screen", false);
+    await rtc.toggleVideo("screen", { force: false });
     await waitFor("video[type='camera']:not(.o-inset):count(1)");
     await waitForNone(".o-discuss-CallParticipantCard.o-inset");
     await manuallyDispatchProgrammaticEvent(document, "mousemove", { clientX: 200, clientY: 150 });
@@ -1554,7 +1550,6 @@ test("deafen and undeafen from the bar of a small screen", async () => {
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     await start();
     await openDiscuss(channelId);
-    await waitFor("[title='Open Actions Menu']:count(1)");
     await contains("[title='Open Actions Menu']:count(1)").click();
     await contains(".o-dropdown-item:text('Start Call'):count(1)").click();
     await waitFor(".o-discuss-Call:count(1)");
@@ -1935,6 +1930,19 @@ test("disconnecting ends the call even when leaving it fails", async () => {
     await click(".o-discuss-CallActionList [title='Disconnect']");
     await expect.waitForErrors(["RPC_ERROR: leave_call failed"]);
     await waitFor("[title='Join the Call']");
+});
+
+test("Join Call of the welcome page starts the call of an empty meeting in Discuss", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({
+        default_display_mode: "video_full_screen",
+        name: "Meeting",
+    });
+    redirect(`/odoo/action-mail.action_discuss?active_id=${channelId}&fullscreen=1&call=join`);
+    await start();
+    await waitFor(
+        ".o-mail-Meeting .o-discuss-CallParticipantCard[aria-label='Mitchell Admin']:count(1)"
+    );
 });
 
 test("automatically cancel incoming call after some time", async () => {
@@ -2930,11 +2938,9 @@ test("Access to Pinned Messages from Meeting Chat", async () => {
     await click(".o-mail-Meeting .o-mail-Message [title='Expand']");
     await click(".dropdown-item:text('Pin')");
     await click(".modal-footer button:text('Pin Message')");
-    await waitFor(
-        ".o-mail-ActionPanel-header:has(:text('In call messages')) button[title='Pinned Messages'] .badge:text('1'):count(1)"
-    );
     await click(".o-mail-ActionPanel-header button[title='Pinned Messages']");
     await waitFor(".o-mail-ActionPanel-header:has(:text('Pinned Messages')):count(1)");
+    await waitFor(".o-mail-ActionPanel-content .o-mail-Message:has(:text('hey')):count(1)");
 });
 
 test("show warning when blur hardware acceleration is not available", async () => {
@@ -3433,4 +3439,42 @@ test("can hide an ongoing call before joining, kept in local storage", async () 
     await contains("[title='Join the Call']:count(1)").click();
     await waitFor(".o-discuss-Call .o-discuss-CallParticipantCard:count(2)");
     await waitForNone(".o-discuss-CollapsibleCall");
+});
+
+test("meeting chat shows pinned messages button when pinned message is not loaded", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    pyEnv["mail.message"].create({
+        body: "Pinned message",
+        model: "discuss.channel",
+        res_id: channelId,
+        pinned_at: "2025-10-09 11:15:04",
+    });
+    let lastMessageId;
+    for (let i = 0; i < 40; i++) {
+        lastMessageId = pyEnv["mail.message"].create({
+            body: `Message ${i}`,
+            model: "discuss.channel",
+            res_id: channelId,
+        });
+    }
+    // mark all as read so the thread loads the most recent messages
+    const [selfMember] = pyEnv["discuss.channel.member"].search_read([
+        ["partner_id", "=", serverState.partnerId],
+        ["channel_id", "=", channelId],
+    ]);
+    pyEnv["discuss.channel.member"].write([selfMember.id], {
+        new_message_separator: lastMessageId + 1,
+    });
+    await start();
+    await openDiscuss(channelId);
+    await waitFor(".o-mail-Message:count(30)");
+    await waitForNone(".o-mail-Message:text('Pinned message')");
+    await contains("[title='Start Video Call']:count(1)").click();
+    await waitFor(".o-mail-Meeting.o-fullscreen");
+    await click(".o-mail-Meeting button[title='Chat']");
+    await waitFor(".o-mail-Meeting .o-mail-Message:text('Message 39')");
+    await waitForNone(".o-mail-Meeting .o-mail-Message:text('Pinned message')");
+    await click(".o-mail-ActionPanel-header button[title='Pinned Messages']");
+    await waitFor(".o-mail-ActionPanel-content .o-mail-Message:has(:text('Pinned message'))");
 });
