@@ -17,7 +17,7 @@ import {
     orderUsageUTCtoLocalUtil,
     getTimeUtil,
 } from "@point_of_sale/utils";
-import { getOrderLineValues, getBestMatchingVariant } from "./card_utils";
+import { getAttributeValues, getOrderLineValues, getBestMatchingVariant } from "./card_utils";
 import { initLNA } from "@point_of_sale/app/utils/init_lna";
 import { SnoozeTracker } from "@point_of_sale/app/models/utils/snooze_tracker";
 import { InfoPopup } from "@pos_self_order/app/components/info_popup/info_popup";
@@ -89,11 +89,7 @@ export class SelfOrder {
             await this.initMobileData();
         }
 
-        this.data.connectWebSocket("SESSION_STATE_CHANGED", () => {
-            if (!session.test_mode) {
-                window.location.reload();
-            }
-        });
+        this.data.connectWebSocket("SESSION_STATE_CHANGED", () => this.onSessionStateChanged());
         this.data.connectWebSocket("ORDER_STATE_CHANGED", () => this.getUserDataFromServer());
         this.data.connectWebSocket("SNOOZE_CHANGED", async (payload) => {
             const { deleted_ids, records } = payload;
@@ -121,14 +117,8 @@ export class SelfOrder {
             this.availableCategories = this.getAvailableCategories();
         });
         if (this.config.self_ordering_mode === "kiosk") {
-            this.data.connectWebSocket("STATUS", ({ status }) => {
-                if (status === "closed") {
-                    this.ordering = false;
-                } else {
-                    // reload to get potential new settings
-                    // more easier than RPC for now
-                    window.location.reload();
-                }
+            this.data.connectWebSocket("STATUS", async ({ status }) => {
+                await this.handleKioskSessionStatusChange(status);
             });
             this.data.connectWebSocket("CONFIG_UPDATED", ({ write_date }) => {
                 if (write_date > this.config.raw.write_date && !session.test_mode) {
@@ -195,6 +185,22 @@ export class SelfOrder {
             this.addToCart(productTemplate, 1, "", {}, {});
             this.router.navigate("cart");
         });
+    }
+
+    async onSessionStateChanged() {
+        if (!session.test_mode) {
+            window.location.reload();
+        }
+    }
+    async handleKioskSessionStatusChange(status) {
+        if (status === "closed") {
+            this.pos_session = [];
+            this.ordering = false;
+        } else {
+            // reload to get potential new settings
+            // more easier than RPC for now
+            window.location.reload();
+        }
     }
 
     /**
@@ -423,6 +429,9 @@ export class SelfOrder {
         customValues = {},
         comboValues = {}
     ) {
+        if (productTemplate.isDeletedCombination(getAttributeValues(selectedValues, this.models))) {
+            return;
+        }
         this.resetTip();
         const values = getOrderLineValues(
             this,
