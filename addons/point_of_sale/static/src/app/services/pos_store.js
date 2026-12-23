@@ -173,8 +173,7 @@ export class PosStore extends WithLazyGetterTrap {
         }
 
         window.addEventListener("pos-network-online", () => {
-            // Sync should be done before websocket connection when going online
-            this.syncAllOrdersDebounced();
+            this.posBackOnline();
         });
 
         this.handleQRPaymentLines();
@@ -292,19 +291,21 @@ export class PosStore extends WithLazyGetterTrap {
         });
     }
 
+    async posBackOnline() {
+        // Sync should be done before websocket connection when going online
+        this.syncAllOrdersDebounced();
+    }
+
     async searchProductsFromDB() {
         const { searchProductWord } = this;
         if (!searchProductWord?.length) {
             return;
         }
-        this.searchProductDBState = this.searchProductDBState || {};
-        if (searchProductWord !== this.searchProductDBState.query) {
-            this.searchProductDBState = {
-                query: searchProductWord,
-            };
+        if (searchProductWord !== this.searchProductDBState?.query) {
+            this.searchProductDBState = { query: searchProductWord };
         }
-        const { query = "", previousQuery = "" } = this.searchProductDBState;
-        const { offset = 0 } = this.searchProductDBState;
+        const currentSearchState = this.searchProductDBState;
+        const { query, previousQuery = "", offset = 0 } = currentSearchState;
         this.setSelectedCategory(0);
         const domain = this.searchProductsFromDBDomain(query);
         const { limit_categories, iface_available_categ_ids } = this.config;
@@ -313,14 +314,14 @@ export class PosStore extends WithLazyGetterTrap {
             domain.push(["pos_categ_ids", "in", categIds]);
         }
         const loadResult = await this.loadNewProducts(domain, offset, 30);
-        const result = loadResult["product.product"];
-        if (previousQuery === query) {
-            this.searchProductDBState.offset += result.length;
-        } else {
-            this.searchProductDBState.previousQuery = query;
-            this.searchProductDBState.offset = result.length;
+        if (this.searchProductDBState !== currentSearchState) {
+            return;
         }
-        if (result.length === 0) {
+        const result = loadResult["product.product"];
+        currentSearchState.offset =
+            previousQuery === query ? offset + result.length : result.length;
+        currentSearchState.previousQuery = query;
+        if (!result.length) {
             this.notification.add(_t('No other products found for "%s".', query), 3000);
         }
     }
@@ -401,7 +402,7 @@ export class PosStore extends WithLazyGetterTrap {
                 this.setCashier(this.user);
             }
         } else {
-            this.accessRight.resetCashier();
+            this.resetCashier();
         }
 
         return !this.accessRight.cashier ? { page: "LoginScreen", params: {} } : this.defaultPage;
@@ -418,7 +419,7 @@ export class PosStore extends WithLazyGetterTrap {
                     if (!this.saveIfOrder()) {
                         return false;
                     }
-                    this.accessRight.resetCashier();
+                    this.resetCashier();
                     return this.navigate("SaverScreen");
                 },
             },
@@ -499,7 +500,7 @@ export class PosStore extends WithLazyGetterTrap {
     }
 
     async showLoginScreen() {
-        this.accessRight.resetCashier();
+        this.resetCashier();
         this.navigate("LoginScreen");
         this.dialog.closeAll();
     }
@@ -584,6 +585,14 @@ export class PosStore extends WithLazyGetterTrap {
 
         this.accessRight.cashier = user;
         sessionStorage.setItem(`connected_cashier_${this.config.id}`, user.id);
+    }
+
+    resetCashier() {
+        this.accessRight.resetCashier();
+    }
+
+    canLoginCashier(user) {
+        return Boolean(user);
     }
 
     get session() {
@@ -686,6 +695,10 @@ export class PosStore extends WithLazyGetterTrap {
                 await this.logEmployeeMessage(action, "CASH_DRAWER_ACTION");
             }
         }
+    }
+    // Overrided inside "l10n_be_pos_blackbox"
+    async openCashboxManually() {
+        return this.openCashbox();
     }
     async closeSession() {
         const info = await this.getClosePosInfo();
@@ -1415,24 +1428,11 @@ export class PosStore extends WithLazyGetterTrap {
                 // Find candidate based on instantly created variants.
                 const attributeValues = this.models["product.template.attribute.value"]
                     .readMany(payload.attribute_value_ids)
-                    .filter((value) => value.attribute_id.create_variant !== "no_variant")
-                    .map((value) => value.id);
+                    .filter((value) => value.attribute_id.create_variant !== "no_variant");
 
-                let candidate = productTemplate.product_variant_ids.find((variant) => {
-                    const attributeIds = variant.product_template_attribute_value_ids.map(
-                        (value) => value.id
-                    );
-                    return (
-                        attributeValues.every((id) => attributeIds.includes(id)) &&
-                        attributeValues.length
-                    );
-                });
+                let candidate = productTemplate.getVariantForCombination(attributeValues);
 
-                const isDynamic = productTemplate.attribute_line_ids.some(
-                    (line) => line.attribute_id.create_variant === "dynamic"
-                );
-
-                if (!candidate && isDynamic) {
+                if (!candidate && productTemplate.hasDynamicAttributes()) {
                     // Need to create the new product.
                     const result = await this.data.callRelated(
                         "product.template",
@@ -1440,6 +1440,14 @@ export class PosStore extends WithLazyGetterTrap {
                         [productTemplate.id, payload.attribute_value_ids, this.config.id]
                     );
                     candidate = result["product.product"][0];
+                }
+
+                if (!candidate && attributeValues.length) {
+                    this.dialog.add(AlertDialog, {
+                        title: _t("Variant does not exist"),
+                        body: _t("This option or combination of options is not available"),
+                    });
+                    return false;
                 }
 
                 Object.assign(values, {
@@ -1751,6 +1759,7 @@ export class PosStore extends WithLazyGetterTrap {
         for (const order of orders) {
             order.setOrderPrices();
         }
+        return orders;
     }
 
     async postSyncAllOrders(orders) {}
@@ -1801,7 +1810,10 @@ export class PosStore extends WithLazyGetterTrap {
 
         for (const order of orders) {
             const context = this.getSyncAllOrdersContext([order], options);
-            await this.preSyncAllOrders([order]);
+            const preSyncOrder = await this.preSyncAllOrders([order]);
+            if (!preSyncOrder) {
+                continue;
+            }
             this.syncingOrders.add(order.uuid);
 
             try {
@@ -2299,7 +2311,7 @@ export class PosStore extends WithLazyGetterTrap {
         });
     }
     async closePos() {
-        this.accessRight.resetCashier();
+        this.resetCashier();
         // If pos is not properly loaded, we just go back to /web without
         // doing anything in the order data.
         if (!this) {

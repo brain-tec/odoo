@@ -479,6 +479,7 @@ export class TicketScreen extends Component {
         return {
             qty: -refundDetail.qty,
             price_unit: refundLine.price_unit,
+            price_subtotal_incl: refundLine.price_subtotal_incl,
             product_id: refundLine.product_id,
             order_id: destinationOrder,
             discount: refundLine.discount,
@@ -490,8 +491,10 @@ export class TicketScreen extends Component {
     }
 
     async onDeleteOrder(order) {
-        await this.pos.onDeleteOrder(order);
-        this.setSelectedOrder(this.pos.getOrder());
+        const isDeleted = await this.pos.onDeleteOrder(order);
+        if (isDeleted && !this.getSelectedOrder()) {
+            this.setSelectedOrder(this.pos.getOrder());
+        }
     }
 
     postRefund(destinationOrder) {}
