@@ -129,6 +129,7 @@ export class LinkPopover extends Component {
             showReplaceTitleBanner: this.props.showReplaceTitleBanner,
             canReplaceTitle: !linkElement.querySelector(`img, ${ICON_SELECTOR}`),
             showLabel: !linkElement.querySelector(`img, ${ICON_SELECTOR}`),
+            showUrl: !linkElement.hasAttribute("t-attf-href"),
             stripDomain: true,
             showAdvancedOptions: false,
             advancedAttributeOptions,
@@ -152,7 +153,11 @@ export class LinkPopover extends Component {
                 return;
             }
             this.state.url ||= "#";
-            if (this.editingWrapper() && !this.editingWrapper().contains(ev.target)) {
+            if (
+                this.editingWrapper() &&
+                !this.editingWrapper().contains(ev.target) &&
+                !ev.target.closest(".o-autocomplete--dropdown-menu")
+            ) {
                 this.onClickApply();
             }
         };

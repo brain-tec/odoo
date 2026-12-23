@@ -324,12 +324,17 @@
             'website/static/src/components/location_selector/**/*',
         ],
         'web.assets_frontend_minimal': [
-            'website/static/src/utils/misc.js',
+            'html_editor/static/src/main/media/video/abstract_third_party_video.js',
+            'html_editor/static/src/main/media/video/providers/**/*',
+            'html_editor/static/src/main/media/video/utils.js',
+            'website/static/src/js/content/visibility.js',
             'website/static/src/js/content/inject_dom.js',
             'website/static/src/js/content/auto_hide_menu.js',
-            'website/static/src/js/content/redirect.js',
             'website/static/src/js/content/generate_video_iframe.js',
             'website/static/src/js/content/age_verification_content_blur.js',
+        ],
+        'website.assets_frontend_internal_user': [
+            'website/static/src/js/content/redirect.js',
         ],
         'website.assets_edit_translations': [
             'website/static/src/scss/website.edit_translations.css',
@@ -438,6 +443,7 @@
             'web/static/src/public/lazyloader.js',
             'web/static/src/public/public_root.js',
             'website/static/lib/multirange/*.js',
+            'website/static/src/js/content/visibility.js',
             'website/static/src/js/content/auto_hide_menu.js',
             'website/static/src/core/**/*',
             'website/static/src/services/google_maps_service.js',

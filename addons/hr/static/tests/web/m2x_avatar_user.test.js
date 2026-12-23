@@ -15,7 +15,6 @@ import {
 import { defineHrModels } from "@hr/../tests/hr_test_helpers";
 import { cookie } from "@web/core/browser/cookie";
 import { user } from "@web/core/user";
-import { animationFrame } from "@odoo/hoot-mock";
 
 describe.current.tags("desktop");
 defineHrModels();
@@ -62,8 +61,8 @@ test("avatar card preview with hr", async () => {
         </kanban>`,
     });
     await contains(".o_m2o_avatar > img").click();
-    await animationFrame();
-    await waitFor(".o_avatar_card:count(1)");
+    // the card opens before its data is loaded: wait for its content
+    await waitFor(".o_avatar_card .o-mail-avatar-card-name");
     expect(queryAllTexts(".o_card_user_infos > *:not(.o_avatar_card_buttons)")).toEqual([
         "Mario",
         "sub manager",
@@ -159,8 +158,8 @@ test("avatar card preview with hr (partner_id field)", async () => {
         </kanban>`,
     });
     await contains(".o_m2o_avatar > img").click();
-    await animationFrame();
-    await waitFor(".o_avatar_card:count(1)");
+    // the card opens before its data is loaded: wait for its content
+    await waitFor(".o_avatar_card .o-mail-avatar-card-name");
     expect(queryAllTexts(".o_card_user_infos > *:not(.o_avatar_card_buttons)")).toEqual([
         "Mario",
         "sub manager",
@@ -177,14 +176,14 @@ test("avatar card displays the relevant employee info", async () => {
     const partnerId = env["res.partner"].create({ name: "John" });
     const userId = env["res.users"].create({ partner_id: partnerId });
     const otherCompanyId = env["res.company"].create({ name: "Other Company" });
-    const [department1Id, department2Id, department3Id] = env["hr.department"].create([
-        { name: "R&D" },
-        { name: "Sales" },
-        { name: "HR" },
+    const [job1Id, job2Id, job3Id] = env["hr.job"].create([
+        { name: "Developer" },
+        { name: "Salesman" },
+        { name: "HR Officer" },
     ]);
     env["hr.employee"].create([
         {
-            department_id: department1Id,
+            job_id: job1Id,
             work_contact_id: partnerId,
             company_id: otherCompanyId,
         },
@@ -202,37 +201,37 @@ test("avatar card displays the relevant employee info", async () => {
         </kanban>`,
     });
     await mailClick(".o_m2o_avatar > img");
-    await waitFor(".o_avatar_card:count(1)");
+    await mailContains(".o_card_user_infos", { text: "Developer" });
     await mailClick(".o_action_manager:eq(0)"); // click away
     await waitForNone(".o_avatar_card");
     env["hr.employee"].create([
         {
-            department_id: department2Id,
+            job_id: job2Id,
             work_contact_id: partnerId,
             company_id: user.activeCompany.id,
         },
     ]);
     await mailClick(".o_m2o_avatar > img");
-    await waitFor(".o_avatar_card:count(1)");
+    await mailContains(".o_card_user_infos", { text: "Salesman" });
     await mailClick(".o_action_manager:eq(0)"); // click away
     await waitForNone(".o_avatar_card");
     const employee3Id = env["hr.employee"].create([
         {
-            department_id: department3Id,
+            job_id: job3Id,
             work_contact_id: partnerId,
             company_id: user.activeCompany.id,
             user_id: userId,
         },
     ]);
     await mailClick(".o_m2o_avatar > img");
-    await waitFor(".o_avatar_card:count(1)");
+    await mailContains(".o_card_user_infos", { text: "HR Officer" });
     await mailClick(".o_action_manager:eq(0)"); // click away
     await waitForNone(".o_avatar_card");
     env["hr.employee"].write(employee3Id, {
         active: false,
     });
     await mailClick(".o_m2o_avatar > img");
-    await waitFor(".o_avatar_card:count(1)");
+    await mailContains(".o_card_user_infos", { text: "Salesman" });
     await mailClick(".o_action_manager:eq(0)"); // click away
     await waitForNone(".o_avatar_card");
 });
