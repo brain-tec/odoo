@@ -298,14 +298,11 @@ export class PosStore extends WithLazyGetterTrap {
         if (!searchProductWord?.length) {
             return;
         }
-        this.searchProductDBState = this.searchProductDBState || {};
-        if (searchProductWord !== this.searchProductDBState.query) {
-            this.searchProductDBState = {
-                query: searchProductWord,
-            };
+        if (searchProductWord !== this.searchProductDBState?.query) {
+            this.searchProductDBState = { query: searchProductWord };
         }
-        const { query = "", previousQuery = "" } = this.searchProductDBState;
-        const { offset = 0 } = this.searchProductDBState;
+        const currentSearchState = this.searchProductDBState;
+        const { query, previousQuery = "", offset = 0 } = currentSearchState;
         this.setSelectedCategory(0);
         const domain = this.searchProductsFromDBDomain(query);
         const { limit_categories, iface_available_categ_ids } = this.config;
@@ -314,14 +311,14 @@ export class PosStore extends WithLazyGetterTrap {
             domain.push(["pos_categ_ids", "in", categIds]);
         }
         const loadResult = await this.loadNewProducts(domain, offset, 30);
-        const result = loadResult["product.product"];
-        if (previousQuery === query) {
-            this.searchProductDBState.offset += result.length;
-        } else {
-            this.searchProductDBState.previousQuery = query;
-            this.searchProductDBState.offset = result.length;
+        if (this.searchProductDBState !== currentSearchState) {
+            return;
         }
-        if (result.length === 0) {
+        const result = loadResult["product.product"];
+        currentSearchState.offset =
+            previousQuery === query ? offset + result.length : result.length;
+        currentSearchState.previousQuery = query;
+        if (!result.length) {
             this.notification.add(_t('No other products found for "%s".', query), 3000);
         }
     }
@@ -547,24 +544,23 @@ export class PosStore extends WithLazyGetterTrap {
             return;
         }
 
+        let dialogProps = {
+            title: _t("Closing Session"),
+            body: _t("The session is being closed by another user. Reload this page to continue."),
+        };
         try {
             const paidOrderNotSynced = this.models["pos.order"].filter(
                 (order) => order.state === "paid" && order.isUnsyncedPaid
             );
             this.addPendingOrder(paidOrderNotSynced.map((o) => o.id));
             await this.syncAllOrders({ throw: true });
-
-            this.dialog.add(AlertDialog, {
-                title: _t("Closing Session"),
-                body: _t("The session is being closed by another user. The page will be reloaded."),
-            });
         } catch {
-            this.dialog.add(AlertDialog, {
+            dialogProps = {
                 title: _t("Oh snap !"),
                 body: _t(
-                    "An error occurred while closing the session. But don't worry, unsynced orders will be available in the next session.\nThe page will now, be reloaded."
+                    "An error occurred while closing the session. But don't worry, unsynced orders will be available in the next session.\nReload this page to continue."
                 ),
-            });
+            };
         } finally {
             // All orders saved on the server should be cancelled by the device that closes
             // the session. If some orders are not cancelled, we need to cancel them here.
@@ -575,11 +571,14 @@ export class PosStore extends WithLazyGetterTrap {
                 }
             }
             this.session.state = "closed";
+            // Reloading every device at once makes them race to open the next session,
+            // so the reload is left to the user and happens however the dialog is closed.
+            this.dialog.add(
+                AlertDialog,
+                { ...dialogProps, confirmLabel: _t("Reload") },
+                { onClose: () => location.reload() }
+            );
         }
-
-        setTimeout(() => {
-            window.location.reload();
-        }, 3000);
     }
 
     checkPreviousLoggedCashier() {

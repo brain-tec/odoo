@@ -267,7 +267,6 @@ class MrpProduction(models.Model):
     mrp_production_all_child_done_count = fields.Integer("Number of done all generated MO", compute='_compute_mrp_production_all_child_count')
     mrp_production_source_count = fields.Integer("Number of source MO", compute='_compute_mrp_production_source_count')
     mrp_production_backorder_count = fields.Integer("Count of linked backorder", compute='_compute_mrp_production_backorder')
-    show_lock = fields.Boolean('Show Lock/unlock buttons', compute='_compute_show_lock')
     components_availability = fields.Char(
         string="Component Status", compute='_compute_components_availability',
         help="Latest component availability status for this MO. If green, then the MO's readiness status is ready, as per BOM configuration.")
@@ -749,15 +748,6 @@ class MrpProduction(models.Model):
         move_finished_ids = self.move_finished_ids.filtered(lambda m: m.product_id == self.product_id)
         # TODO: Try to create by-product moves here instead of moving them in the `create`.
         self.move_finished_ids = move_finished_ids | self.move_byproduct_ids
-
-    @api.depends('state')
-    def _compute_show_lock(self):
-        for order in self:
-            order.show_lock = order.state == 'done' or (
-                not self.env.user.has_group('mrp.group_unlocked_by_default')
-                and order.id is not False
-                and order.state not in {'cancel', 'draft'}
-            )
 
     @api.depends('state', 'move_raw_ids')
     def _compute_show_lot_ids(self):
@@ -2804,9 +2794,18 @@ class MrpProduction(models.Model):
         })
 
         # update linked picking
-        self.env['stock.move'].search([
+        moves = self.env['stock.move'].search([
             ('production_group_id', 'in', self.production_group_id.ids),
-        ]).production_group_id = production.production_group_id
+        ])
+        moves.production_group_id = production.production_group_id
+        merged_names = set(self.mapped('name'))
+        picking_moves = moves.filtered('picking_id')
+        for records in (picking_moves, picking_moves.picking_id):
+            for origin, records_with_origin in records.grouped('origin').items():
+                if not origin:
+                    continue
+                new_origin = [production.name if name in merged_names else name for name in origin.split(',')]
+                records_with_origin.origin = ','.join(new_origin)
 
         # update linked mos
         production.production_group_id.parent_ids = [Command.set(self.production_group_id.parent_ids.ids)]
