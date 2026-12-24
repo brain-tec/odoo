@@ -80,9 +80,7 @@ class AccountChartTemplate(models.AbstractModel):
                 'country_group_id': 'l10n_in.inter_state_group',
             },
         }
-        if company.parent_id:
-            fiscals_data = {self.company_xmlid(k): v for k, v in fiscals_data.items()}
-        else:
+        if not company.parent_id:
             fiscals_data.update({
                 'fiscal_position_in_sez': {
                     'name': _("Special Economic Zone (SEZ)"),
@@ -114,6 +112,8 @@ class AccountChartTemplate(models.AbstractModel):
         # Assign tax_ids based on fiscal position
         for xml_id, data in fiscals_data.items():
             data['tax_ids'] = self._get_l10n_in_fiscal_tax_vals(xml_id)
+        if company.parent_id:
+            fiscals_data = {self.company_xmlid(k): v for k, v in fiscals_data.items()}
         return fiscals_data
 
     def _get_l10n_in_fiscal_tax_vals(self, fiscal_position_xml_id):
@@ -148,8 +148,8 @@ class AccountChartTemplate(models.AbstractModel):
             # We call these helper methods again in _post_load_data to ensure all payment method lines
             # are correctly assigned once all COA data is fully available.
             bank_journals = company.bank_journal_ids
-            bank_journals._assign_outstanding_account_to_payment_method_lines("inbound", payment_method_codes=['manual'], chart_template="in")
-            bank_journals._assign_outstanding_account_to_payment_method_lines("outbound", payment_method_codes=['manual'], chart_template="in")
+            bank_journals._assign_outstanding_account_to_payment_method_lines("inbound", payment_method_codes=['manual'], chart_template=template_code)
+            bank_journals._assign_outstanding_account_to_payment_method_lines("outbound", payment_method_codes=['manual'], chart_template=template_code)
 
             # Load journals for Indian branch having different GSTIN than parent company.
             # Process only Indian branches with GST and a parent company.

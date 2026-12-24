@@ -26,6 +26,11 @@ class IrQweb(models.AbstractModel):
         'img': 'src',
     }
 
+    SRCSET_ATTRS = {
+        'img': 'srcset',
+        'link': 'imagesrcset',
+    }
+
     def _compile_root(self, element, compile_context):
         # Removes the attributes used by the "/website/snippet/filter_templates"
         # controller and used only to be filtered without using irQweb rendering
@@ -70,6 +75,31 @@ class IrQweb(models.AbstractModel):
                     if match:
                         atts['data-oe-translate-{}'.format(att.removesuffix('.translate'))] = value
                         atts[att] = match.group(1)
+
+    def _is_post_processing_att_needed(self, tagName, static_atts, dynamic_atts):
+        # The attributes are modified by `_post_process_website_att` when they
+        # hold a URL (rewritten for the language, the routing and the CDN), on
+        # images (lazy loading), on iframes and scripts, and on the containers
+        # of iframes (third-party trackers). The dynamic style and classes are
+        # only considered when their source mentions a background image or one
+        # of these containers.
+        if super()._is_post_processing_att_needed(tagName, static_atts, dynamic_atts):
+            return True
+        if tagName in ('img', 'iframe', 'script'):
+            return True
+        if url_attribute := self.URL_ATTRS.get(tagName):
+            names = static_atts.keys() | dynamic_atts.keys()
+            if url_attribute in names or f'data-{url_attribute}' in names:
+                return True
+        styles = (static_atts.get('style'), dynamic_atts.get('style'))
+        if any(style and 'background' in style for style in styles):
+            return True
+        classes = (static_atts.get('class'), dynamic_atts.get('class'))
+        if any(classes):
+            containers = self.env['website']._get_blocked_iframe_containers_classes()
+            if any(source and any(container in source for container in containers) for source in classes):
+                return True
+        return False
 
     def _post_processing_att(self, tagName, atts):
         if atts.get('data-no-post-process'):
@@ -117,15 +147,16 @@ class IrQweb(models.AbstractModel):
                 atts[name] = website.get_cdn_url(atts[name])
             if data_name in atts and atts[data_name] not in (False, None, ()):
                 atts[data_name] = website.get_cdn_url(atts[data_name])
-        if tagName == 'img' and atts.get('srcset'):
+        srcset_name = self.SRCSET_ATTRS.get(tagName)
+        if atts.get(srcset_name):
             atts = OrderedDict(atts)
             candidates = []
-            for candidate in re.split(r',\s+', str(atts['srcset']).strip()):
+            for candidate in re.split(r',\s+', str(atts[srcset_name]).strip()):
                 if not candidate:
                     continue
                 url, *descriptors = candidate.split()
                 candidates.append(' '.join([website.get_cdn_url(url), *descriptors]))
-            atts['srcset'] = ', '.join(candidates)
+            atts[srcset_name] = ', '.join(candidates)
         atts = self._adapt_style_background_image(atts, website.get_cdn_url)
 
         return atts
