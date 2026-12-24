@@ -203,6 +203,21 @@ class AccountEdiCommon(models.AbstractModel):
     def _is_document(self, vals, *document_types):
         return self._get_document_type(vals) in document_types
 
+    def _get_invoice_period_dates(self, base_lines):
+        """ Invoicing period (BG-14) from the line periods (BG-26).
+
+        Only when every line has a start and an end date: from the earliest start to the latest end, so that it
+        contains every line period (PEPPOL-EN16931-R110/R111, ibr-085/086).
+
+        :param base_lines: The base lines exported as invoice lines.
+        :return: (start_date, end_date), or (None, None) if a line has no period.
+        """
+        periods = [(base_line.get('deferred_start_date'), base_line.get('deferred_end_date')) for base_line in base_lines]
+        if not periods or not all(start_date and end_date for start_date, end_date in periods):
+            return None, None
+        start_dates, end_dates = zip(*periods)
+        return min(start_dates), max(end_dates)
+
     def module_installed(self, module_name):
         return self.env['ir.module.module']._get(module_name).state == 'installed'
 
@@ -2089,6 +2104,11 @@ class AccountEdiCommon(models.AbstractModel):
                 for _base_line, taxes_data in values['base_line_x_taxes_data']
                 for tax_data in taxes_data
             )
+            if currency.is_zero(delta_tax_amount_currency):
+                continue
+
+            # Keep the computed tax contributions, especially negative allowances.
+            # Only the rounding difference with the XML needs to be distributed.
             target_factors = [
                 {
                     'factor': tax_data['raw_tax_amount_currency'],
