@@ -553,6 +553,8 @@ class WebsiteSale(payment_portal.PaymentPortal):
             )
             on_sale_ids = {pid for pid, prices in sales_prices.items() if "base_price" in prices}
         if "out_of_stock" in ribbon_assign_values:
+            # Fetch only the fields read below, rather than all the columns of every result
+            search_product.fetch(["is_storable", "allow_out_of_stock_order"])
             sold_out_ids = {p.id for p in search_product if p._is_sold_out()}
 
         show_on_sale_filter = bool(on_sale_ids) or (
@@ -1561,6 +1563,8 @@ class WebsiteSale(payment_portal.PaymentPortal):
         )
         creation_context = clean_context(self.env.context)
         creation_context.update({
+            # The customer creates their own address: don't notify the assigned salesperson.
+            "mail_auto_subscribe_no_notify": True,
             # 'no_vat_validation': True,  # TODO VCR VAT validation or not ?
         })
         return self.env["res.partner"].sudo().with_context(creation_context).create(address_values)
