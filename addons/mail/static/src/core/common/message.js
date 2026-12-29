@@ -2,8 +2,8 @@ import { useRootComponents } from "@html_editor/others/embedded_component_utils"
 import { readonlySyntaxHighlightingEmbedding } from "@html_editor/others/embedded_components/core/syntax_highlighting/readonly_syntax_highlighting";
 
 import { AttachmentList } from "@mail/core/common/attachment_list";
-import { Composer } from "@mail/core/common/composer";
 import { ImStatus } from "@mail/core/common/im_status";
+import { LazyComposer } from "@mail/core/common/lazy_composer";
 import { MessageInReply, onParentMessageClickType } from "@mail/core/common/message_in_reply";
 import { MessageLinkPreviewList } from "@mail/core/common/message_link_preview_list";
 import { MessageNotificationPopover } from "@mail/core/common/message_notification_popover";
@@ -12,7 +12,7 @@ import { MessageReactions } from "@mail/core/common/message_reactions";
 import {
     renderPartnerMentionState,
     unrenderPartnerMentions,
-} from "@mail/core/common/plugin/partner_mention_plugin";
+} from "@mail/core/common/partner_mention";
 import { Poll } from "@mail/core/common/poll";
 import { PollResult } from "@mail/core/common/poll_result";
 import { RECORD_LINK_SELECTOR, RecordLinkPlugin } from "@mail/core/common/record_link_plugin";
@@ -29,8 +29,10 @@ import {
     shallowEqual,
     signal,
     t,
+    untrack,
     useOnChange,
     usePlugin,
+    useScope,
 } from "@odoo/owl";
 import { MessageSearchPlugin, useSearchHighlight } from "@mail/core/common/message_search_plugin";
 
@@ -83,7 +85,7 @@ export class Message extends Component {
     static components = {
         ActionList,
         AttachmentList,
-        Composer,
+        Composer: LazyComposer,
         Dropdown,
         ImStatus,
         MessageContextMenu,
@@ -100,6 +102,7 @@ export class Message extends Component {
     static template = "mail.Message";
 
     rootComponents = useRootComponents();
+    scope = useScope();
 
     setup() {
         super.setup();
@@ -151,7 +154,7 @@ export class Message extends Component {
             useSwipe(this.coreRef, {
                 action: () => {
                     if (this.message.notEq(this.props.thread?.composer.replyToMessage)) {
-                        this.messageActions.get("reply-to").onSelected();
+                        this.getMessageActions().get("reply-to").onSelected();
                     }
                 },
                 predicate: () => this.canSwipeToReply,
@@ -161,7 +164,6 @@ export class Message extends Component {
         this.messageBody = signal.ref(HTMLDivElement);
         this.messageContentRef = signal.ref(HTMLDivElement);
         this.richBodyRef = signal.ref(HTMLDivElement);
-        this.messageActions = useMessageActions(this.messageActionsParams);
         this.shadowBody = signal.ref(HTMLDivElement);
         this.shadowRoot = signal(null, { type: t.ref(ShadowRoot) });
         this.dialog = usePlugin(DialogPlugin);
@@ -326,6 +328,14 @@ export class Message extends Component {
         };
     }
 
+    /** Creates the actions of this message on first use. */
+    getMessageActions() {
+        this._messageActions ??= untrack(() =>
+            this.scope.run(() => useMessageActions(this.messageActionsParams))
+        );
+        return this._messageActions;
+    }
+
     get messageActionsParams() {
         return {
             closeMenu: () => this.optionsDropdown.close(),
@@ -339,7 +349,7 @@ export class Message extends Component {
     // components have no getter memoization: explicit computeds, so each
     // piece re-runs only when its deps change and keeps a stable identity
     quickActions = computedShallowEqual(() => {
-        const allActions = this.messageActions.actions;
+        const allActions = this.getMessageActions().actions;
         return allActions.slice(
             0,
             allActions.length > this.quickActionCount
@@ -349,7 +359,7 @@ export class Message extends Component {
     });
 
     moreMenuActions = computedShallowEqual(() => {
-        const allActions = this.messageActions.actions;
+        const allActions = this.getMessageActions().actions;
         return allActions.length > this.quickActionCount
             ? allActions.slice(this.quickActionCount - 1)
             : false;
@@ -358,7 +368,7 @@ export class Message extends Component {
     moreAction = computed(() => {
         const moreActions = this.moreMenuActions();
         return moreActions?.length
-            ? this.messageActions.more(this.messageActionsParams, {
+            ? this.getMessageActions().more(this.messageActionsParams, {
                   actions: moreActions,
                   name: _t("Expand"),
               })
@@ -806,7 +816,7 @@ export class Message extends Component {
     }
 
     get canSwipeToReply() {
-        return this.hasActions && Boolean(this.messageActions.get("reply-to"));
+        return this.hasActions && Boolean(this.getMessageActions().get("reply-to"));
     }
 }
 
