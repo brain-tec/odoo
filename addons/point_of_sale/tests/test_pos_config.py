@@ -3,6 +3,7 @@
 from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
+from lxml import etree
 
 import odoo
 from odoo import Command, fields, tools
@@ -597,6 +598,31 @@ class TestPosConfig(CommonPosTest):
         open_session_lines = open_session.bank_statement_line_ids
         open_session.try_cash_in_out('out', 50, 'withdrawal', False)
         self.assertEqual((open_session.bank_statement_line_ids - open_session_lines).amount, -50)
+
+    def test_close_session_negative_bank_total_with_bank_account_payment_method(self):
+        method_needing_bank = self.env['account.payment.method'].sudo().create({
+            'name': 'Needs Bank Account',
+            'code': 'needs_bank_account',
+            'payment_type': 'outbound',
+        })
+        self.bank_pm.journal_id.outbound_payment_method_line_ids = [
+            Command.create({'payment_method_id': method_needing_bank.id, 'sequence': 0}),
+        ]
+
+        session = self.open_new_session()
+        self.create_pos_order([[self.product1, -10]], payments=[[self.bank_pm, -100]])
+        self.create_pos_order([[self.product1, 4]], payments=[[self.bank_pm, 40]])
+        with patch.object(
+            self.env.registry['account.payment'], '_get_method_codes_needing_bank_account',
+            return_value=['needs_bank_account'],
+        ):
+            self.close_pos_session()
+
+        payments = self.env['account.payment'].search([('pos_session_id', '=', session.id)])
+        self.assertRecordValues(payments.sorted('amount'), [
+            {'amount': 40.0, 'payment_type': 'inbound', 'payment_method_code': 'manual'},
+            {'amount': 100.0, 'payment_type': 'outbound', 'payment_method_code': 'manual'},
+        ])
 
     def _create_printer(self, use_type):
         return self.env['pos.printer'].create({
@@ -1200,3 +1226,9 @@ class TestPosConfig(CommonPosTest):
         extra_prices = {rec['product_id']: rec['extra_price'] for rec in combo_item_read}
         self.assertAlmostEqual(extra_prices[self.product1.product_variant_id.id], 10.0)
         self.assertAlmostEqual(extra_prices[self.product3.product_variant_id.id], 0.0)
+
+    def test_pos_category_search_view_fields(self):
+        arch = self.env['pos.category'].get_views([(False, 'search')])['views']['search']['arch']
+        search_fields = etree.fromstring(arch).xpath('//field/@name')
+        for field_name in ('name', 'parent_id', 'pos_config_ids'):
+            self.assertIn(field_name, search_fields)
