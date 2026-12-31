@@ -58,7 +58,7 @@ import {
     queryFirst,
     test,
 } from "@odoo/hoot";
-import { animationFrame, press, waitFor, waitForNone, waitUntil } from "@odoo/hoot-dom";
+import { animationFrame, press, rightClick, waitFor, waitForNone, waitUntil } from "@odoo/hoot-dom";
 import {
     Command,
     contains,
@@ -2992,6 +2992,102 @@ test("call of another channel starts with its cards while being in a call", asyn
     await waitForNone(".o-discuss-CallPresentationBar");
 });
 
+test.tags("focus required");
+test("ESC in an overlay opened from the meeting chat focuses its composer", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await contains("[title='Start Call']:count(1)").click();
+    await waitFor(".o-discuss-Call:count(1)");
+    await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
+    await contains("[name='fullscreen']:count(1)").click();
+    await waitFor(".o-mail-Meeting:count(1)");
+    await contains("[title='Chat']:count(1)").click();
+    await waitFor(".o-mail-ActionPanel-header:text('In call messages'):count(1)");
+    const moreActions = ".o-mail-Meeting .o-mail-Composer button[title='More Actions']";
+    // Discuss behind the meeting also has a composer for this channel: it must not get the focus
+    const composerFocused = ".o-mail-Meeting .o-mail-Composer-html:focus";
+    await insertTextInComposer(".o-mail-Meeting .o-mail-Composer", "hey");
+    // "More Actions", with the focus on its toggle
+    await contains(`${moreActions}:count(1)`).click();
+    await waitFor(`${moreActions}:focus`);
+    triggerHotkey("Escape");
+    await waitForNone(".o-dropdown--menu");
+    await waitFor(composerFocused);
+    // "More Actions", with the focus moved into its menu
+    await contains(`${moreActions}:count(1)`).click();
+    triggerHotkey("ArrowDown");
+    await waitFor(".o-dropdown--menu .o-dropdown-item:focus");
+    triggerHotkey("Escape");
+    await waitForNone(".o-dropdown--menu");
+    await waitFor(composerFocused);
+    triggerHotkey("Enter");
+    // right-click menu, leaving the focus on the thread (focused by the browser on pointerdown)
+    await rightClick(await waitFor(".o-mail-Meeting .o-mail-Message:has(:text('hey'))"));
+    queryFirst(".o-mail-Meeting .o-mail-Thread").focus();
+    await waitFor(".o-dropdown--menu");
+    triggerHotkey("Escape");
+    await waitForNone(".o-dropdown--menu");
+    await waitFor(composerFocused);
+    await waitFor(".o-mail-ActionPanel-header:text('In call messages'):count(1)");
+});
+
+test.tags("focus required");
+test("ESC focuses the Discuss composer after leaving the meeting view", async () => {
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await contains("[title='Start Call']:count(1)").click();
+    await waitFor(".o-discuss-Call:count(1)");
+    await contains(".o-discuss-CallActionList button[title='More']:count(1)").click();
+    await contains("[name='fullscreen']:count(1)").click();
+    await waitFor(".o-mail-Meeting:count(1)");
+    await contains(".o-mail-Meeting [title='Chat']:count(1)").click();
+    await waitFor(".o-mail-ActionPanel-header:text('In call messages'):count(1)");
+    // the meeting chat and the call, each used after the other
+    await click(".o-mail-Meeting .o-mail-Thread");
+    await click(".o-mail-Meeting .o-discuss-Call");
+    triggerHotkey("Escape");
+    await waitForNone(".o-mail-ActionPanel-header:text('In call messages')");
+    triggerHotkey("Escape");
+    await waitForNone(".o-mail-Meeting");
+    document.activeElement.blur(); // without an interaction in Discuss
+    await waitForNone(".o-mail-Composer-html:focus");
+    triggerHotkey("Escape");
+    await waitFor(".o-mail-DiscussContent .o-mail-Composer-html:focus:count(1)");
+});
+
+test.tags("focus required");
+test("ESC in an overlay opened from the PiP meeting chat focuses its composer", async () => {
+    const { popoutIframe } = mockPipWindow();
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await contains("[title='Start Call']:count(1)").click();
+    await waitFor(".o-discuss-Call:count(1)");
+    await contains(".o-mail-ActionList-button[name='more-action:call-layout']:count(1)").click();
+    await contains(".o-dropdown-item[name='picture-in-picture']:count(1)").click();
+    // the meeting in the PiP window, a document of its own
+    const target = popoutIframe.contentDocument;
+    await mailContains(".o-mail-Meeting", { target });
+    await click(".o-mail-Meeting button[title='More']", { target });
+    await click(".o-dropdown-item[name='meeting-chat']", { target });
+    await mailContains(".o-mail-ActionPanel-header:text('In call messages')", { target });
+    const moreActions = ".o-mail-Composer button[title='More Actions']";
+    await click(moreActions, { target });
+    await mailContains(".o-dropdown--menu", { target });
+    target.querySelector(moreActions).focus(); // as a real click does
+    target.activeElement.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+    await mailContains(".o-dropdown--menu", { target, count: 0 });
+    await waitUntil(() => target.activeElement.matches(".o-mail-Composer-html"));
+    await mailContains(".o-mail-ActionPanel-header:text('In call messages')", { target });
+});
+
 test("Access to Pinned Messages from Meeting Chat", async () => {
     await start();
     await openDiscuss(MENU_ACTIVE_IDS.MEETING);
@@ -3367,7 +3463,32 @@ test("meeting ready banner is hidden in chat but shown in channel", async () => 
     await waitFor(".o-mail-MeetingReadyBanner button:text('Add Others'):count(1)");
 });
 
-test("remote audio monitors are closed when replaced or when the remote leaves", async () => {
+test("outdated voice activation setups release the microphone", async () => {
+    patch(AudioWorklet.prototype, { addModule: () => new Promise(() => {}) });
+    const micClones = [];
+    patch(MediaStreamTrack.prototype, {
+        clone() {
+            const track = super.clone();
+            micClones.push(track);
+            return track;
+        },
+    });
+    const pyEnv = await startServer();
+    const channelId = pyEnv["discuss.channel"].create({ name: "General" });
+    await start();
+    await openDiscuss(channelId);
+    await contains("[title='Start Call']:count(1)").click();
+    await waitUntil(() => micClones.length === 1);
+    getService("discuss.rtc").linkVoiceActivation();
+    await waitUntil(() => micClones.length === 2);
+    expect(micClones[0].readyState).toBe("ended");
+    expect(micClones[1].readyState).toBe("live");
+    await contains("[title='Disconnect']:count(1)").click();
+    await waitForNone(".o-discuss-Call");
+    expect(micClones[1].readyState).toBe("ended");
+});
+
+test("a remote is monitored only while it talks", async () => {
     const pyEnv = await startServer();
     const channelId = pyEnv["discuss.channel"].create({ name: "General" });
     const bobSessionId = pyEnv["discuss.channel.rtc.session"].create({
@@ -3384,33 +3505,48 @@ test("remote audio monitors are closed when replaced or when the remote leaves",
     await waitFor(".o-discuss-CallParticipantCard[aria-label='Bob']:count(1)");
     const getAudioTrack = async () =>
         (await navigator.mediaDevices.getUserMedia({ audio: true })).getAudioTracks()[0];
-    const [firstTrack, secondTrack, thirdTrack] = await Promise.all([
-        getAudioTrack(),
-        getAudioTrack(),
-        getAudioTrack(),
-    ]);
+    const [firstTrack, secondTrack] = await Promise.all([getAudioTrack(), getAudioTrack()]);
+    const rtc = getService("discuss.rtc");
+    // The monitor of the local microphone also creates an audio context.
+    await waitUntil(() => rtc.disconnectAudioMonitor);
     const audioContexts = [];
+    let isResumeBlocked = false;
     patch(window, {
         AudioContext: class extends window.AudioContext {
             constructor() {
                 super(...arguments);
                 audioContexts.push(this);
             }
+            resume() {
+                return isResumeBlocked ? new Promise(() => {}) : super.resume();
+            }
         },
     });
-    const rtc = getService("discuss.rtc");
+    const openMonitors = () => audioContexts.filter(({ state }) => state !== "closed");
     const bobSession = getService("mail.store")["discuss.channel.rtc.session"].get(bobSessionId);
-    const firstUpdate = rtc.updateStream(bobSession, firstTrack);
-    const replacedMonitor = audioContexts.at(-1);
-    const secondUpdate = rtc.updateStream(bobSession, secondTrack);
-    const currentMonitor = audioContexts.at(-1);
-    await Promise.all([firstUpdate, secondUpdate]);
-    await waitUntil(() => replacedMonitor.state === "closed");
-    expect(currentMonitor.state).toBe("running");
-    rtc.updateStream(bobSession, thirdTrack);
-    const lateMonitor = audioContexts.at(-1);
+    await rtc.updateStream(bobSession, firstTrack);
+    await animationFrame();
+    expect(openMonitors()).toHaveLength(0);
+    bobSession.isTalking = true;
+    await waitUntil(() => openMonitors().length === 1);
+    bobSession.talkingVolume = 0.5;
+    bobSession.is_muted = true;
+    await waitUntil(() => openMonitors().length === 0);
+    expect(bobSession.talkingVolume).toBe(0);
+    bobSession.is_muted = false;
+    await waitUntil(() => openMonitors().length === 1);
+    const [replacedMonitor] = openMonitors();
+    await rtc.updateStream(bobSession, secondTrack);
+    bobSession.isTalking = true;
+    await waitUntil(() => replacedMonitor.state === "closed" && openMonitors().length === 1);
+    bobSession.isTalking = false;
+    await waitUntil(() => openMonitors().length === 0);
+    // Without a user gesture, the browser keeps resume() pending.
+    isResumeBlocked = true;
+    bobSession.isTalking = true;
+    await waitUntil(() => openMonitors().length === 1);
     rtc.disconnect(bobSession);
-    await waitUntil(() => currentMonitor.state === "closed" && lateMonitor.state === "closed");
+    await waitUntil(() => openMonitors().length === 0);
 });
 
 test("camera turns on without blur when the blur model fails", async () => {
