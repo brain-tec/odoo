@@ -74,6 +74,15 @@ class TestLivechatRequestHttpCase(HttpCaseWithUserDemo, TestLivechatCommon):
         self.url_open(url=self.open_chat_url, json=self.open_chat_params)
         self.assertFalse(chat_request.livechat_end_dt)
 
+    def test_chat_request_to_several_visitors(self):
+        visitors = self.visitor_demo + self.visitor
+        visitors.with_user(self.operator).sudo().action_send_chat_request()
+        self.assertEqual(len(visitors.discuss_channel_ids), 2)
+        for channel in visitors.discuss_channel_ids:
+            self.assertEqual(channel.livechat_agent_partner_ids, self.operator.partner_id)
+            member_types = channel.channel_member_ids.mapped("livechat_member_type")
+            self.assertEqual(member_types, ["agent", "visitor"])
+
     def _common_chat_request_flow(self):
         self.visitor.with_user(self.operator).sudo().action_send_chat_request()
         channel = self.env["discuss.channel"].search(
@@ -123,6 +132,8 @@ class TestLivechatRequestHttpCase(HttpCaseWithUserDemo, TestLivechatCommon):
             cookies={guest._cookie_name: guest._format_auth_cookie()},
         )
         self.assertEqual(chat_request.channel_member_ids.guest_id, guest)
+        guest_member = chat_request.channel_member_ids.filtered(lambda m: m.guest_id)
+        self.assertEqual(guest_member.livechat_member_type, "visitor")
 
     def test_send_chat_request_does_not_join_channel(self):
         agent = new_test_user(self.env, login="outside_agent", groups="im_livechat.im_livechat_group_user")
@@ -131,3 +142,20 @@ class TestLivechatRequestHttpCase(HttpCaseWithUserDemo, TestLivechatCommon):
         chat_request = self.env["discuss.channel"].search([("livechat_visitor_id", "=", self.visitor.id)])
         self.assertEqual(chat_request.livechat_agent_partner_ids, agent.partner_id)
         self.assertNotIn(agent, self.livechat_channel.user_ids)
+
+    def test_chat_request_to_own_visitor(self):
+        own_visitor = self.env["website.visitor"].create({
+            "access_token": self.operator.partner_id.id,
+            "partner_id": self.operator.partner_id.id,
+            "website_id": self.env.ref("website.default_website").id,
+        })
+        for visitor in own_visitor + self.visitor_demo:
+            visitor.with_user(self.operator).sudo().action_send_chat_request()
+        own_member = own_visitor.discuss_channel_ids.channel_member_ids
+        self.assertEqual(own_member.partner_id, self.operator.partner_id)
+        self.assertEqual(own_member.mapped("livechat_member_type"), ["agent"])
+        demo_members = self.visitor_demo.discuss_channel_ids.channel_member_ids
+        self.assertEqual(
+            {member.partner_id: member.livechat_member_type for member in demo_members},
+            {self.operator.partner_id: "agent", self.partner_demo: "visitor"},
+        )
